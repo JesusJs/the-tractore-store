@@ -4,7 +4,7 @@
   "sourceRoot": "packages/ts-design-system/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["type:lib-ui"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
