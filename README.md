@@ -59,10 +59,10 @@ He implementado una estrategia de estado que evita el boilerplate excesivo (sin 
 - **Signals:** Utilizo `signal()` y `computed()` en `shared-catalog/CartService` para manejar el estado del carrito. Esto permite que el header en el shell reaccione instantáneamente a cambios originados en cualquier otro micro-frontend (ej. `mfe-decide` o `mfe-checkout`).
 - **Comunicación Cross-MFE:** En lugar de depender de Eventos Personalizados del DOM (Custom Events), he optado por inyectar **Servicios Compartidos** (como `shared-catalog`) en memoria para todos los remotos. Esto asegura un tipado fuerte de TypeScript y sincronización de estado reactivo (Angular Signals), logrando una integración limpia, robusta y con una única fuente de la verdad.
 
-## 5. Integración con el Backend (.NET)
-El frontend interactúa con la API REST de .NET configurando el flujo de sesión de forma segura:
+## 5. Integración con el Backend (Spring Boot)
+El frontend interactúa con la API REST del backend (Spring Boot) configurando el flujo de sesión de forma segura:
 
-- **Persistencia:** La sesión se controla mediante la cookie `tractor_session` (generada por el servidor como HttpOnly). Para garantizar que la cookie exista antes del checkout, el frontend llama al endpoint `GET /api/v1/cart` durante su carga inicial.
+- **Persistencia:** La sesión se controla mediante la cookie `ts_session` (generada por el servidor como HttpOnly). Para garantizar que la cookie exista antes del checkout, el frontend llama al endpoint `GET /api/v1/cart` durante su carga inicial.
 - **Configuración:** Todos los servicios HTTP utilizan `{ withCredentials: true }` para asegurar el envío y recepción de la cookie en el flujo CORS (que apunta hacia el puerto 5271 localmente).
 - **Resiliencia:** Se ha implementado un interceptor global (`http-error.interceptor.ts`) que normaliza todas las respuestas de error del servidor, evitando excepciones silenciosas y facilitando el troubleshooting.
 
