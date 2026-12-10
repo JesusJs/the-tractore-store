@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Derive Nx SHAs
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+
+      - name: Lint (affected)
+        if: github.event_name == 'pull_request'
+        run: pnpm nx affected -t lint --parallel=3
+
+      - name: Test with coverage (affected)
+        if: github.event_name == 'pull_request'
+        run: pnpm nx affected -t test --configuration=ci --parallel=3
+
+      - name: Build (affected)
+        if: github.event_name == 'pull_request'
+        run: pnpm nx affected -t build --configuration=production --parallel=3
+
+      - name: Lint (all)
+        if: github.event_name != 'pull_request'
+        run: pnpm nx run-many -t lint --parallel=3
+
+      - name: Test with coverage (all)
+        if: github.event_name != 'pull_request'
+        run: pnpm nx run-many -t test --configuration=ci --parallel=3
+
+      - name: Build (all)
+        if: github.event_name != 'pull_request'
+        run: pnpm nx run-many -t build --configuration=production --parallel=3
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Informativo: el tooling de build (@nx/angular, build-angular) está en `dependencies`, así
+      # que `--prod` reporta cientos de hallazgos. PASA A BLOQUEANTE el 2026-12-17 (F2, sujeto a
+      # confirmación del mentor): al mover ese tooling a devDependencies, quitar `continue-on-error`.
+      # El continue-on-error va en el step (no en el job) para que el check del job termine en verde.
+      - name: Audit production dependencies
+        continue-on-error: true
+        run: |
+          set +e
+          pnpm audit --prod --json > "$RUNNER_TEMP/audit.json"
+          status=$?
+          set -e
+          node -e '
+            const a = require(process.env.RUNNER_TEMP + "/audit.json");
+            const v = (a.metadata && a.metadata.vulnerabilities) || {};
+            const names = (sev) => [...new Set(Object.values(a.advisories || {})
+              .filter((x) => x.severity === sev).map((x) => x.module_name))].sort().join(", ") || "-";
+            const out = [
+              "## pnpm audit --prod (informativo hasta 2026-12-17, F2)",
+              "",
+              "| Severidad | Hallazgos |",
+              "|---|---|",
+              `| critical | ${v.critical || 0} |`,
+              `| high | ${v.high || 0} |`,
+              `| moderate | ${v.moderate || 0} |`,
+              `| low | ${v.low || 0} |`,
+              "",
+              `Paquetes críticos: ${names("critical")}`,
+              "",
+              `Paquetes altos: ${names("high")}`,
+              "",
+            ].join("\n");
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, out);
+          '
+          exit $status

@@ -1,3 +1,14 @@
 const nxPreset = require('@nx/jest/preset').default;
 
-module.exports = { ...nxPreset };
+module.exports = {
+  ...nxPreset,
+  coverageReporters: ['lcov', 'text-summary'],
+  collectCoverageFrom: [
+    'src/**/*.ts',
+    '!src/**/*.spec.ts',
+    '!src/**/*.stories.ts',
+    '!src/**/main.ts',
+    '!src/**/bootstrap.ts',
+    '!src/test-setup.ts',
+  ],
+};
