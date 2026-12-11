@@ -66,10 +66,6 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Informativo: herramientas de build (@nx/angular, build-angular) están en `dependencies`,
-    # así que `--prod` reporta cientos de hallazgos. Pasa a bloqueante al mover esas
-    # dependencias a devDependencies (ver TESTING.md / docs/cumplimiento-guia.md).
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,5 +81,37 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # Informativo: el tooling de build (@nx/angular, build-angular) está en `dependencies`, así
+      # que `--prod` reporta cientos de hallazgos. PASA A BLOQUEANTE el 2026-12-17 (F2, sujeto a
+      # confirmación del mentor): al mover ese tooling a devDependencies, quitar `continue-on-error`.
+      # El continue-on-error va en el step (no en el job) para que el check del job termine en verde.
       - name: Audit production dependencies
-        run: pnpm audit --prod
+        continue-on-error: true
+        run: |
+          set +e
+          pnpm audit --prod --json > "$RUNNER_TEMP/audit.json"
+          status=$?
+          set -e
+          node -e '
+            const a = require(process.env.RUNNER_TEMP + "/audit.json");
+            const v = (a.metadata && a.metadata.vulnerabilities) || {};
+            const names = (sev) => [...new Set(Object.values(a.advisories || {})
+              .filter((x) => x.severity === sev).map((x) => x.module_name))].sort().join(", ") || "-";
+            const out = [
+              "## pnpm audit --prod (informativo hasta 2026-12-17, F2)",
+              "",
+              "| Severidad | Hallazgos |",
+              "|---|---|",
+              `| critical | ${v.critical || 0} |`,
+              `| high | ${v.high || 0} |`,
+              `| moderate | ${v.moderate || 0} |`,
+              `| low | ${v.low || 0} |`,
+              "",
+              `Paquetes críticos: ${names("critical")}`,
+              "",
+              `Paquetes altos: ${names("high")}`,
+              "",
+            ].join("\n");
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, out);
+          '
+          exit $status
