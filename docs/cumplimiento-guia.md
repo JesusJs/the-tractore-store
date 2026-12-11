@@ -63,13 +63,19 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 
 ## Deuda con fecha
 
-| Deuda | Fecha objetivo | Qué implica |
+| Deuda (fechas sujetas a confirmación del mentor) | Bloque | Fecha objetivo |
 |---|---|---|
-| Vaciar `eslint.debt.mjs` (7 reglas en `warn`, ~33 avisos: selectores sin kebab/prefijo, `@Output` con nombre de evento nativo, a11y de plantillas, método vacío) | 2026-12-17 | Corregir cada caso (cambia selectores/outputs públicos de los MFEs y `ts-design-system`), borrar el fichero y sus 4 imports; las reglas vuelven a `error`. |
-| Mover el tooling de build (`@nx/angular`, `@angular-devkit/build-angular`, etc.) a `devDependencies` | 2026-12-17 | Hoy `pnpm audit --prod` reporta 268 hallazgos (7 críticos, 126 altos) por estar en `dependencies`. Al moverlo, quitar `continue-on-error` del job `audit` en `ci.yml` para que sea bloqueante. |
+| Errores 404/409 visibles en la UI e interceptor que conserva `status` y cuerpo | F2 | 2026-12-17 |
+| URL del backend por entorno (sin `localhost:5271` fijo) | F2 | 2026-12-17 |
+| Vaciar `eslint.debt.mjs` (7 reglas en `warn`, ~33 avisos) | F2 | 2026-12-17 |
+| Mover el tooling de build a `devDependencies` y hacer bloqueante `pnpm audit --prod` (hoy 268 hallazgos) | F2 | 2026-12-17 |
+| Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-18 |
+| Componentes duplicados (checkout y página de producto) | F2/F3 | 2026-12-17 / 2026-12-18 |
+| Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |
 
 ## Otros hallazgos fuera de la tabla
 - Deuda de lint preexistente (~33 errores: selectores sin kebab/prefijo, `@Output` con nombre de evento nativo, a11y de plantillas, método vacío) degradada a `warn` en `eslint.debt.mjs`; corregirla y vaciar ese fichero es trabajo pendiente (cambia selectores/outputs públicos, por eso no se hizo en F0).
 - `test_output.txt` ya no está versionado (a `.gitignore`).
 - La issue [JesusJs/the-tractore-store#1](https://github.com/JesusJs/the-tractore-store/issues/1) (consumir el carrito del servidor en `CartService`) sigue abierta; hoy el carrito vive en `localStorage` (`cart.service.ts`).
+- **Decisión pendiente del mentor (F3, 2026-12-18):** el `CartService` compartido es una desviación temporal de la guía (F8/F9); se decide entre `CartStore` en `mfe-checkout` + CustomEvents tipados o confirmar el servicio compartido con ADR (principio IV de la constitución).
 - Este documento es un diagnóstico interno; no representa compromisos de alcance ni fechas.
