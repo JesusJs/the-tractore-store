@@ -1,14 +1,21 @@
 <!--
 Sync Impact Report (1.0.0)
-- Estado: BORRADOR, pendiente de aprobación del autor. No está ratificada.
+- Estado: RATIFICADA el 2026-12-10 por el autor.
 - Cambio de versión: ninguna → 1.0.0 (versión inicial).
 - Origen: adaptada de la constitución del backend (principios de contrato, pruebas primero,
   seguridad proporcionada y simplicidad) y del estado real del repo medido en F0
   (docs/cumplimiento-guia.md). Donde el repo aún no cumple un principio, se indica en
   "Estado actual" con la deuda y su fecha.
 - Plantillas dependientes: no se modifican (leen la constitución en tiempo de ejecución).
-- TODOs diferidos: ninguno.
-- Aprobación: pendiente. Al aprobarla, registrar con ADR 0001 (aceptada) y fecha aquí.
+- TODOs diferidos (deuda con fecha, sujeta a confirmación del mentor):
+  - Errores 404/409 en la UI e interceptor que conserve `status` y cuerpo; URL del backend por
+    entorno; vaciar `eslint.debt.mjs`; tooling a `devDependencies` y `pnpm audit --prod`
+    bloqueante → F2, 2026-12-17.
+  - Carrito del servidor (issue #1) y decisión sobre el estado compartido entre MFEs
+    (principio IV) → F3, 2026-12-18.
+  - Componentes duplicados (checkout y página de producto) → F2/F3, 2026-12-17 / 2026-12-18.
+  - Plan de cobertura al 80 % → 2026-12-30 (propuesta, ver `TESTING.md`).
+- Aprobación: autor, 2026-12-10. Registrada con la ADR 0001 (aceptada).
 -->
 # Constitución de Tractor Store — Frontend
 
@@ -16,7 +23,8 @@ Sync Impact Report (1.0.0)
 
 ### I. Contrato con el backend primero
 
-El contrato HTTP lo define el backend (`../the-tractor-store-backend/docs/api-contract.md`).
+El contrato HTTP lo define el backend: [`docs/api-contract.md` en `main`](https://github.com/JesusJs/the-tractor-store-backend-java/blob/main/docs/api-contract.md)
+(repo `JesusJs/the-tractor-store-backend-java`).
 
 - Toda llamada MUST ir a `/api/v1/...` con la base tomada de los tokens de
   `shared-catalog` (`tokens.ts`); ningún componente construye URLs con literales.
@@ -32,8 +40,8 @@ El contrato HTTP lo define el backend (`../the-tractor-store-backend/docs/api-co
 `spec-reviewer` contra el contrato.
 
 **Estado actual**: la base es `http://localhost:5271` fija en `tokens.ts` (sin configuración por
-entorno); el interceptor pierde `status` y cuerpo y la UI no muestra errores. Deuda: configuración
-por entorno junto con C6; errores en la UI en la spec correspondiente.
+entorno); el interceptor pierde `status` y cuerpo y la UI no muestra errores. Deuda: errores en la
+UI, interceptor y URL por entorno en F2 (2026-12-17, sujeta a confirmación del mentor).
 
 **Razón**: el backend es la fuente del contrato; una desviación rompe la integración.
 
@@ -54,6 +62,8 @@ en `main`; revisión del subagente `architecture-reviewer`. Referencia: ADR 0001
 
 ### III. Pruebas primero (NO NEGOCIABLE)
 
+- Este principio aplica a **código nuevo o modificado**; lo existente se cubre con el plan de
+  `TESTING.md`, sin bloquear por ello.
 - Cada tarea de implementación MUST empezar con un test que falla antes del código que lo hace
   pasar.
 - Unitarios y de componente con Jest y TestBed; HTTP con `HttpTestingController`; los tests
@@ -72,9 +82,14 @@ sin umbral configurado; E2E solo plantilla. Plan en `TESTING.md`.
 
 ### IV. Estado y comunicación entre MFEs
 
-- El estado local MUST usar signals de Angular; el estado compartido entre MFEs MUST vivir en
-  servicios de `shared-catalog` (hoy `CartService`). No se introduce NgRx ni otra librería de
-  estado sin ADR.
+- El estado local MUST usar signals de Angular. No se introduce NgRx ni otra librería de estado
+  sin ADR.
+- **Desviación temporal de la guía, pendiente de decisión del mentor**: hoy el estado del carrito
+  se comparte entre MFEs con el servicio singleton `CartService` de `shared-catalog`. Esto NO es
+  la regla. La guía pide un `CartStore` en `mfe-checkout` y comunicación por CustomEvents
+  tipados. En F3 (2026-12-18) se decide una de dos: (a) implementar `CartStore` + CustomEvents
+  tipados, o (b) confirmar el servicio compartido con una ADR. Hasta entonces no se amplía el
+  uso de `CartService` a estado nuevo.
 - Los datos que el backend ya posee MUST NOT duplicarse como fuente de verdad en el cliente:
   cuando el front consuma el carrito del servidor, `localStorage` deja de ser la fuente.
 - No se duplican componentes entre MFEs: lo común sube a `ts-design-system` o `shared-catalog`.
@@ -82,9 +97,10 @@ sin umbral configurado; E2E solo plantilla. Plan en `TESTING.md`.
 **Cómo se comprueba**: revisión del subagente `architecture-reviewer`; tests de los servicios
 compartidos.
 
-**Estado actual**: el carrito vive en `localStorage` (issue #1 abierta para consumir el del
-servidor); hay componentes duplicados de checkout y producto. Los CustomEvents tipados de
-`shared-catalog` existen pero no se usan (desviación de la guía, F9).
+**Estado actual**: el carrito vive en `localStorage` y se comparte con `CartService` (la
+desviación de arriba); el carrito del servidor (issue #1) se consume en F3 (2026-12-18). Hay
+componentes duplicados de checkout y producto (F2/F3). Los CustomEvents tipados de
+`shared-catalog` existen pero no se usan. Fechas sujetas a confirmación del mentor.
 
 **Razón**: una sola fuente de verdad evita estados inconsistentes entre remotes.
 
@@ -155,10 +171,12 @@ habilitar.
 
 ## Gobernanza
 
-- Esta constitución prevalece sobre cualquier otra práctica del repo. Enmendarla requiere
+- Esta constitución prevalece sobre cualquier otra práctica del repo. Desviarse de la guía exige
+  una decisión del mentor registrada en `docs/cumplimiento-guia.md` o en una ADR.
+- Enmendarla requiere
   propuesta, aprobación del autor y una ADR; se versiona con semver (MAJOR: se elimina o redefine
   un principio; MINOR: se amplía o añade; PATCH: redacción o fechas).
 - Todo PR MUST comprobar su cumplimiento (Constitution Check del plan y `/review-spec`).
 - Guía de desarrollo para la IA: `CLAUDE.md`.
 
-**Versión**: 1.0.0 (BORRADOR) | **Ratificada**: pendiente | **Última enmienda**: 2026-12-10
+**Versión**: 1.0.0 | **Ratificada**: 2026-12-10 | **Última enmienda**: 2026-12-10
