@@ -11,7 +11,7 @@ Entrada: ruta de `specs/NNN-*/` y lista de archivos cambiados.
 Comprueba:
 1. Cada criterio de aceptación y requisito funcional de `spec.md` tiene código **y** al menos un test que lo demuestra. Cita el test.
 2. Todas las tareas de `tasks.md` marcadas `[X]` existen realmente en el código.
-3. Rutas, métodos, campos y errores consumidos coinciden con `../the-tractor-store-backend/docs/api-contract.md`.
+3. Rutas, métodos, campos y errores consumidos coinciden con `https://github.com/JesusJs/the-tractor-store-backend-java/blob/main/docs/api-contract.md`.
 4. Nada implementado fuera del alcance de la spec.
 
 Puedes ejecutar comandos de solo lectura y `pnpm nx affected -t test`.

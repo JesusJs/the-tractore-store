@@ -13,8 +13,8 @@ Front del Tractor Store (reto de micro-frontends). El backend (Spring Boot) vive
 ## Fuente de verdad (léela antes de proponer nada)
 | Qué | Dónde |
 |---|---|
-| Principios no negociables | `.specify/memory/constitution.md` (**borrador v1.0.0, pendiente de aprobación**) |
-| Contrato HTTP con el backend | `../the-tractor-store-backend/docs/api-contract.md` (skill `api-contract`) |
+| Principios no negociables | `.specify/memory/constitution.md` (v1.0.0, ratificada el 2026-12-10) |
+| Contrato HTTP con el backend | `https://github.com/JesusJs/the-tractor-store-backend-java/blob/main/docs/api-contract.md` (skill `api-contract`) |
 | Estado frente a la guía | `docs/cumplimiento-guia.md` |
 | Pruebas, cobertura y deuda con fecha | `TESTING.md` |
 | Decisiones | `docs/adr/` |
