@@ -47,3 +47,6 @@ Thumbs.db
 storybook-static
 # Salidas de tests locales
 test_output.txt
+
+# Claude local
+.claude/settings.local.json
