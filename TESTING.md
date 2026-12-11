@@ -58,3 +58,10 @@ siendo optimista.
 - Un PR no baja la cobertura de los proyectos que toca.
 - Los tests no llaman al backend real: usar `HttpTestingController` (unitarios) o MSW (E2E).
 - Los `*.spec.ts`, las stories, `main.ts` y `bootstrap` no cuentan para la cobertura.
+
+## Deuda técnica con fecha
+
+| Deuda | Fecha objetivo | Qué implica |
+|---|---|---|
+| Vaciar `eslint.debt.mjs` (7 reglas en `warn`, ~33 avisos: selectores sin kebab/prefijo, `@Output` con nombre de evento nativo, a11y de plantillas, método vacío) | 2026-12-17 | Corregir cada caso (cambia selectores/outputs públicos de los MFEs y `ts-design-system`), borrar el fichero y sus 4 imports; las reglas vuelven a `error`. |
+| Mover el tooling de build (`@nx/angular`, `@angular-devkit/build-angular`, etc.) a `devDependencies` | 2026-12-17 | Hoy `pnpm audit --prod` reporta 268 hallazgos (7 críticos, 126 altos) por estar en `dependencies`. Al moverlo, quitar `continue-on-error` del job `audit` en `ci.yml` para que sea bloqueante. |
