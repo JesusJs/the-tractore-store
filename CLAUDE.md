@@ -51,6 +51,7 @@ pnpm nx affected -t lint test build                  # lo que corre la CI en PR
 
 ## Reglas para ti, Claude
 - Respuestas y documentación en **español**; código, nombres y commits en inglés (conventional commits).
+- Commits y PR sin líneas `Co-Authored-By` ni firmas o atribuciones de herramientas.
 - No inventes campos del contrato: si falta un dato, pregúntame o márcalo `[NEEDS CLARIFICATION]`.
 - Nunca leas ni escribas secretos; usa variables de entorno.
 - Cuando termines un paso, di qué se puede **ver** (comando, URL o test) para comprobarlo, y no afirmes que algo pasa sin haberlo ejecutado.
