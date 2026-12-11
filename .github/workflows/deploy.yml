@@ -1,11 +1,10 @@
 name: Deploy to GitHub Pages
 
-# Requiere Pages habilitado en Settings > Pages > Source: "GitHub Actions".
-# Sin eso, configure-pages falla con "Get Pages site failed" (causa de los runs rotos en main).
+# Manual a propósito: GitHub Pages no está habilitado y no hay configuración por entorno
+# (la API apunta a localhost:5271). Se reactiva (trigger push a main) en C6, cuando haya
+# Pages habilitado (Settings > Pages > Source: "GitHub Actions") y URL de API por entorno.
+# Sin Pages, configure-pages falla con "Get Pages site failed" (causa de los runs rotos en main).
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions: {}
