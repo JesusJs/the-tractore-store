@@ -25,7 +25,7 @@ pnpm nx run-many -t build --configuration=production
 pnpm nx affected -t lint test build                 # lo mismo que corre la CI en PR
 ```
 
-Los informes quedan en `coverage/<proyecto>/lcov.info` (ignorado por git).
+Los informes quedan en `coverage/{apps|packages}/<proyecto>/lcov.info` (ignorado por git).
 
 ## Cobertura actual
 
@@ -62,6 +62,26 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 
 ## Análisis SonarCloud
 
+### Qué se envía y cuándo
+
+- Se envían el código (`apps`, `packages`) y el lcov (`coverage/**/lcov.info`) con `sonar-project.properties`; las rutas `SF:` son relativas a la raíz del workspace.
+- Los pasos `Check Sonar token` y `SonarCloud scan` están en el job `main` de `ci.yml`, tras los tests y antes de `Build (all)` (en PR quedan tras `Build (affected)`). Corren con `!cancelled()`: un test fallido no impide enviar el análisis, y el lcov puede ser parcial.
+- **PR**: corre `affected`, así que la cobertura es parcial; el Quality Gate mide código nuevo, por lo que es coherente. **`main`**: corre `run-many`; su cobertura es la de referencia (45,3 % de líneas, 277 de 612, con `mfe-checkout` incluido).
+- `SONAR_TOKEN` es un secreto de Actions y se expone solo a esos dos pasos. No debe existir como secreto de Dependabot.
+
+### Reproducirlo en local
+
+Con `SONAR_TOKEN` ya exportado en tu shell (no lo escribas en ficheros ni en el chat):
+
+```bash
+pnpm nx run-many -t test --configuration=ci
+docker run --rm -e SONAR_TOKEN -v "$PWD":/usr/src sonarsource/sonar-scanner-cli
+```
+
+### PR de Dependabot y forks
+
+No reciben el secreto: el paso emite un aviso y omite el análisis. El check se exige igual en el ruleset, sin bypass, así que esos PR se aplican a mano (rama propia con los mismos cambios) hasta resolver la issue #15 del backend.
+
 ### Ruleset con el check de Sonar (no aplicado)
 
 El borrador está en `docs/github/ruleset-main-with-sonar.json` (`docs/github/ruleset-main.json` no cambia). El id `29736182` es el del ruleset de este repo (confirmado). Procedimiento (detalle en `specs/001-sonarcloud/contracts/ruleset-put.md`):
@@ -84,4 +104,5 @@ El borrador está en `docs/github/ruleset-main-with-sonar.json` (`docs/github/ru
 | Componentes duplicados (checkout y página de producto) | F2/F3 | 2026-12-23 / 2026-12-30 |
 | Instalar MSW y escribir E2E reales con Playwright (paso 6 del plan) | — | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas; `nx migrate`; 6 peers sin cumplir) | — | 2026-12-30 |
+| Umbral de cobertura del 80 % en el Quality Gate / `coverageThreshold` (fuera de alcance de F1) | — | por confirmar |
 | Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |
