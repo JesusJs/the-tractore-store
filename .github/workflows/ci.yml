@@ -81,9 +81,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      # Informativo: el tooling de build (@nx/angular, build-angular) está en `dependencies`, así
-      # que `--prod` reporta cientos de hallazgos. PASA A BLOQUEANTE el 2026-12-17 (F2, sujeto a
-      # confirmación del mentor): al mover ese tooling a devDependencies, quitar `continue-on-error`.
+      # Informativo: `@nx/angular` está en `dependencies`, así que `--prod` reporta cientos de
+      # hallazgos. PASA A BLOQUEANTE el 2026-12-23 (F2, sujeto a confirmación del mentor) en un PR
+      # aparte: mover el tooling no basta, quedan hallazgos altos de `@angular/*` sin parche en la 19
+      # (ver la deuda en `TESTING.md`).
       # El continue-on-error va en el step (no en el job) para que el check del job termine en verde.
       - name: Audit production dependencies
         continue-on-error: true
@@ -98,7 +99,7 @@ jobs:
             const names = (sev) => [...new Set(Object.values(a.advisories || {})
               .filter((x) => x.severity === sev).map((x) => x.module_name))].sort().join(", ") || "-";
             const out = [
-              "## pnpm audit --prod (informativo hasta 2026-12-17, F2)",
+              "## pnpm audit --prod (informativo hasta 2026-12-23, F2)",
               "",
               "| Severidad | Hallazgos |",
               "|---|---|",

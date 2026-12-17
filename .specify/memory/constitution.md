@@ -10,10 +10,10 @@ Sync Impact Report (1.0.0)
 - TODOs diferidos (deuda con fecha, sujeta a confirmación del mentor):
   - Errores 404/409 en la UI e interceptor que conserve `status` y cuerpo; URL del backend por
     entorno; vaciar `eslint.debt.mjs`; tooling a `devDependencies` y `pnpm audit --prod`
-    bloqueante → F2, 2026-12-17.
+    bloqueante → F2, 2026-12-23.
   - Carrito del servidor (issue #1) y decisión sobre el estado compartido entre MFEs
-    (principio IV) → F3, 2026-12-18.
-  - Componentes duplicados (checkout y página de producto) → F2/F3, 2026-12-17 / 2026-12-18.
+    (principio IV) → F3, 2026-12-30.
+  - Componentes duplicados (checkout y página de producto) → F2/F3, 2026-12-23 / 2026-12-30.
   - Plan de cobertura al 80 % → 2026-12-30 (propuesta, ver `TESTING.md`).
 - Aprobación: autor, 2026-12-10. Registrada con la ADR 0001 (aceptada).
 -->
@@ -41,7 +41,7 @@ El contrato HTTP lo define el backend: [`docs/api-contract.md` en `main`](https:
 
 **Estado actual**: la base es `http://localhost:5271` fija en `tokens.ts` (sin configuración por
 entorno); el interceptor pierde `status` y cuerpo y la UI no muestra errores. Deuda: errores en la
-UI, interceptor y URL por entorno en F2 (2026-12-17, sujeta a confirmación del mentor).
+UI, interceptor y URL por entorno en F2 (2026-12-23, sujeta a confirmación del mentor).
 
 **Razón**: el backend es la fuente del contrato; una desviación rompe la integración.
 
@@ -75,7 +75,7 @@ en `main`; revisión del subagente `architecture-reviewer`. Referencia: ADR 0001
 (`/speckit-analyze`); `pnpm nx run-many -t test --configuration=ci` en CI; cobertura en
 `TESTING.md`.
 
-**Estado actual**: 43,0 % de líneas contando `mfe_checkout` (sin tests) a 0 % (58,4 % sin él);
+**Estado actual**: 45,3 % de líneas (277 de 612) con `mfe_checkout` a 8,6 % (solo sus guards tienen test);
 sin umbral configurado; E2E solo plantilla. Plan en `TESTING.md`.
 
 **Razón**: sin QA dedicado, los tests son la red de seguridad.
@@ -87,7 +87,7 @@ sin umbral configurado; E2E solo plantilla. Plan en `TESTING.md`.
 - **Desviación temporal de la guía, pendiente de decisión del mentor**: hoy el estado del carrito
   se comparte entre MFEs con el servicio singleton `CartService` de `shared-catalog`. Esto NO es
   la regla. La guía pide un `CartStore` en `mfe-checkout` y comunicación por CustomEvents
-  tipados. En F3 (2026-12-18) se decide una de dos: (a) implementar `CartStore` + CustomEvents
+  tipados. En F3 (2026-12-30) se decide una de dos: (a) implementar `CartStore` + CustomEvents
   tipados, o (b) confirmar el servicio compartido con una ADR. Hasta entonces no se amplía el
   uso de `CartService` a estado nuevo.
 - Los datos que el backend ya posee MUST NOT duplicarse como fuente de verdad en el cliente:
@@ -98,7 +98,7 @@ sin umbral configurado; E2E solo plantilla. Plan en `TESTING.md`.
 compartidos.
 
 **Estado actual**: el carrito vive en `localStorage` y se comparte con `CartService` (la
-desviación de arriba); el carrito del servidor (issue #1) se consume en F3 (2026-12-18). Hay
+desviación de arriba); el carrito del servidor (issue #1) se consume en F3 (2026-12-30). Hay
 componentes duplicados de checkout y producto (F2/F3). Los CustomEvents tipados de
 `shared-catalog` existen pero no se usan. Fechas sujetas a confirmación del mentor.
 
@@ -115,7 +115,7 @@ componentes duplicados de checkout y producto (F2/F3). Los CustomEvents tipados 
 **Cómo se comprueba**: `nx lint`; revisión de stories; `/review-spec`.
 
 **Estado actual**: las reglas de accesibilidad y de selectores están degradadas a `warn` en
-`eslint.debt.mjs` (30 avisos); se corrigen a más tardar el 2026-12-17 (ver `TESTING.md`).
+`eslint.debt.mjs` (30 avisos); se corrigen a más tardar el 2026-12-23 (ver `TESTING.md`).
 
 **Razón**: consistencia visual y un mínimo de accesibilidad comprobado por máquina.
 
@@ -135,7 +135,7 @@ componentes duplicados de checkout y producto (F2/F3). Los CustomEvents tipados 
 con `cooldown` de 7 días.
 
 **Estado actual**: `pnpm audit --prod` reporta 268 hallazgos porque el tooling está en
-`dependencies`; el job es informativo hasta el 2026-12-17.
+`dependencies`; el job es informativo hasta el 2026-12-23 (ver `TESTING.md`).
 
 **Razón**: seguridad acorde a una demo sin login, sin dejar huecos obvios.
 
