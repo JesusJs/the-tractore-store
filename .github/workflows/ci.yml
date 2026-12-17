@@ -59,6 +59,27 @@ jobs:
         if: github.event_name != 'pull_request'
         run: pnpm nx run-many -t test --configuration=ci --parallel=3
 
+      # SonarCloud: se omite (con aviso) si no hay secreto (forks, Dependabot). El token solo
+      # se expone a estos dos pasos y nunca se imprime.
+      - name: Check Sonar token
+        id: sonar_gate
+        if: ${{ !cancelled() }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SONAR_TOKEN no disponible (fork o Dependabot): se omite el análisis de SonarCloud."
+          fi
+
+      - name: SonarCloud scan
+        if: ${{ !cancelled() && steps.sonar_gate.outputs.enabled == 'true' }}
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
       - name: Build (all)
         if: github.event_name != 'pull_request'
         run: pnpm nx run-many -t build --configuration=production --parallel=3
