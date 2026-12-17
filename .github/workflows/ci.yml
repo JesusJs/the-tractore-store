@@ -79,7 +79,6 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
 
       # Informativo: `@nx/angular` está en `dependencies`, así que `--prod` reporta cientos de
       # hallazgos. PASA A BLOQUEANTE el 2026-12-23 (F2, sujeto a confirmación del mentor) en un PR
