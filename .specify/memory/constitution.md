@@ -158,14 +158,14 @@ con `cooldown` de 7 días.
 - La CI (`ci.yml`) MUST pasar lint, test y build de producción en cada PR y en `main`, con pnpm
   (`packageManager`) y Node (`.nvmrc`) fijados e instalación `--frozen-lockfile`.
 - `main` MUST protegerse con un ruleset que exija el check `main` y revisión de PR
-  (borrador en `docs/github/ruleset-main.json`; aplicarlo requiere confirmación del autor).
+  (`docs/github/ruleset-main.json`).
 - El despliegue (`deploy.yml`) es manual hasta C6 y requiere Pages habilitado y URL de API por
   entorno.
 
 **Cómo se comprueba**: estado de los checks en el PR; `gh api` del ruleset.
 
-**Estado actual**: `ci.yml` corre en cada PR (pasó en el PR #2); `main` sin protección; Pages sin
-habilitar.
+**Estado actual**: `ci.yml` corre en cada PR (pasó en el PR #2); `main` protegida con el
+ruleset `main-protection` desde el 2026-12-16; Pages sin habilitar.
 
 **Razón**: un front que no se puede construir ni desplegar de forma reproducible no es entregable.
 
