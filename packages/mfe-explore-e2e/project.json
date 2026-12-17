@@ -6,5 +6,9 @@
   "tags": ["type:e2e"],
   "implicitDependencies": ["mfe_explore"],
   "// targets": "to see all targets run: nx show project mfe_explore-e2e --web",
-  "targets": {}
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
 }
