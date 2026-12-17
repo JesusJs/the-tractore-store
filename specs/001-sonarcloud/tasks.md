@@ -91,7 +91,7 @@ description: "Task list for F1 — Análisis de calidad con SonarCloud (C2)"
 - [x] T017 [US3] Completar en `TESTING.md` (misma sección que T015, mismo fichero: va después) "Análisis SonarCloud": qué se envía (lcov agregado); diferencia PR (`affected`, cobertura parcial; el gate mide código nuevo) vs `main` (`run-many`, referencia 58,4 %); posición del paso en `ci.yml` y que corre con `!cancelled()` (un test fallido no impide enviar el análisis); cómo reproducirlo localmente (quickstart paso 4, sin escribir el token); procedimiento manual para los PR de Dependabot/forks (sin análisis; el check se exige igual, sin bypass, hasta la issue #15 del backend); y una fila en "Deuda técnica con fecha" (p. ej. umbral de cobertura 80 %, fuera de alcance de F1, "por confirmar" si no hay fecha decidida). Alinear también la ruta de los informes (`coverage/{apps|packages}/<proyecto>/lcov.info`).
 - [x] T018 [P] [US3] Actualizar `docs/cumplimiento-guia.md`: fila C2 con evidencia (`sonar-project.properties`, pasos en `ci.yml`, SHA del scanner) y pendiente (primer análisis verificado, ruleset sin aplicar); fila C3 (paso de Sonar añadido, aún sin correr en GitHub); cabecera de fecha/commit; y una fila nueva para la desviación de organización personal `jesusjs` con el identificador **C05** (equivalente al C05 de `docs/requisitos.md` del backend) referenciando la ADR 0002. No marcar ✅ nada que no se haya ejecutado en GitHub.
 - [x] T019 [US3] Verificar el badge del README (ya presente desde `47d9463`): `grep -n "JesusJs_the-tractore-store" README.md` apunta al mismo `projectKey` de `sonar-project.properties`. No cambia nada si coincide.
-- [ ] T020 [US3] Commit: `git diff --cached --stat` y `docs: record SonarCloud status, local reproduction and dated debt` (sin push).
+- [x] T020 [US3] Commit: `git diff --cached --stat` y `docs: record SonarCloud status, local reproduction and dated debt` (sin push).
 
 **Checkpoint**: US1–US3 completas en local.
 
@@ -99,9 +99,9 @@ description: "Task list for F1 — Análisis de calidad con SonarCloud (C2)"
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T021 [P] Revisión final de secretos (SC-004): `git grep -nIiE "sonar.*(token|login)"` **incluyendo `specs/`** y confirmar que solo aparecen referencias `secrets.SONAR_TOKEN` y texto, nunca un valor. Confirmar además que `eslint.debt.mjs` no cambió (`git diff main -- eslint.debt.mjs` vacío) y que `pnpm nx run-many -t lint` sigue igual que antes.
-- [ ] T022 [P] Verificar con `pnpm nx run-many -t build --configuration=production` que los cuatro builds de producción pasan (principio VII: cambios de configuración compartida).
-- [ ] T023 Informar a la persona dueña, sin ejecutarlo:
+- [x] T021 [P] (2026-12-16: solo referencias `secrets.SONAR_TOKEN` y texto; `eslint.debt.mjs` no tocado por F1, el diff contra `main` viene de F0; lint 6/6 OK) Revisión final de secretos (SC-004): `git grep -nIiE "sonar.*(token|login)"` **incluyendo `specs/`** y confirmar que solo aparecen referencias `secrets.SONAR_TOKEN` y texto, nunca un valor. Confirmar además que `eslint.debt.mjs` no cambió (`git diff main -- eslint.debt.mjs` vacío) y que `pnpm nx run-many -t lint` sigue igual que antes.
+- [x] T022 [P] (2026-12-16: 4 builds OK) Verificar con `pnpm nx run-many -t build --configuration=production` que los cuatro builds de producción pasan (principio VII: cambios de configuración compartida).
+- [x] T023 Informar a la persona dueña, sin ejecutarlo:
   - **Lista previa al push** (ajustes manuales, comprobar antes de autorizar el push): (1) Automatic Analysis desactivado en el proyecto de SonarCloud (FR-005); (2) `SONAR_TOKEN` existe solo como secreto de Actions y **no** como secreto de Dependabot (FR-004); (3) la app `sonarqubecloud` está instalada en el repo; (4) `git grep` de secretos limpio (T021).
   - **Pendiente de push autorizado** (se verifica tras el primer PR/push a `main`): SC-001 (análisis visible en < 10 min desde el inicio del job), SC-002 (cobertura de `main` ≈ agregado de `TESTING.md` ±1 punto), SC-003 (tras aplicar el ruleset, 0 PR con gate fallido fusionables), SC-005 (badge con estado válido); y quickstart pasos 5–7.
   - **Otras acciones suyas**: aplicar `ruleset-main-with-sonar.json` solo tras el primer análisis verde; rebase tras fusionar el PR #2 (`chore/f0-base`).
