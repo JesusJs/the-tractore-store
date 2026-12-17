@@ -16,7 +16,7 @@ Enviar a SonarCloud el código y la cobertura lcov de cada PR y de cada push a `
 
 **Storage**: N/A.
 
-**Testing**: no hay lógica que probar con Jest. La verificación es operativa (ver [quickstart.md](./quickstart.md)): lcov generado y con rutas válidas, `actionlint`, análisis visible en SonarCloud tras el primer push autorizado. `[NEEDS CLARIFICATION]` ver desviación en Constitution Check (III).
+**Testing**: no hay lógica que probar con Jest. La verificación es operativa (ver [quickstart.md](./quickstart.md)): lcov generado y con rutas válidas, `actionlint`, análisis visible en SonarCloud tras el primer push autorizado. Cumple el principio III con pre-checks en rojo (ver Constitution Check).
 
 **Target Platform**: GitHub Actions (`ubuntu-latest`) + SonarCloud (plan gratuito, organización `jesusjs`).
 
@@ -36,7 +36,7 @@ Enviar a SonarCloud el código y la cobertura lcov de cada PR y de cada push a `
 |---|---|---|
 | I. Contrato con el backend | N/A | No toca HTTP. |
 | II. Fronteras Nx | OK | Sin proyectos ni imports nuevos. |
-| III. Pruebas primero | **Desviación justificada** | No hay código de aplicación nuevo; no cabe un test Jest que falle antes. Se sustituye por escenarios de validación ejecutables en `quickstart.md`, que se corren **antes** de dar por buena cada tarea. Si prefieres otra forma, dímelo. La cobertura de los proyectos no se toca. |
+| III. Pruebas primero | **OK (pre-checks en rojo)** | No hay código de aplicación nuevo, así que no hay test Jest. Cada artefacto lleva antes una tarea de pre-check que debe fallar (`test -f sonar-project.properties`; `grep sonarqube-scan-action` en `ci.yml`; `test -f docs/github/ruleset-main-with-sonar.json`), y la tarea de validación posterior la vuelve verde. La cobertura de los proyectos no se toca. |
 | IV. Estado entre MFEs | N/A | |
 | V. Design system | N/A | |
 | VI. Seguridad proporcionada | OK | Acción por SHA con tag en comentario, `permissions` mínimos, `persist-credentials: false`, token solo en el paso que lo usa y nunca impreso. |
@@ -68,10 +68,11 @@ specs/001-sonarcloud/
 
 ```text
 sonar-project.properties              # NUEVO
-.github/workflows/ci.yml              # MODIFICADO: 2 pasos tras los tests
-TESTING.md                            # MODIFICADO: sección Sonar + deuda con fecha
+.github/workflows/ci.yml              # MODIFICADO: 2 pasos tras `Test with coverage (all)` y antes de `Build (all)`, con `if: ${{ !cancelled() }}`
+TESTING.md                            # MODIFICADO: sección Sonar, procedimiento del ruleset (destino único) y deuda con fecha
 docs/cumplimiento-guia.md             # MODIFICADO: fila C2 (y C3 parcial) + C05
-docs/github/ruleset-main.json         # MODIFICADO (borrador): añade el check de Sonar
+docs/github/ruleset-main.json         # SIN CAMBIOS (borrador de protección base; ya lleva el id 29736182)
+docs/github/ruleset-main-with-sonar.json  # NUEVO: borrador con el check de Sonar (aplicar solo tras el primer análisis verde)
 docs/adr/0002-sonarcloud-organizacion-personal.md  # pasa a "aceptada" (decisión tuya)
 README.md                             # ya tiene el badge (47d9463); solo verificar
 ```

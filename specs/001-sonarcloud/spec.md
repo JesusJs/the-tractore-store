@@ -35,11 +35,11 @@ Como responsable del repo, quiero que el Quality Gate "Sonar way" bloquee el mer
 
 **Why this priority**: convierte el análisis en control; depende de P1.
 
-**Independent Test**: tras aplicar manualmente el ruleset, un PR cuyo gate falla no puede fusionarse.
+**Independent Test**: existe un borrador de ruleset y un `PUT` documentado con el check; tras aplicarlo manualmente (decisión de la persona dueña, después del primer análisis verde), un PR cuyo gate falla no puede fusionarse.
 
 **Acceptance Scenarios**:
 
-1. **Given** el ruleset `29736182`, **When** se revisa su definición documentada, **Then** incluye el check de Quality Gate con su `integration_id` como requerido.
+1. **Given** el ruleset `29736182` (el del front, confirmado, creado el 2026-12-16), **When** se revisan el borrador `docs/github/ruleset-main-with-sonar.json` y el `PUT` documentado en `TESTING.md`, **Then** ambos incluyen el check de Quality Gate con su `integration_id` como requerido.
 2. **Given** el documento con el `PUT`, **When** la persona dueña del repo lo revisa, **Then** puede aplicarlo con su confirmación; esta feature **no lo ejecuta**.
 
 ---
@@ -75,7 +75,7 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 - **FR-003**: `ci.yml` MUST ejecutar el análisis **después** de los tests con cobertura, con `fetch-depth: 0`; en PR sobre `affected`, en `main` con `run-many`.
 - **FR-004**: `SONAR_TOKEN` MUST existir solo como secreto de Actions (ya creado), nunca en Dependabot, nunca en el repo, y no debe aparecer en logs ni en la documentación.
 - **FR-005**: Automatic Analysis MUST permanecer desactivado en SonarCloud; se documenta como desviación de la guía (organización personal, igual que el backend, C05) y requiere ADR/registro según la constitución.
-- **FR-006**: La documentación MUST entregar el `PUT` al ruleset `29736182` que añade el check del Quality Gate "Sonar way" con su `integration_id`; **no se ejecuta** sin confirmación explícita en el chat.
+- **FR-006**: La documentación (`TESTING.md`) y el borrador `docs/github/ruleset-main-with-sonar.json` MUST entregar el `PUT` al ruleset `29736182` que añade el check del Quality Gate "Sonar way" con su `integration_id`; **no se ejecuta** sin confirmación explícita en el chat.
 - **FR-007**: `TESTING.md` MUST describir el análisis de Sonar, cómo reproducirlo localmente y la deuda con fecha (p. ej. umbral de cobertura).
 - **FR-008**: `docs/cumplimiento-guia.md` MUST actualizar la fila C2 con evidencia verificable y lo pendiente.
 - **FR-009**: El README MUST mostrar el badge del Quality Gate.
@@ -92,17 +92,17 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 
 ### Measurable Outcomes
 
-- **SC-001**: El 100 % de los PR y pushes a `main` ejecutados en CI producen un análisis visible en SonarCloud en menos de 10 minutos desde el inicio del job.
-- **SC-002**: La cobertura mostrada en SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (58,4 % líneas a 2026-12-10).
-- **SC-003**: Tras aplicar el ruleset, 0 PR con Quality Gate fallido pueden fusionarse.
+- **SC-001** *(verificación pendiente de push autorizado)*: El 100 % de los PR y pushes a `main` ejecutados en CI producen un análisis visible en SonarCloud en menos de 10 minutos desde el inicio del job.
+- **SC-002** *(pendiente de push autorizado)*: La cobertura mostrada en SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (58,4 % líneas a 2026-12-10).
+- **SC-003** *(pendiente de aplicar el ruleset, acción de la persona dueña)*: Tras aplicar el ruleset, 0 PR con Quality Gate fallido pueden fusionarse.
 - **SC-004**: 0 apariciones del valor del token en repo, logs y documentación (revisión por búsqueda).
-- **SC-005**: El badge del README resuelve con estado válido (no "not found") en la primera ejecución en `main`.
+- **SC-005** *(pendiente de push autorizado)*: El badge del README resuelve con estado válido (no "not found") en la primera ejecución en `main`.
 
 ## Assumptions
 
 - La organización `jesusjs` y el proyecto ya existen en SonarCloud; el token ya está creado como secreto de Actions.
 - La CI aún no ha corrido en GitHub (según `docs/cumplimiento-guia.md`), por lo que la verificación end-to-end depende de un push que la persona dueña autorice.
 - El Quality Gate es el predeterminado "Sonar way" (enfocado en código nuevo).
-- El check requerido es "SonarCloud Code Analysis", de la app `sonarqubecloud` de GitHub, con `integration_id` 12526 (el mismo que usa el backend). El `PUT` del ruleset `29736182` lo usa tal cual; falta solo confirmar que el nombre del check coincide tras el primer análisis.
+- El check requerido es "SonarCloud Code Analysis", de la app `sonarqubecloud` de GitHub, con `integration_id` 12526 (el mismo que usa el backend). El `PUT` del ruleset `29736182` (el del front, confirmado) lo usa tal cual; falta solo confirmar que el nombre del check coincide tras el primer análisis.
 - Esta rama se rebasará/ajustará cuando se fusione el PR #2 de `chore/f0-base`.
 - Fuera de alcance: subir umbral de cobertura a 80 %, E2E, y consumir el carrito del backend.

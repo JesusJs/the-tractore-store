@@ -10,4 +10,4 @@ Aplicar **solo con tu confirmación explícita en el chat** y **después** del p
    ```
 4. `gh api -X PUT repos/JesusJs/the-tractore-store/rulesets/29736182 --input ruleset.json` (el `PUT` reemplaza todas las reglas).
 
-**Riesgo**: PR de Dependabot/fork sin análisis → check ausente → merge bloqueado. Decidir bypass puntual o diferir la exigencia. Un borrador equivalente irá en `docs/github/ruleset-main.json`.
+**Riesgo**: PR de Dependabot/fork sin análisis → check ausente → merge bloqueado. Decidir bypass puntual o diferir la exigencia. El borrador equivalente irá en `docs/github/ruleset-main-with-sonar.json` (`ruleset-main.json` no se toca) y el procedimiento, con la nota de orden, en `TESTING.md` (destino único).
