@@ -71,7 +71,7 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 
 ### Qué se excluye y por qué
 
-`sonar-project.properties` no define `sonar.sources`: el alcance es todo el proyecto y se acota con exclusiones.
+`sonar-project.properties` no define `sonar.sources`: el alcance es todo el proyecto y se acota con exclusiones. Además fija `sonar.qualitygate.wait=true` y `sonar.qualitygate.timeout=300` (ver «Quality Gate»).
 
 - **`sonar.exclusions`** (no se analizan): `node_modules`, `dist`, `coverage`, `.specify/**`, `.claude/**`, `.github/**`, `specs/**`, `docs/**` (herramientas, CI y documentación, no código de la aplicación), además de `*.spec.ts`, `*.stories.ts`, `main.ts`, `bootstrap.ts` y `test-setup.ts`.
 - **`sonar.coverage.exclusions`** (se analizan, pero no cuentan para la cobertura): ficheros de configuración sin lógica de aplicación (`jest.preset.js`, `jest.config.ts`, `*.config.ts|js|mjs`, `webpack.config.*`, `module-federation.config.*`, `tailwind.config.*`, `test-setup.ts`), además de specs, stories, `main.ts` y `bootstrap.ts`. Motivo: el primer análisis del PR #3 dejó el Quality Gate en error solo por `new_coverage` (50 %), porque la única línea nueva sin cubrir era `jest.preset.js`, que es configuración.
@@ -87,16 +87,13 @@ docker run --rm -e SONAR_TOKEN -v "$PWD":/usr/src sonarsource/sonar-scanner-cli
 
 ### PR de Dependabot y forks
 
-No reciben el secreto: el paso emite un aviso y omite el análisis. El check se exige igual en el ruleset, sin bypass, así que esos PR se aplican a mano (rama propia con los mismos cambios) hasta resolver la issue #15 del backend.
+No reciben el secreto: el paso emite un aviso y omite el análisis. El check `main` pasa sin gate de Sonar, así que esos PR se revisan a mano (rama propia con los mismos cambios, con análisis) hasta resolver la issue #15 del backend.
 
-### Ruleset con el check de Sonar (no aplicado)
+### Quality Gate y ruleset
 
-El borrador está en `docs/github/ruleset-main-with-sonar.json` (`docs/github/ruleset-main.json` no cambia). El id `29736182` es el del ruleset de este repo (confirmado). Procedimiento (detalle en `specs/001-sonarcloud/contracts/ruleset-put.md`):
-
-1. **Aplicar solo después del primer análisis en verde**: el check `SonarCloud Code Analysis` no existe antes y, si se exige antes, bloquea todos los PR.
-2. Hacerlo **solo con confirmación explícita en el chat**.
-3. El `PUT` reemplaza todas las reglas: partir del ruleset vivo (`gh api repos/JesusJs/the-tractore-store/rulesets/29736182`), añadir `{ "context": "SonarCloud Code Analysis", "integration_id": 12526 }` junto a `main` (15368) y enviar con `gh api -X PUT ... --input`.
-4. Riesgo: un PR de Dependabot o de fork no se analiza (sin secreto), el check no aparece y el PR no se puede fusionar. Se exige igual, sin bypass.
+- El Quality Gate bloquea desde el propio job `main`: `sonar.qualitygate.wait=true` hace que el scanner espere el resultado (hasta 300 s) y falle el paso `SonarCloud scan` si el gate no pasa. En el log debe verse `QUALITY GATE STATUS: PASSED`.
+- El check obligatorio del ruleset `29736182` sigue siendo solo `main`. **No se añade** "SonarCloud Code Analysis": la app SonarQubeCloud no publica ese check en este repo (el análisis llega y el gate sí se calcula), así que exigirlo bloquearía todos los PR. El borrador `ruleset-main-with-sonar.json` se eliminó (decisión y motivo en `specs/001-sonarcloud/research.md`, R-008).
+- Límite: los PR de Dependabot y de forks no reciben `SONAR_TOKEN`; el análisis se omite y `main` pasa sin gate hasta resolver la issue #15 del backend.
 
 ## Deuda técnica con fecha
 

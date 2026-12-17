@@ -1,13 +1,7 @@
-# Contrato: ruleset de `main` (NO se ejecuta en esta feature)
+# Contrato: ruleset de `main` (no se modifica en esta feature)
 
-Aplicar **solo con tu confirmación explícita en el chat** y **después** del primer análisis en `main` (el check no existe antes).
+**Actualización 2026-12-17**: ya no se añade el check "SonarCloud Code Analysis" al ruleset `29736182`. La app SonarQubeCloud no lo publica en este repo (el análisis llega y el gate del PR #3 está en OK), así que exigirlo bloquearía todos los PR. El Quality Gate bloquea desde el propio job `main` con `sonar.qualitygate.wait=true` (ver `research.md` R-008 y `contracts/sonar-project.properties.md`), y el único check obligatorio sigue siendo `main` (`integration_id` 15368).
 
-1. Confirmar el id: `gh api repos/JesusJs/the-tractore-store/rulesets` (el `29736182` está confirmado como el del front).
-2. Partir del ruleset vivo: `gh api repos/JesusJs/the-tractore-store/rulesets/29736182 > ruleset.json`.
-3. En `rules[type=required_status_checks].parameters.required_status_checks`, **añadir** (conservando `main`/15368):
-   ```json
-   { "context": "SonarCloud Code Analysis", "integration_id": 12526 }
-   ```
-4. `gh api -X PUT repos/JesusJs/the-tractore-store/rulesets/29736182 --input ruleset.json` (el `PUT` reemplaza todas las reglas).
+No hay `PUT` pendiente. El borrador `docs/github/ruleset-main-with-sonar.json` se eliminó. Si algún día se publicara el check de Sonar, se podría exigir como segundo check con `{ "context": "SonarCloud Code Analysis", "integration_id": 12526 }` partiendo del ruleset vivo (`gh api repos/JesusJs/the-tractore-store/rulesets/29736182`), porque el `PUT` reemplaza todas las reglas, y siempre con confirmación explícita en el chat.
 
-**Riesgo**: PR de Dependabot/fork sin análisis → check ausente → merge bloqueado. Decidir bypass puntual o diferir la exigencia. El borrador equivalente irá en `docs/github/ruleset-main-with-sonar.json` (`ruleset-main.json` no se toca) y el procedimiento, con la nota de orden, en `TESTING.md` (destino único).
+**Límite conocido**: los PR de Dependabot y de forks no reciben `SONAR_TOKEN`, el análisis se omite y `main` pasa sin gate (se aplican a mano según `TESTING.md` hasta la issue #15 del backend).

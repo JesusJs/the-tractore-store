@@ -39,7 +39,7 @@ Como responsable del repo, quiero que el Quality Gate "Sonar way" bloquee el mer
 
 **Acceptance Scenarios**:
 
-1. **Given** el ruleset `29736182` (el del front, confirmado, creado el 2026-12-16), **When** se revisan el borrador `docs/github/ruleset-main-with-sonar.json` y el `PUT` documentado en `TESTING.md`, **Then** ambos incluyen el check de Quality Gate con su `integration_id` como requerido.
+1. *(Reemplazado el 2026-12-17: el gate bloquea desde el job `main`; ver `research.md` R-008.)* **Given** el ruleset `29736182` (el del front, confirmado, creado el 2026-12-16), **When** se revisan el borrador `docs/github/ruleset-main-with-sonar.json` y el `PUT` documentado en `TESTING.md`, **Then** ambos incluyen el check de Quality Gate con su `integration_id` como requerido.
 2. **Given** el documento con el `PUT`, **When** la persona dueña del repo lo revisa, **Then** puede aplicarlo con su confirmación; esta feature **no lo ejecuta**.
 
 ---
@@ -75,7 +75,7 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 - **FR-003**: `ci.yml` MUST ejecutar el análisis **después** de los tests con cobertura, con `fetch-depth: 0`; en PR sobre `affected`, en `main` con `run-many`.
 - **FR-004**: `SONAR_TOKEN` MUST existir solo como secreto de Actions (ya creado), nunca en Dependabot, nunca en el repo, y no debe aparecer en logs ni en la documentación.
 - **FR-005**: Automatic Analysis MUST permanecer desactivado en SonarCloud; se documenta como desviación de la guía (organización personal, igual que el backend, C05) y requiere ADR/registro según la constitución.
-- **FR-006**: La documentación (`TESTING.md`) y el borrador `docs/github/ruleset-main-with-sonar.json` MUST entregar el `PUT` al ruleset `29736182` que añade el check del Quality Gate "Sonar way" con su `integration_id`; **no se ejecuta** sin confirmación explícita en el chat.
+- **FR-006** (reemplazado el 2026-12-17, ver `research.md` R-008: el gate bloquea desde el job `main` y no se toca el ruleset; texto original): La documentación (`TESTING.md`) y el borrador `docs/github/ruleset-main-with-sonar.json` (eliminado) MUST entregar el `PUT` al ruleset `29736182` que añade el check del Quality Gate "Sonar way" con su `integration_id`; **no se ejecuta** sin confirmación explícita en el chat.
 - **FR-007**: `TESTING.md` MUST describir el análisis de Sonar, cómo reproducirlo localmente y la deuda con fecha (p. ej. umbral de cobertura).
 - **FR-008**: `docs/cumplimiento-guia.md` MUST actualizar la fila C2 con evidencia verificable y lo pendiente.
 - **FR-009**: El README MUST mostrar el badge del Quality Gate.
@@ -103,6 +103,6 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 - La organización `jesusjs` y el proyecto ya existen en SonarCloud; el token ya está creado como secreto de Actions.
 - La CI aún no ha corrido en GitHub (según `docs/cumplimiento-guia.md`), por lo que la verificación end-to-end depende de un push que la persona dueña autorice.
 - El Quality Gate es el predeterminado "Sonar way" (enfocado en código nuevo).
-- El check requerido es "SonarCloud Code Analysis", de la app `sonarqubecloud` de GitHub, con `integration_id` 12526 (el mismo que usa el backend). El `PUT` del ruleset `29736182` (el del front, confirmado) lo usa tal cual; falta solo confirmar que el nombre del check coincide tras el primer análisis.
+- *(Descartado el 2026-12-17: la app no publica ese check en este repo; ver `research.md` R-008.)* El check requerido es "SonarCloud Code Analysis", de la app `sonarqubecloud` de GitHub, con `integration_id` 12526 (el mismo que usa el backend). El `PUT` del ruleset `29736182` (el del front, confirmado) lo usa tal cual; falta solo confirmar que el nombre del check coincide tras el primer análisis.
 - Esta rama se rebasará/ajustará cuando se fusione el PR #2 de `chore/f0-base`.
 - Fuera de alcance: subir umbral de cobertura a 80 %, E2E, y consumir el carrito del backend.

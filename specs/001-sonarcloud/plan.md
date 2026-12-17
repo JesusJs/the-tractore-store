@@ -72,7 +72,7 @@ sonar-project.properties              # NUEVO
 TESTING.md                            # MODIFICADO: sección Sonar, procedimiento del ruleset (destino único) y deuda con fecha
 docs/cumplimiento-guia.md             # MODIFICADO: fila C2 (y C3 parcial) + C05
 docs/github/ruleset-main.json         # SIN CAMBIOS (borrador de protección base; ya lleva el id 29736182)
-docs/github/ruleset-main-with-sonar.json  # NUEVO: borrador con el check de Sonar (aplicar solo tras el primer análisis verde)
+docs/github/ruleset-main-with-sonar.json  # (eliminado el 2026-12-17, ver research.md R-008)
 docs/adr/0002-sonarcloud-organizacion-personal.md  # pasa a "aceptada" (decisión tuya)
 README.md                             # ya tiene el badge (47d9463); solo verificar
 ```
@@ -81,7 +81,7 @@ README.md                             # ya tiene el badge (47d9463); solo verifi
 
 ## Riesgos que el plan hace visibles
 
-1. **Check requerido que nunca se reporta**: si el ruleset exige "SonarCloud Code Analysis" y un PR de Dependabot o de fork no se analiza (sin secreto), ese check no aparece y el PR **no se puede fusionar**. Decisión (2026-12-16): se exige el check igualmente, sin bypass; esos PR se aplican a mano según `TESTING.md` hasta la issue #15 del backend. Se documenta en `contracts/ruleset-put.md`.
+1. *(Superado el 2026-12-17: el gate bloquea desde el job `main`, sin check propio en el ruleset; el riesgo pasa a ser que Dependabot/forks pasan sin gate. Ver `research.md` R-008.)* **Check requerido que nunca se reporta**: si el ruleset exige "SonarCloud Code Analysis" y un PR de Dependabot o de fork no se analiza (sin secreto), ese check no aparece y el PR **no se puede fusionar**. Decisión (2026-12-16): se exige el check igualmente, sin bypass; esos PR se aplican a mano según `TESTING.md` hasta la issue #15 del backend. Se documenta en `contracts/ruleset-put.md`.
 2. **Orden de aplicación del ruleset**: el check solo existe tras el primer análisis; aplicar el `PUT` antes bloquea todos los PR.
 3. **Cobertura parcial en PR (`affected`)**: el gate de Sonar mide código nuevo, así que es coherente; el valor de `main` (run-many) es el agregado de referencia.
 4. **Scanner y SonarCloud**: R-002 asume que la acción v9 sirve para SonarCloud sin `sonar.host.url`; no verificado en esta sesión, se confirma en el primer análisis.
