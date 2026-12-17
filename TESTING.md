@@ -69,6 +69,13 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 - **PR**: corre `affected`, así que la cobertura es parcial; el Quality Gate mide código nuevo, por lo que es coherente. **`main`**: corre `run-many`; su cobertura es la de referencia (45,3 % de líneas, 277 de 612, con `mfe-checkout` incluido).
 - `SONAR_TOKEN` es un secreto de Actions y se expone solo a esos dos pasos. No debe existir como secreto de Dependabot.
 
+### Qué se excluye y por qué
+
+`sonar-project.properties` no define `sonar.sources`: el alcance es todo el proyecto y se acota con exclusiones.
+
+- **`sonar.exclusions`** (no se analizan): `node_modules`, `dist`, `coverage`, `.specify/**`, `.claude/**`, `.github/**`, `specs/**`, `docs/**` (herramientas, CI y documentación, no código de la aplicación), además de `*.spec.ts`, `*.stories.ts`, `main.ts`, `bootstrap.ts` y `test-setup.ts`.
+- **`sonar.coverage.exclusions`** (se analizan, pero no cuentan para la cobertura): ficheros de configuración sin lógica de aplicación (`jest.preset.js`, `jest.config.ts`, `*.config.ts|js|mjs`, `webpack.config.*`, `module-federation.config.*`, `tailwind.config.*`, `test-setup.ts`), además de specs, stories, `main.ts` y `bootstrap.ts`. Motivo: el primer análisis del PR #3 dejó el Quality Gate en error solo por `new_coverage` (50 %), porque la única línea nueva sin cubrir era `jest.preset.js`, que es configuración.
+
 ### Reproducirlo en local
 
 Con `SONAR_TOKEN` ya exportado en tu shell (no lo escribas en ficheros ni en el chat):
