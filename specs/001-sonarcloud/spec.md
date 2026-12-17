@@ -70,7 +70,7 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 
 ### Functional Requirements
 
-- **FR-001**: El repo MUST incluir un `sonar-project.properties` con organización `jesusjs`, project key `[NEEDS CLARIFICATION: la clave no se indicó; el texto original traía un placeholder]`, `sources` y `sonar.javascript.lcov.reportPaths=coverage/**/lcov.info`.
+- **FR-001**: El repo MUST incluir un `sonar-project.properties` con organización `jesusjs`, project key `JesusJs_the-tractore-store`, `sources` y `sonar.javascript.lcov.reportPaths=coverage/**/lcov.info`.
 - **FR-002**: El análisis MUST excluir `node_modules`, `dist`, `coverage`, `*.spec.ts`, stories y `main.ts`.
 - **FR-003**: `ci.yml` MUST ejecutar el análisis **después** de los tests con cobertura, con `fetch-depth: 0`; en PR sobre `affected`, en `main` con `run-many`.
 - **FR-004**: `SONAR_TOKEN` MUST existir solo como secreto de Actions (ya creado), nunca en Dependabot, nunca en el repo, y no debe aparecer en logs ni en la documentación.
@@ -83,7 +83,7 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 
 ### Key Entities
 
-- **Proyecto SonarCloud**: organización `jesusjs`, project key pendiente, Automatic Analysis desactivado.
+- **Proyecto SonarCloud**: organización `jesusjs`, project key `JesusJs_the-tractore-store`, Automatic Analysis desactivado.
 - **Informe de cobertura (lcov)**: uno por proyecto Nx en `coverage/<proyecto>/lcov.info`.
 - **Ruleset `29736182`**: reglas de protección de `main`; recibe el check requerido.
 - **Secreto `SONAR_TOKEN`**: credencial de Actions, no visible.
