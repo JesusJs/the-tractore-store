@@ -1,6 +1,6 @@
 # Testing
 
-Estado a 2026-12-10 (rama `chore/f0-base`). Las cifras salen de `nx run-many -t test --configuration=ci`
+Estado a 2026-12-10 (F0, PR #2). Las cifras salen de `nx run-many -t test --configuration=ci`
 tras limitar la cobertura a código fuente (`collectCoverageFrom` en `jest.preset.js`).
 
 ## Tipos de test
@@ -36,11 +36,12 @@ Los informes quedan en `coverage/<proyecto>/lcov.info` (ignorado por git).
 | ts-design-system | 69,7 % | 16,7 % | 6 |
 | mfe-explore | 62,9 % | 50,0 % | 5 |
 | mfe-decide | 6,4 % | 0 % | 1 |
-| mfe-checkout | sin medir | sin medir | 0 |
-| **Agregado (lcov)** | **58,4 %** | **43,9 %** | 38 |
+| mfe-checkout | 0 % (0 de 162, sin tests) | sin medir | 0 |
+| **Agregado (lcov, sin `mfe-checkout`)** | 58,4 % | 43,9 % | 38 |
+| **Agregado real (con `mfe-checkout` a 0 %)** | **43,0 %** (263 de 612) | — | 38 |
 
-`mfe-checkout` no tiene tests, por lo que Jest no lo ejecuta y no entra en el agregado: el 58,4 % sigue
-siendo optimista.
+`mfe-checkout` no tiene tests, por lo que Jest no lo ejecuta y no genera lcov: sus 162 líneas no entran
+en el 58,4 %. Contándolas a 0 %, el agregado es 43,0 %.
 
 ## Plan para llegar al 80 % (objetivo propuesto: 2026-12-30, por confirmar)
 
@@ -65,7 +66,7 @@ siendo optimista.
 |---|---|---|
 | Errores 404/409 visibles en la UI e interceptor que conserva `status` y cuerpo | F2 | 2026-12-17 |
 | URL del backend por entorno (sin `localhost:5271` fijo) | F2 | 2026-12-17 |
-| Vaciar `eslint.debt.mjs` (7 reglas en `warn`, ~33 avisos) | F2 | 2026-12-17 |
+| Vaciar `eslint.debt.mjs` (6 reglas en `warn`, 30 avisos) | F2 | 2026-12-17 |
 | Mover el tooling de build a `devDependencies` y hacer bloqueante `pnpm audit --prod` (hoy 268 hallazgos) | F2 | 2026-12-17 |
 | Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-18 |
 | Componentes duplicados (checkout y página de producto) | F2/F3 | 2026-12-17 / 2026-12-18 |

@@ -1,6 +1,6 @@
 # Tractor Store — Frontend (Nx + Angular + Module Federation)
 
-Front del Tractor Store (reto de micro-frontends). El backend (Spring Boot) vive en el repo hermano `../the-tractor-store-backend` y define el contrato HTTP; este front se construyó sin specs y se está llevando a la guía por fases (ver `docs/cumplimiento-guia.md`).
+Front del Tractor Store (reto de micro-frontends). El backend (Spring Boot) vive en el repo hermano `the-tractor-store-backend-java` y define el contrato HTTP; este front se construyó sin specs y se está llevando a la guía por fases (ver `docs/cumplimiento-guia.md`).
 
 ## Stack
 - Angular 19.2 (standalone + signals) · TypeScript 5.6 · Nx 20.8.4 · pnpm 10 (`packageManager`) · Node 22 (`.nvmrc`)

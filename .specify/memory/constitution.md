@@ -75,7 +75,7 @@ en `main`; revisión del subagente `architecture-reviewer`. Referencia: ADR 0001
 (`/speckit-analyze`); `pnpm nx run-many -t test --configuration=ci` en CI; cobertura en
 `TESTING.md`.
 
-**Estado actual**: 58,4 % de líneas y 43,9 % de ramas (agregado); `mfe_checkout` sin tests;
+**Estado actual**: 43,0 % de líneas contando `mfe_checkout` (sin tests) a 0 % (58,4 % sin él);
 sin umbral configurado; E2E solo plantilla. Plan en `TESTING.md`.
 
 **Razón**: sin QA dedicado, los tests son la red de seguridad.
@@ -115,7 +115,7 @@ componentes duplicados de checkout y producto (F2/F3). Los CustomEvents tipados 
 **Cómo se comprueba**: `nx lint`; revisión de stories; `/review-spec`.
 
 **Estado actual**: las reglas de accesibilidad y de selectores están degradadas a `warn` en
-`eslint.debt.mjs` (~33 avisos); se corrigen a más tardar el 2026-12-17 (ver `TESTING.md`).
+`eslint.debt.mjs` (30 avisos); se corrigen a más tardar el 2026-12-17 (ver `TESTING.md`).
 
 **Razón**: consistencia visual y un mínimo de accesibilidad comprobado por máquina.
 
@@ -164,7 +164,7 @@ con `cooldown` de 7 días.
 
 **Cómo se comprueba**: estado de los checks en el PR; `gh api` del ruleset.
 
-**Estado actual**: `ci.yml` sin ejecutar aún en GitHub; `main` sin protección; Pages sin
+**Estado actual**: `ci.yml` corre en cada PR (pasó en el PR #2); `main` sin protección; Pages sin
 habilitar.
 
 **Razón**: un front que no se puede construir ni desplegar de forma reproducible no es entregable.
