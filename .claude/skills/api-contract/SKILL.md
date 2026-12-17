@@ -4,7 +4,7 @@ description: Contrato HTTP con el backend (rutas /api/v1, cookie de sesión, err
 ---
 # Contrato con el backend
 
-La fuente de verdad es el contrato del backend en GitHub: https://github.com/JesusJs/the-tractor-store-backend-java/blob/main/docs/api-contract.md (repo `JesusJs/the-tractor-store-backend-java`: léelo con `gh api` o desde el repo hermano; no copies su contenido aquí). Si el front y el contrato discrepan, manda el front real: avísame y registramos una ADR.
+La fuente de verdad es el contrato del backend en GitHub: https://github.com/JesusJs/the-tractor-store-backend-java/blob/main/docs/api-contract.md (repo `JesusJs/the-tractor-store-backend-java`: léelo con `gh api` o desde el repo hermano; no copies su contenido aquí). Si el front y el contrato discrepan, manda el contrato: avísame y se resuelve con el autor y una ADR; nunca inventes campos (principio I de la constitución).
 
 Reglas del lado del front:
 - Todas las rutas cuelgan de `/api/v1/...`. La base sale de los tokens de `packages/shared-catalog/src/lib/tokens.ts`, nunca de literales en componentes.

@@ -12,7 +12,7 @@ Busca en los archivos cambiados:
 - Imports entre MFEs, o de `shared-catalog` hacia otros paquetes; `depConstraints` relajados.
 - Proyectos nuevos sin tag o sin target `lint`.
 - Reglas nuevas añadidas a `eslint.debt.mjs`.
-- Estado duplicado entre MFEs en vez de `CartService`/servicios de `shared-catalog`; componentes duplicados.
+- Estado duplicado entre MFEs, o estado nuevo en `CartService` (principio IV: es una desviación temporal y no se amplía hasta la decisión de F3); componentes duplicados.
 - URLs del backend fijas fuera de `tokens.ts`.
 - Estilos con valores fijos en vez de tokens.
 - Complejidad no justificada (principio de simplicidad).
