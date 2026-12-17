@@ -60,6 +60,17 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 - Los tests no llaman al backend real: usar `HttpTestingController` (unitarios) o MSW (E2E).
 - Los `*.spec.ts`, las stories, `main.ts` y `bootstrap` no cuentan para la cobertura.
 
+## Análisis SonarCloud
+
+### Ruleset con el check de Sonar (no aplicado)
+
+El borrador está en `docs/github/ruleset-main-with-sonar.json` (`docs/github/ruleset-main.json` no cambia). El id `29736182` es el del ruleset de este repo (confirmado). Procedimiento (detalle en `specs/001-sonarcloud/contracts/ruleset-put.md`):
+
+1. **Aplicar solo después del primer análisis en verde**: el check `SonarCloud Code Analysis` no existe antes y, si se exige antes, bloquea todos los PR.
+2. Hacerlo **solo con confirmación explícita en el chat**.
+3. El `PUT` reemplaza todas las reglas: partir del ruleset vivo (`gh api repos/JesusJs/the-tractore-store/rulesets/29736182`), añadir `{ "context": "SonarCloud Code Analysis", "integration_id": 12526 }` junto a `main` (15368) y enviar con `gh api -X PUT ... --input`.
+4. Riesgo: un PR de Dependabot o de fork no se analiza (sin secreto), el check no aparece y el PR no se puede fusionar. Se exige igual, sin bypass.
+
 ## Deuda técnica con fecha
 
 | Deuda (fechas sujetas a confirmación del mentor) | Bloque | Fecha objetivo |
