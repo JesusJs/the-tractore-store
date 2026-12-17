@@ -42,7 +42,7 @@
     "@nx/js": "22.7.3",
     "@nx/module-federation": "20.8.4",
     "@nx/playwright": "20.8.4",
-    "@nx/storybook": "^22.7.3",
+    "@nx/storybook": "22.7.3",
     "@nx/web": "22.7.3",
     "@nx/webpack": "20.8.4",
     "@nx/workspace": "20.8.4",

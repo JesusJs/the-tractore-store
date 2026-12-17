@@ -91,7 +91,7 @@ importers:
         specifier: 20.8.4
         version: 20.8.4(@babel/traverse@7.29.0)(@playwright/test@1.60.0)(@swc-node/register@1.11.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(@swc/core@1.15.40(@swc/helpers@0.5.21))(@swc/types@0.1.26)(typescript@5.6.3))(@swc/core@1.15.40(@swc/helpers@0.5.21))(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@1.21.7))(nx@20.8.4(@swc-node/register@1.11.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(@swc/core@1.15.40(@swc/helpers@0.5.21))(@swc/types@0.1.26)(typescript@5.6.3))(@swc/core@1.15.40(@swc/helpers@0.5.21)))(typescript@5.6.3)
       '@nx/storybook':
-        specifier: ^22.7.3
+        specifier: 22.7.3
         version: 22.7.3(33f26926321e12c5481a0e3791274201)
       '@nx/web':
         specifier: 22.7.3
