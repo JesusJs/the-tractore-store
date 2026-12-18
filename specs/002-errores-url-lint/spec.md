@@ -15,6 +15,11 @@
 ### Session 2026-12-18
 
 - Q: ¿Qué hace el botón "Add to basket" en `mfe-decide` mientras el inventario carga o si falla? → A: Se deshabilita en ambos casos; en el fallo se muestra "Availability unavailable".
+- Q: ¿Qué se hace con el 404/409 al añadir al carrito, si el carrito sigue en `localStorage` y `addToCart` no llama al backend? → A: Opción A. El manejo de `ApiError` en el flujo de añadir queda completo y probado con un `CartService` simulado que devuelve `ApiError`; los 404/409 reales se verifican en `POST /orders`. El 404/409 real de `POST /cart/items` llega con F3 (2026-12-30), anotado en `docs/cumplimiento-guia.md`.
+- Q: ¿FR-009 (botón deshabilitado en la tarjeta de `mfe-explore`)? → A: Aplazado a F3 (2026-12-30), con fila en `TESTING.md`: la tarjeta no tiene botón y el listado no trae stock (haría falta una petición de inventario por producto).
+- Q: ¿Qué `traceId` se muestra? → A: El del cuerpo; la cabecera `X-Trace-Id` solo como respaldo, porque el contrato no dice que esté expuesta por CORS. Issue en el backend: https://github.com/JesusJs/the-tractor-store-backend-java/issues/19.
+- Q: ¿Mecanismo de la URL por entorno? → A: `config.json` leído en runtime con `provideAppInitializer` (decisión de arquitectura, ADR 0004 antes del código); ver `plan.md`.
+- Q: ¿Código muerto duplicado? → A: Se eliminó `mfe-decide/src/pages/produc-detail` (sin ruta ni importadores; commit aparte). El `entry.component` de checkout **no** se borra: es la raíz del arranque suelto (`bootstrap.ts`, `index.html`).
 - Q: ¿Dónde está la constitución 1.1.0? → A: En el PR #3 (rama `origin/001-sonarcloud`), aún sin fusionar; esta spec y el Constitution Check del plan se basan en ella. Cuando se fusione el #3, la rama `002-errores-url-lint` se rebasará sobre `main`. Cambios relevantes de la 1.1.0: la gobernanza exige una ADR para desviarse de la guía (ADR 0003); el principio II remite a la ADR 0001 (`ts-design-system` puede depender de `shared-catalog`); el principio VIII anota que el Quality Gate de Sonar bloquea desde el job `main`.
 - Q: ¿Idioma de los mensajes de error? → A: Inglés, igual que la interfaz actual.
 
@@ -30,12 +35,12 @@ Una persona compradora añade un producto al carrito o confirma un pedido y el b
 
 **Acceptance Scenarios**:
 
-1. **Given** un producto o SKU que el backend no conoce, **When** la persona intenta añadirlo al carrito, **Then** ve un aviso de que el producto o la variante ya no existe y el carrito no cambia.
-2. **Given** un SKU sin existencias suficientes, **When** la persona intenta añadirlo al carrito, **Then** ve un aviso de que no hay existencias y el carrito no cambia.
+1. **Given** un producto o SKU que el backend no conoce (404 `VARIANT_NOT_FOUND`), **When** la persona intenta añadirlo al carrito, **Then** ve un aviso de que el producto o la variante ya no existe y el carrito no cambia. *(Hoy verificable con `CartService` simulado; el 404 real de `POST /cart/items` llega con F3.)*
+2. **Given** un SKU sin existencias suficientes (409 `OUT_OF_STOCK`), **When** la persona intenta añadirlo al carrito, **Then** ve un aviso de que no hay existencias y el carrito no cambia. *(Ídem: simulado ahora, real con F3.)*
 3. **Given** un carrito con un SKU que dejó de existir o se agotó, **When** la persona confirma el pedido, **Then** ve el aviso del error correspondiente (404 o 409), el pedido no se confirma y conserva el carrito.
 4. **Given** cualquier error del backend con `traceId`, **When** se muestra el aviso, **Then** el identificador de traza queda disponible para que la persona lo comunique a soporte.
 5. **Given** un fallo al cargar carrito, tiendas o checkout (red caída, 5xx), **When** ocurre, **Then** la persona ve un aviso genérico en lugar de una pantalla vacía o sin cambios.
-6. **Given** un producto cuyo inventario es cero (página de detalle de `mfe-decide` o tarjeta de producto de `mfe-explore`), **When** se muestra, **Then** el botón "Add to basket" está deshabilitado y dice "Out of stock".
+6. **Given** un producto cuyo inventario es cero (página de detalle de `mfe-decide`; la tarjeta de `mfe-explore` queda aplazada a F3), **When** se muestra, **Then** el botón "Add to basket" está deshabilitado y dice "Out of stock".
 7. **Given** el inventario de un producto aún cargando, **When** se muestra la página de detalle, **Then** el botón "Add to basket" está deshabilitado hasta conocer la disponibilidad.
 8. **Given** que la carga del inventario falla, **When** se muestra la página de detalle, **Then** el botón sigue deshabilitado y se muestra el texto "Availability unavailable".
 
@@ -99,7 +104,7 @@ El equipo quiere que la verificación de estilo y accesibilidad valga lo mismo p
 - **FR-006**: El sistema MUST mantener el estado del carrito sin cambios cuando la operación de añadir o confirmar falla.
 - **FR-007**: El sistema MUST mostrar el `traceId` en el aviso cuando exista, de forma que pueda copiarse o leerse.
 - **FR-008**: El sistema MUST deshabilitar "Add to basket" y mostrar "Out of stock" en la página de producto de `mfe-decide` cuando el inventario indique que no hay existencias, y mantenerlo deshabilitado mientras el inventario carga o si su carga falla, mostrando en el fallo el texto "Availability unavailable" (escenarios 7 y 8).
-- **FR-009**: El sistema MUST deshabilitar "Add to basket" y mostrar "Out of stock" en la tarjeta de producto (`ds-product-card`) de `mfe-explore` cuando el producto esté agotado.
+- **FR-009** *(APLAZADO a F3, 2026-12-30; fila en `TESTING.md`)*: El sistema MUST deshabilitar "Add to basket" y mostrar "Out of stock" en la tarjeta de producto (`ds-product-card`) de `mfe-explore` cuando el producto esté agotado.
 - **FR-010**: Los textos de usuario MUST estar en el mismo idioma que el resto de la interfaz actual (hoy en inglés, p. ej. "Add to basket"; ver Assumptions).
 
 **P2 — URL por entorno**
@@ -108,7 +113,7 @@ El equipo quiere que la verificación de estilo y accesibilidad valga lo mismo p
 - **FR-012**: Las cuatro aplicaciones MUST usar la misma fuente de configuración a través de la librería compartida, y toda petición MUST seguir yendo a `/api/v1/...` con credenciales (Principio I).
 - **FR-013**: El entorno local MUST seguir arrancando con un valor por defecto documentado, sin pasos manuales adicionales.
 - **FR-014**: La configuración MUST NOT contener secretos; es solo la URL pública del backend.
-- **FR-015**: Cómo se aporta la configuración (sustitución en compilación o lectura en ejecución) se decide en el plan, con sus alternativas y una ADR si afecta a la arquitectura.
+- **FR-015**: La configuración se lee en ejecución (`config.json` + `provideAppInitializer`, decidido en el plan; ADR 0004 antes del código) para poder cambiar la URL sin recompilar.
 
 **P3 — Deuda de lint**
 
@@ -136,7 +141,7 @@ El equipo quiere que la verificación de estilo y accesibilidad valga lo mismo p
 
 - **SC-001**: En el 100 % de los casos de prueba con 404 `VARIANT_NOT_FOUND` y 409 `OUT_OF_STOCK` (añadir al carrito y confirmar pedido) la persona ve un mensaje específico y el carrito permanece intacto.
 - **SC-002**: Cero flujos de carrito, tiendas y checkout ignoran un error: cada fallo simulado produce un aviso visible.
-- **SC-003**: Un producto sin existencias nunca permite añadirse desde la página de detalle ni desde la tarjeta de producto (botón deshabilitado en el 100 % de los casos de prueba).
+- **SC-003**: Un producto sin existencias nunca permite añadirse desde la página de detalle (botón deshabilitado en el 100 % de los casos de prueba). La tarjeta de producto queda aplazada con FR-009.
 - **SC-004**: Cambiar la URL del backend de un entorno redirige las peticiones de las cuatro aplicaciones sin modificar archivos de código de componentes o servicios; 0 URLs de backend fijas en la librería compartida.
 - **SC-005**: `pnpm nx run-many -t lint` termina con 0 errores y 0 avisos de las seis reglas (hoy 25), con `eslint.debt.mjs` sin reglas.
 - **SC-006**: `lint`, `test` (configuración `ci`) y `build` de producción pasan en los cuatro proyectos y la cobertura de los proyectos tocados no baja respecto a `TESTING.md`.

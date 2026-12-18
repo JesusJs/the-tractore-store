@@ -72,6 +72,7 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 | Subir Angular a ≥ 20.3.33 y vaciar la lista de GHSA ignorados | — | por confirmar |
 | Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-30 |
 | Componente de checkout duplicado (`page/checkout` y `remote-entry/entry.component.ts`; este último es la raíz del arranque suelto). La página de producto duplicada ya se eliminó | F2/F3 | 2026-12-23 / 2026-12-30 |
+| Botón "Add to basket" deshabilitado en la tarjeta de producto de `mfe-explore` (FR-009 de la spec 002: la tarjeta no tiene botón y el listado no trae stock) | F3 | 2026-12-30 |
 | Instalar MSW y escribir E2E reales con Playwright | — | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas) | — | 2026-12-30 |
 | Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |
@@ -80,5 +81,6 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 - Deuda de lint preexistente (30 errores: selectores sin kebab/prefijo, `@Output` con nombre de evento nativo, a11y de plantillas, método vacío) degradada a `warn` en `eslint.debt.mjs`; corregirla y vaciar ese fichero es trabajo pendiente (cambia selectores/outputs públicos, por eso no se hizo en F0).
 - `test_output.txt` ya no está versionado (a `.gitignore`).
 - La issue [JesusJs/the-tractore-store#1](https://github.com/JesusJs/the-tractore-store/issues/1) (consumir el carrito del servidor en `CartService`) sigue abierta; hoy el carrito vive en `localStorage` (`cart.service.ts`).
+- Carrito y errores: `CartService.addToCart` solo escribe en `localStorage` y no llama a `POST /cart/items`; por eso el 404 `VARIANT_NOT_FOUND` y el 409 `OUT_OF_STOCK` reales de ese endpoint llegan al front con F3 (2026-12-30). En F2 se prueban con un `CartService` simulado y los reales se verifican en `POST /orders` (spec 002, decisión H1).
 - **Decisión pendiente del mentor (F3, 2026-12-30):** el `CartService` compartido es una desviación temporal de la guía (F8/F9); se decide entre `CartStore` en `mfe-checkout` + CustomEvents tipados o confirmar el servicio compartido con ADR (principio IV de la constitución).
 - Este documento es un diagnóstico interno; no representa compromisos de alcance ni fechas.
