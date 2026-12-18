@@ -8,7 +8,7 @@
 - El backend ya tomó esta decisión: ADR 0010 de `JesusJs/the-tractor-store-backend-java` (`docs/adr/0010-sonarcloud-en-alcance-sonar-way.md`, estado *aceptada* por el dueño del repositorio el 2026-11-23). Allí se cita el acuerdo de meet4 para usar la organización personal con el plan gratuito, y la desviación quedó registrada como C05 en `docs/requisitos.md` del backend.
 - Esa ADR del backend también documenta que, en el plan gratuito, solo se pueden usar los Quality Gates integrados (Sonar way); lo verificó el dueño del backend, no está confirmado por documentación oficial para el plan gratuito.
 - El front y el backend viven en repositorios separados; cada uno se analiza desde el suyo.
-- Resuelto (2026-12-16, por el autor): el mentor aceptó la misma desviación para el backend al aprobar el PR #3 con la ADR 0010 (meet4).
+- Resuelto (2026-12-16, por el autor): el mentor aceptó la misma desviación para el backend al aprobar el PR #3 con la ADR 0010 (meet4). La aceptación del mentor consta solo para el backend; el front la hereda por decisión del autor.
 
 ## Decisión
 El front se analiza en SonarCloud desde la organización personal `jesusjs`, igual que el backend, con el Quality Gate integrado "Sonar way". El gate bloquea desde el job `main` (`sonar.qualitygate.wait=true`, `sonar.qualitygate.timeout=300`); el ruleset de `main` no cambia. Es una desviación consciente de la guía (C2) registrada como C05, no una excepción de principio.

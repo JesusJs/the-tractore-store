@@ -6,6 +6,9 @@ Sync Impact Report (1.1.0)
 - Cambios: «25 avisos» de lint en el principio V; la decisión sobre el estado compartido del
   carrito (principio IV) se toma con una ADR, sin depender del mentor; la gobernanza pide una ADR
   para desviarse de la guía.
+- Principio II: enlaza la desviación `lib-ui` → `lib-shared` de la ADR 0001. Principio VIII:
+  «Estado actual» anota que el Quality Gate de Sonar bloquea desde el job `main` y que forks y
+  Dependabot pasan sin gate.
 - Plantillas dependientes: no se modifican.
 -->
 <!--
@@ -62,6 +65,8 @@ UI, interceptor y URL por entorno en F2 (2026-12-23, sujeta a confirmación del 
 - Los MFEs MUST depender solo de `shared-catalog` (`type:lib-shared`) y `ts-design-system`
   (`type:lib-ui`), nunca entre ellos. `shared-catalog` MUST NOT depender de ningún otro
   paquete del workspace. El shell puede depender de todos.
+- Excepción registrada: `ts-design-system` puede depender de `shared-catalog` (desviación de la guía,
+  ADR 0001, 2026-12-18); `shared-catalog` sigue sin depender de nadie.
 - Todo proyecto nuevo MUST llevar tag y target `lint` desde su primer commit.
 - Los `depConstraints` MUST NOT relajarse para que algo compile: se mueve el código.
 
@@ -175,7 +180,9 @@ con `cooldown` de 7 días.
 **Cómo se comprueba**: estado de los checks en el PR; `gh api` del ruleset.
 
 **Estado actual**: `ci.yml` corre en cada PR (pasó en el PR #2); `main` protegida con el
-ruleset `main-protection` desde el 2026-12-16; Pages sin habilitar.
+ruleset `main-protection` desde el 2026-12-16; Pages sin habilitar. El Quality Gate de SonarCloud
+bloquea desde el job `main` (`sonar.qualitygate.wait`, ADR 0002); los PR de forks y de Dependabot
+no reciben el secreto y pasan sin gate (riesgo aceptado, deuda en `TESTING.md`).
 
 **Razón**: un front que no se puede construir ni desplegar de forma reproducible no es entregable.
 
@@ -183,8 +190,7 @@ ruleset `main-protection` desde el 2026-12-16; Pages sin habilitar.
 
 - Esta constitución prevalece sobre cualquier otra práctica del repo. Desviarse de la guía exige
   una ADR que justifique la decisión, enlazada desde `docs/cumplimiento-guia.md`.
-- Enmendarla requiere
-  propuesta, aprobación del autor y una ADR; se versiona con semver (MAJOR: se elimina o redefine
+- Enmendarla requiere propuesta, aprobación del autor y una ADR; se versiona con semver (MAJOR: se elimina o redefine
   un principio; MINOR: se amplía o añade; PATCH: redacción o fechas).
 - Todo PR MUST comprobar su cumplimiento (Constitution Check del plan y `/review-spec`).
 - Guía de desarrollo para la IA: `CLAUDE.md`.
