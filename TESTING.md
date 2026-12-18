@@ -72,6 +72,7 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 | Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-30 |
 | Componente de checkout duplicado (`page/checkout` y `remote-entry/entry.component.ts`; este último es la raíz del arranque suelto). La página de producto duplicada ya se eliminó | F2/F3 | 2026-12-23 / 2026-12-30 |
 | Botón "Add to basket" deshabilitado en la tarjeta de producto de `mfe-explore` (FR-009 de la spec 002: la tarjeta no tiene botón y el listado no trae stock) | F3 | 2026-12-30 |
+| URLs de los remotes en producción (hoy en `apps/shell/webpack.prod.config.ts`, no en `environment`) y valor de `apiBaseUrl` de producción (`environment.prod.ts` vacío hasta entonces; ADR 0004) | C6 | 2026-12-30 (por confirmar) |
 | Instalar MSW y escribir E2E reales con Playwright (paso 6 del plan) | — | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas; `nx migrate`; 6 peers sin cumplir) | — | 2026-12-30 |
 | Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |

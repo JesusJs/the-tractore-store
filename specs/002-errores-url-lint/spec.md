@@ -18,7 +18,7 @@
 - Q: ¿Qué se hace con el 404/409 al añadir al carrito, si el carrito sigue en `localStorage` y `addToCart` no llama al backend? → A: Opción A. El manejo de `ApiError` en el flujo de añadir queda completo y probado con un `CartService` simulado que devuelve `ApiError`; los 404/409 reales se verifican en `POST /orders`. El 404/409 real de `POST /cart/items` llega con F3 (2026-12-30), anotado en `docs/cumplimiento-guia.md`.
 - Q: ¿FR-009 (botón deshabilitado en la tarjeta de `mfe-explore`)? → A: Aplazado a F3 (2026-12-30), con fila en `TESTING.md`: la tarjeta no tiene botón y el listado no trae stock (haría falta una petición de inventario por producto).
 - Q: ¿Qué `traceId` se muestra? → A: El del cuerpo; la cabecera `X-Trace-Id` solo como respaldo, porque el contrato no dice que esté expuesta por CORS. Issue en el backend: https://github.com/JesusJs/the-tractor-store-backend-java/issues/19.
-- Q: ¿Mecanismo de la URL por entorno? → A: `config.json` leído en runtime con `provideAppInitializer` (decisión de arquitectura, ADR 0004 antes del código); ver `plan.md`.
+- Q: ¿Mecanismo de la URL por entorno? → A: build-time, según la guía (Sesión 3, C6): `environment.ts` / `environment.prod.ts` con `fileReplacements`, y un `InjectionToken` de URL base en `shared-catalog` del que derivan los 4 tokens. Sin `config.json` ni `provideAppInitializer` (más complejo; la guía considera suficiente build-time). Cambiar la URL exige recompilar. ADR 0004 aceptada (2026-12-18). Las URLs de los remotes en producción quedan para C6 (2026-12-30, por confirmar), porque salen de `webpack.prod.config.ts`, no del `environment`. El valor de `apiBaseUrl` de producción aún se desconoce `[NEEDS CLARIFICATION]`.
 - Q: ¿Código muerto duplicado? → A: Se eliminó `mfe-decide/src/pages/produc-detail` (sin ruta ni importadores; commit aparte). El `entry.component` de checkout **no** se borra: es la raíz del arranque suelto (`bootstrap.ts`, `index.html`).
 - Q: ¿Dónde está la constitución 1.1.0? → A: En el PR #3 (rama `origin/001-sonarcloud`), aún sin fusionar; esta spec y el Constitution Check del plan se basan en ella. Cuando se fusione el #3, la rama `002-errores-url-lint` se rebasará sobre `main`. Cambios relevantes de la 1.1.0: la gobernanza exige una ADR para desviarse de la guía (ADR 0003); el principio II remite a la ADR 0001 (`ts-design-system` puede depender de `shared-catalog`); el principio VIII anota que el Quality Gate de Sonar bloquea desde el job `main`.
 - Q: ¿Idioma de los mensajes de error? → A: Inglés, igual que la interfaz actual.
@@ -52,13 +52,13 @@ Quien despliega o desarrolla necesita que la aplicación use la URL del backend 
 
 **Why this priority**: bloquea despliegues reales (Principio I) pero no cambia lo que ve la persona usuaria; depende de poco más que de una decisión técnica en el plan.
 
-**Independent Test**: cambiar la URL configurada para un entorno hace que todas las peticiones de las cuatro aplicaciones vayan a esa URL, sin editar código fuente de componentes ni servicios; en local sigue funcionando sin configuración extra.
+**Independent Test**: cambiar la URL del `environment` de un entorno y recompilar hace que todas las peticiones de las cuatro aplicaciones vayan a esa URL, sin editar código fuente de componentes ni servicios; en local sigue funcionando sin configuración extra.
 
 **Acceptance Scenarios**:
 
 1. **Given** una URL de backend distinta para un entorno, **When** se construye o arranca la aplicación para ese entorno, **Then** shell y los tres MFEs envían sus peticiones a esa URL.
 2. **Given** el entorno de desarrollo local, **When** se arranca sin configuración adicional, **Then** se usa un valor por defecto documentado equivalente al actual.
-3. **Given** que falta o es inválida la URL del entorno, **When** arranca la aplicación, **Then** falla de forma clara y visible en lugar de enviar peticiones a un destino incorrecto.
+3. **Given** que la URL del entorno está vacía o es inválida, **When** arranca la aplicación, **Then** falla de forma clara y visible en lugar de enviar peticiones a un destino incorrecto.
 4. **Given** el repositorio, **When** se busca una URL de backend fija en el código de la librería compartida, **Then** no existe.
 
 ---
@@ -110,10 +110,10 @@ El equipo quiere que la verificación de estilo y accesibilidad valga lo mismo p
 **P2 — URL por entorno**
 
 - **FR-011**: La URL base del backend MUST tomarse de configuración por entorno y no estar fija en el código de la librería compartida.
-- **FR-012**: Las cuatro aplicaciones MUST usar la misma fuente de configuración a través de la librería compartida, y toda petición MUST seguir yendo a `/api/v1/...` con credenciales (Principio I).
+- **FR-012**: Las cuatro aplicaciones MUST usar el mismo token de URL base de la librería compartida (cada una aporta su valor desde su `environment`; los valores coinciden y un test lo comprueba), y toda petición MUST seguir yendo a `/api/v1/...` con credenciales (Principio I).
 - **FR-013**: El entorno local MUST seguir arrancando con un valor por defecto documentado, sin pasos manuales adicionales.
 - **FR-014**: La configuración MUST NOT contener secretos; es solo la URL pública del backend.
-- **FR-015**: La configuración se lee en ejecución (`config.json` + `provideAppInitializer`, decidido en el plan; ADR 0004 antes del código) para poder cambiar la URL sin recompilar.
+- **FR-015**: La URL se fija en compilación: `environment.ts` / `environment.prod.ts` por app con `fileReplacements` (ADR 0004, aceptada). Cambiar la URL de un entorno requiere recompilar; la guía lo acepta. Las URLs de los remotes en producción quedan para C6.
 
 **P3 — Deuda de lint**
 

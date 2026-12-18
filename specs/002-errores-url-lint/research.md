@@ -5,32 +5,34 @@ Evidencia leída el 2026-12-18 en esta rama (`002-errores-url-lint`), en `origin
 ## 1. URL de la API por entorno
 
 **Hechos verificados**
-- `tokens.ts` define 4 `InjectionToken` con `providedIn: 'root'` y `factory` que concatena una constante `BACKEND_BASE = 'http://localhost:5271'`.
-- El shell carga los remotes con `loadChildren: () => import('mfe_x/Routes')` (`apps/shell/src/app/app.routes.ts`). Los remotes solo exponen `./Routes` (`module-federation.config.ts`). **Cuando corren dentro del shell no usan su propio `app.config.ts`**: usan el injector del shell. Su `app.config.ts`/`bootstrap.ts` solo se usan al servir un MFE suelto.
-- El estado compartido ya depende de que `shared-catalog` sea una única instancia entre host y remotes (`CartService` singleton, constitución IV), y funciona hoy; por tanto el token se resuelve una sola vez en el injector raíz del shell. Esto se re-verifica en el quickstart (escenario 3).
-- `provideAppInitializer` existe en `@angular/core` 19.2.22 y `APP_INITIALIZER` está marcado *deprecated* en ese mismo `index.d.ts`.
-- `docs/cumplimiento-guia.md` (F7, C6) pide "configuración por entorno" y dice que sin ella no se puede desplegar; no fija el mecanismo. El texto de la guía original **no está en el repo** `[NEEDS CLARIFICATION]`: si exige `environment.ts`, la ADR 0004 documenta la desviación.
-- `deploy.yml` está en manual hasta C6, que necesita URL por entorno.
+- `tokens.ts` define 4 `InjectionToken` con `providedIn: 'root'` y `factory` que concatena `BACKEND_BASE = 'http://localhost:5271'`.
+- El shell carga los remotes con `loadChildren: () => import('mfe_x/Routes')`; los remotes solo exponen `./Routes`. Dentro del shell los remotes **usan el injector del shell**; su `app.config.ts` solo cuenta al servirlos sueltos.
+- Ningún `project.json` tiene hoy `fileReplacements`; los 4 `build` usan `@nx/angular:webpack-browser` con configuraciones `production` y `development` (soporta `fileReplacements`; se comprueba con el build de producción en el quickstart).
+- Las URLs de los remotes en producción se configuran en `apps/shell/webpack.prod.config.ts` (`remotes`, bloque comentado), no en código Angular.
+- Guía (Sesión 3, C6, «Variables de entorno en build vs runtime», citada por el autor el 2026-12-18; no está en el repo): build-time es suficiente para el Tractor Store; `config.json` runtime es «más flexible pero más compleja»; el hito pide `environment.prod.ts` con la URL del backend y las de los remotes.
 
-**Decisión**: `config.json` leído en runtime con `provideAppInitializer`, empaquetado en un único `provideApiConfig()` de `shared-catalog`. Requiere **ADR 0004** (número 0004 porque 0002 y 0003 existen en el PR #3).
+**Decisión** (ADR 0004, aceptada 2026-12-18): build-time. `environment.ts` / `environment.prod.ts` por app + `fileReplacements` en `build:production`; `API_BASE_URL` en `shared-catalog` sin valor por defecto; los 4 tokens derivan de él; cada `app.config.ts` provee `provideApiBaseUrl(environment.apiBaseUrl)`.
 
-| Criterio | A. `environment.ts` + `fileReplacements` | B. `config.json` runtime + `provideAppInitializer` (elegida) |
+| Criterio | A. build-time (elegida) | B. `config.json` runtime + `provideAppInitializer` (descartada) |
 |---|---|---|
-| Cambiar la URL sin recompilar (C6) | ❌ una compilación por entorno × 4 apps | ✅ se sustituye un fichero estático del artefacto |
-| Una sola fuente para las 4 apps | ❌ `fileReplacements` en 4 `project.json`; la lib compartida tendría que importar un `environment` que pertenece a cada app (acopla lib → app, o exige inyectar igualmente) | ✅ un `provideApiConfig()` y un `config/config.json` copiado por `assets` |
-| Fallo claro si falta/invalid | Error de compilación o valor vacío en runtime | Rechazo del initializer → arranque aborta; se muestra error visible |
-| Coste | Cero código nuevo | ~1 función + 1 petición HTTP antes del arranque; riesgo si `config.json` se cachea (se sirve con `cache: 'no-store'`) |
-| Seguridad | URL pública en el bundle | URL pública en un fichero; sin secretos (FR-014) |
-| Compatibilidad MF | Sin riesgo | Sin riesgo mientras `shared-catalog` sea singleton (ya requerido hoy) |
+| Alineación con la guía | ✅ es lo que pide el hito | ⚠️ «más compleja»; innecesaria según la guía |
+| Cambiar la URL | recompilar las apps afectadas (aceptado por la guía) | sustituir un fichero estático |
+| Código nuevo | `provideApiBaseUrl` + 8 ficheros pequeños | loader asíncrono + validación + copia de assets + manejo de fallo previo al arranque |
+| Fuente única | la URL vive en 4 `environment`; test de consistencia | un solo fichero |
+| Fallo claro | `provideApiBaseUrl` lanza al evaluar `app.config`; `main.ts` lo muestra | rechazo del initializer |
+| Seguridad | URL pública en el bundle; sin secretos | URL pública en un fichero |
+| Riesgo MF | ninguno: el valor lo aporta el injector del shell | depende de `shared-catalog` singleton (ya requerido hoy) |
 
 **Diseño**
-- `API_BASE_URL` (token sin `factory` por defecto que devuelva localhost: si no se cargó la config, `inject()` lanza error explícito). Los 4 tokens por dominio derivan de él (`${base}/api/v1/catalog`, etc.).
-- `provideApiConfig()` = `provideAppInitializer(() => loadApiConfig())` + provider del token. Se añade a `app.config.ts` de shell y de los 3 MFEs (estos solo para el arranque suelto).
-- `loadApiConfig()` hace `fetch('config.json', { cache: 'no-store' })` relativo al `<base href>`; valida `{ apiBaseUrl: string }`: URL absoluta `http(s)`, sin credenciales embebidas, sin `/` final (se normaliza). Cualquier fallo → error con mensaje claro.
-- Valor local por defecto: `config/config.json` en el repo trae `http://localhost:5271` (FR-013, sin pasos manuales). Despliegue: se reemplaza el fichero en `dist/**/config.json`.
-- Fallo visible: `bootstrap.ts` de cada app captura el rechazo y escribe un mensaje en `document.body` (texto, nunca HTML) en vez de solo `console.error`.
+- `API_BASE_URL`: `InjectionToken<string>` sin `factory`; inyectarlo sin provider lanza error. Tokens por dominio: `${base}/api/v1/catalog|inventory|cart|orders`.
+- `provideApiBaseUrl(url)`: valida (absoluta `http(s)`, sin credenciales, no vacía), quita `/` final y devuelve el provider; lanza `Error` claro si no cumple.
+- `main.ts` de cada app: `import('./bootstrap').catch(...)` además de `console.error` escribe un mensaje de texto visible en `document.body` (cumple el escenario 3 de la US2).
+- Local: `environment.ts` con `http://localhost:5271` (FR-013, sin pasos manuales). Producción: `environment.prod.ts` con `apiBaseUrl: ''` hasta que C6 aporte la URL real `[NEEDS CLARIFICATION]`; la app de producción falla visiblemente en lugar de apuntar a un destino erróneo.
+- Test de consistencia (`environments-consistency.spec.ts`): lee los 4 pares de ficheros y exige el mismo `apiBaseUrl` por entorno (evita la divergencia que introduce repetir el valor).
 
-**Alternativas descartadas**: variable inyectada en `index.html` (`window.__CONFIG__`; necesita plantilla de despliegue y no tiene validación tipada); `environment.ts` por app con fábrica en lib (A); un `ConfigService` por MFE (duplica y rompe la fuente única).
+**URLs de los remotes en `environment.prod.ts`**: **fuera de F2**. No las consume `environment` sino `webpack.prod.config.ts` (tiempo de build de Module Federation); llevarlas a `environment.prod.ts` implica carga dinámica de remotes (cambiar `app.routes.ts` y la configuración de MF), lo que complica esta feature. Fila fechada en `TESTING.md`: C6, 2026-12-30 (por confirmar).
+
+**Alternativas descartadas**: `config.json` runtime (B); `window.__CONFIG__` en `index.html` (plantilla de despliegue, sin validación tipada); servicio de configuración por MFE (duplica la lógica).
 
 ## 2. Dónde viven `ApiError` y el banner
 
@@ -73,7 +75,7 @@ Inventario completo (25 avisos, 11 archivos) en [contracts/lint-debt-inventory.m
 1. `api-error.spec` (parseo: cuerpo válido, sin cuerpo, no-JSON, cuerpo en string, red caída `status 0`, solo cabecera).
 2. `http-error.interceptor.spec` (conserva `status`, cuerpo, `traceId`; relanza `ApiError`).
 3. `api-error-message.spec` (tabla de códigos/status).
-4. `api-config.spec` (JSON válido, ausente, no JSON, URL inválida, normaliza `/` final, no-store) y `tokens.spec` (4 URLs derivadas; error si no hay config).
+4. `api-base-url.spec` (válida, vacía, inválida, con credenciales, normaliza `/` final) y `tokens.spec` (4 URLs derivadas; error si no hay provider) + `environments-consistency.spec` (4 apps coinciden por entorno).
 5. `ds-alert.spec` (rol, cierre por teclado, `traceId`) + story.
 6. Specs de flujo: decide (carga/error/0 stock; añadir con `CartService` simulado que devuelve `ApiError`, opción A), checkout (`placeOrder` 404/409/otro, carrito intacto), cart/stores (fallo → aviso).
 7. Specs de contrato entre MFEs (selector + `index.html`; el `entry.component` de checkout se conserva) y de a11y de plantillas; después se vacía `eslint.debt.mjs`.

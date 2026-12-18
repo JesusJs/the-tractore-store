@@ -14,12 +14,12 @@ Sin persistencia nueva. Entidades en memoria, alineadas con `docs/api-contract.m
 
 Invariantes: nunca lanza al construirse; `parseApiError(unknown)` es total (acepta objeto, string JSON, string no JSON, `null`, `ProgressEvent`).
 
-## ApiConfig (`shared-catalog`)
+## ApiBaseUrl (`shared-catalog`, valor de `API_BASE_URL`)
 | Campo | Tipo | Regla |
 |---|---|---|
-| `apiBaseUrl` | `string` | URL absoluta `http`/`https`, sin credenciales, sin `/` final tras normalizar; sin secretos |
+| `apiBaseUrl` (en cada `environment`) | `string` | URL absoluta `http`/`https`, sin credenciales, no vacía; se normaliza sin `/` final; sin secretos |
 
-Estados: `no cargada` → (initializer) → `cargada` | `fallida` (el arranque aborta y se muestra el error).
+Origen: `environment.ts` / `environment.prod.ts` de cada app (build-time, `fileReplacements`). Estados: válida → provider del token; vacía/inválida → `provideApiBaseUrl` lanza al arrancar y `main.ts` muestra el error.
 
 ## AlertView (`ts-design-system`, solo inputs de `ds-alert`)
 `message: string` · `traceId?: string` · `severity: 'error' | 'warning' | 'info'` (por defecto `'error'`) · evento `dismissed`.
