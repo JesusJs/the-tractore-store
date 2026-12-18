@@ -12,7 +12,7 @@ Un monorepo Nx con pnpm. `shell` (host) carga tres remotes que exponen `./Routes
 ## Alternativas consideradas
 - App Angular única por rutas lazy: más simple, pero sin despliegue ni equipos independientes, que es el objetivo del reto.
 - Repos separados por MFE: duplicaría `shared-catalog` y el design system y encarece los cambios transversales.
-- Comunicación por CustomEvents tipados entre MFEs (la guía): ver el principio IV de la constitución; la elección entre esto y el servicio compartido `CartService` está pendiente de decisión del mentor (F3, 2026-12-30) y no la fija esta ADR.
+- Comunicación por CustomEvents tipados entre MFEs (la guía): ver el principio IV de la constitución; la elección entre esto y el servicio compartido `CartService` se decide en F3 (2026-12-30) con una ADR propia; esta ADR no la fija.
 
 ## Consecuencias
 - Positivas: fronteras explícitas y comprobadas en cada build; un único lugar para lo compartido.

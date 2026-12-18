@@ -81,5 +81,5 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 - Deuda de lint preexistente (30 errores: selectores sin kebab/prefijo, `@Output` con nombre de evento nativo, a11y de plantillas, método vacío) degradada a `warn` en `eslint.debt.mjs`; corregirla y vaciar ese fichero es trabajo pendiente (cambia selectores/outputs públicos, por eso no se hizo en F0).
 - `test_output.txt` ya no está versionado (a `.gitignore`).
 - La issue [JesusJs/the-tractore-store#1](https://github.com/JesusJs/the-tractore-store/issues/1) (consumir el carrito del servidor en `CartService`) sigue abierta; hoy el carrito vive en `localStorage` (`cart.service.ts`).
-- **Decisión pendiente del mentor (F3, 2026-12-30):** el `CartService` compartido es una desviación temporal de la guía (F8/F9); se decide entre `CartStore` en `mfe-checkout` + CustomEvents tipados o confirmar el servicio compartido con ADR (principio IV de la constitución).
+- **Decisión pendiente (F3, 2026-12-30), con ADR:** el `CartService` compartido es una desviación temporal de la guía (F8/F9); se decide entre `CartStore` en `mfe-checkout` + CustomEvents tipados o mantener el servicio compartido justificando la desviación (principio IV de la constitución).
 - Este documento es un diagnóstico interno; no representa compromisos de alcance ni fechas.
