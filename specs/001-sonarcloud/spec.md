@@ -10,6 +10,8 @@
 
 > **Naturaleza de la spec**: es una spec técnica de infraestructura/CI pedida explícitamente así; por eso los requisitos nombran herramientas (SonarCloud, GitHub Actions, ruleset). El ciclo es ligero: sin `/speckit-clarify` ni `/speckit-analyze`.
 
+> **Alcance ampliado (decisión del autor, 2026-12-18)**: este PR incluye también la enmienda 1.1.0 de la constitución, las ADR 0001 (desviación `lib-ui` → `lib-shared`) y 0003, y el ajuste de cifras de lint, cobertura y fechas en `TESTING.md` y `docs/cumplimiento-guia.md`. No son requisitos de F1: se aceptan en este PR porque Oscar propuso incluirlas aquí tras fusionar el PR #2 (revisión 001, hallazgo 8).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Análisis y cobertura en cada PR y en `main` (Priority: P1)
@@ -29,18 +31,18 @@ Como persona que desarrolla en el front, quiero que cada PR y cada push a `main`
 
 ---
 
-### User Story 2 - Quality Gate como check obligatorio (Priority: P2)
+### User Story 2 - El Quality Gate bloquea desde el job `main` (Priority: P2)
 
-Como responsable del repo, quiero que el Quality Gate "Sonar way" bloquee el merge a `main` cuando falle, para que la calidad del código nuevo no se degrade.
+Como responsable del repo, quiero que el Quality Gate "Sonar way" haga fallar el job `main` cuando no pase, para que la calidad del código nuevo no se degrade sin tocar el ruleset (R-008).
 
 **Why this priority**: convierte el análisis en control; depende de P1.
 
-**Independent Test**: existe un borrador de ruleset y un `PUT` documentado con el check; tras aplicarlo manualmente (decisión de la persona dueña, después del primer análisis verde), un PR cuyo gate falla no puede fusionarse.
+**Independent Test**: `sonar-project.properties` fija `sonar.qualitygate.wait=true` y `sonar.qualitygate.timeout=300`; con un PR cuyo gate falle (requiere push autorizado), el paso `SonarCloud scan` y el job `main` fallan y el log no muestra `QUALITY GATE STATUS: PASSED`.
 
 **Acceptance Scenarios**:
 
-1. *(Reemplazado el 2026-12-17: el gate bloquea desde el job `main`; ver `research.md` R-008.)* **Given** el ruleset `29736182` (el del front, confirmado, creado el 2026-12-16), **When** se revisan el borrador `docs/github/ruleset-main-with-sonar.json` y el `PUT` documentado en `TESTING.md`, **Then** ambos incluyen el check de Quality Gate con su `integration_id` como requerido.
-2. **Given** el documento con el `PUT`, **When** la persona dueña del repo lo revisa, **Then** puede aplicarlo con su confirmación; esta feature **no lo ejecuta**.
+1. **Given** `sonar-project.properties`, **When** se revisa, **Then** contiene `sonar.qualitygate.wait=true` y `sonar.qualitygate.timeout=300` (FR-011; reemplaza al borrador de ruleset descartado el 2026-12-17, `research.md` R-008).
+2. **Given** un PR con `SONAR_TOKEN` disponible y un Quality Gate en rojo, **When** corre el job `main`, **Then** el paso `SonarCloud scan` falla y con él el job (verificable tras el primer push autorizado). **Given** un PR de fork o de Dependabot sin secreto, **Then** el scan se omite y el job pasa sin gate (límite aceptado hasta la issue #15 del backend).
 
 ---
 
@@ -55,12 +57,12 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 **Acceptance Scenarios**:
 
 1. **Given** el README, **When** se renderiza en GitHub, **Then** el badge resuelve al estado actual del Quality Gate de `main`.
-2. **Given** `docs/cumplimiento-guia.md`, **When** se lee la fila C2, **Then** refleja el estado real, la desviación de organización personal y lo pendiente (aplicar ruleset, verificar primer análisis).
+2. **Given** `docs/cumplimiento-guia.md`, **When** se lee la fila C2, **Then** refleja el estado real, la desviación de organización personal y lo pendiente (verificar el primer análisis y que el gate bloquea desde `main`).
 
 ### Edge Cases
 
 - `SONAR_TOKEN` ausente o inválido: el análisis falla con mensaje claro; no se imprime el token en logs.
-- Un proyecto sin lcov (p. ej. `mfe-checkout`, 0 tests): no debe romper el análisis; queda como cobertura 0 / deuda ya registrada.
+- Un proyecto con poca cobertura (p. ej. `mfe-checkout`: 6 tests de guards y 8,6 % según `TESTING.md`): no debe romper el análisis; su cobertura baja ya está registrada como deuda.
 - Con `affected` en PR, la cobertura puede ser parcial: se documenta que el gate de cobertura se mide sobre código nuevo.
 - Automatic Analysis activo por error: provocaría análisis duplicado y fallo del scanner; debe quedar desactivado.
 - Rutas de lcov relativas a cada proyecto: deben resolverse bien contra la raíz del proyecto (sin `sonar.sources`).
@@ -71,21 +73,22 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 ### Functional Requirements
 
 - **FR-001**: El repo MUST incluir un `sonar-project.properties` con organización `jesusjs`, project key `JesusJs_the-tractore-store` y `sonar.javascript.lcov.reportPaths=coverage/**/lcov.info`, **sin** `sonar.sources` (el alcance lo acotan `sonar.exclusions`; ver `research.md`).
-- **FR-002**: El análisis MUST excluir `node_modules`, `dist`, `coverage`, `*.spec.ts`, stories y `main.ts`.
+- **FR-002**: El análisis MUST excluir `node_modules`, `dist`, `coverage`, `*.spec.ts`, stories y `main.ts`. La lista vigente y completa es la de `contracts/sonar-project.properties.md`, que es la fuente única (incluye `.specify`, `.claude`, `.github`, `specs`, `docs`, `bootstrap.ts`, `test-setup.ts` y `sonar.coverage.exclusions` para ficheros de configuración).
 - **FR-003**: `ci.yml` MUST ejecutar el análisis **después** de los tests con cobertura, con `fetch-depth: 0`; en PR sobre `affected`, en `main` con `run-many`.
 - **FR-004**: `SONAR_TOKEN` MUST existir solo como secreto de Actions (ya creado), nunca en Dependabot, nunca en el repo, y no debe aparecer en logs ni en la documentación.
 - **FR-005**: Automatic Analysis MUST permanecer desactivado en SonarCloud; se documenta como desviación de la guía (organización personal, igual que el backend, C05) y requiere ADR/registro según la constitución.
-- **FR-006** (reemplazado el 2026-12-17, ver `research.md` R-008: el gate bloquea desde el job `main` y no se toca el ruleset; texto original): La documentación (`TESTING.md`) y el borrador `docs/github/ruleset-main-with-sonar.json` (eliminado) MUST entregar el `PUT` al ruleset `29736182` que añade el check del Quality Gate "Sonar way" con su `integration_id`; **no se ejecuta** sin confirmación explícita en el chat.
+- **FR-006** (reemplazado el 2026-12-17, ver `research.md` R-008): el Quality Gate "Sonar way" MUST bloquear desde el job `main` mediante `sonar.qualitygate.wait=true`; el ruleset `29736182` NO se modifica y NO se exige el check "SonarCloud Code Analysis" (la app no lo publica en este repo).
 - **FR-007**: `TESTING.md` MUST describir el análisis de Sonar, cómo reproducirlo localmente y la deuda con fecha (p. ej. umbral de cobertura).
 - **FR-008**: `docs/cumplimiento-guia.md` MUST actualizar la fila C2 con evidencia verificable y lo pendiente.
 - **FR-009**: El README MUST mostrar el badge del Quality Gate.
 - **FR-010**: Ninguna regla se añade a `eslint.debt.mjs`; no hay `git push` ni cambios en settings de GitHub desde esta feature.
+- **FR-011**: `sonar-project.properties` MUST fijar `sonar.qualitygate.wait=true` y `sonar.qualitygate.timeout=300`. Efecto: el scanner espera el resultado (hasta 300 s) y un gate en rojo hace fallar el paso `SonarCloud scan` y el job `main`, aunque lint, test y build pasen. Límite: sin `SONAR_TOKEN` (forks, Dependabot) el scan se omite y no hay gate. La duración del job sigue dentro de `timeout-minutes: 20`. La prueba solo es posible tras el primer push autorizado (log: `QUALITY GATE STATUS`).
 
 ### Key Entities
 
 - **Proyecto SonarCloud**: organización `jesusjs`, project key `JesusJs_the-tractore-store`, Automatic Analysis desactivado.
 - **Informe de cobertura (lcov)**: uno por proyecto Nx en `coverage/<proyecto>/lcov.info`.
-- **Ruleset `29736182`**: reglas de protección de `main`; recibe el check requerido.
+- **Ruleset `29736182`**: reglas de protección de `main`; NO cambia en esta feature (solo se le añadió el `id` al borrador documental).
 - **Secreto `SONAR_TOKEN`**: credencial de Actions, no visible.
 
 ## Success Criteria *(mandatory)*
@@ -93,8 +96,8 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 ### Measurable Outcomes
 
 - **SC-001** *(verificación pendiente de push autorizado)*: El 100 % de los PR y pushes a `main` ejecutados en CI producen un análisis visible en SonarCloud en menos de 10 minutos desde el inicio del job.
-- **SC-002** *(pendiente de push autorizado)*: La cobertura mostrada en SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (58,4 % líneas a 2026-12-10).
-- **SC-003** *(pendiente de aplicar el ruleset, acción de la persona dueña)*: Tras aplicar el ruleset, 0 PR con Quality Gate fallido pueden fusionarse.
+- **SC-002** *(pendiente de push autorizado)*: La cobertura mostrada en SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (45,3 % de líneas, 277 de 612; la cifra de 58,4 % era optimista, ver `TESTING.md`).
+- **SC-003** *(pendiente de push autorizado)*: Un PR con `SONAR_TOKEN` disponible y Quality Gate fallido hace fallar el job `main` (log sin `QUALITY GATE STATUS: PASSED`). Excepción aceptada: los PR de forks y de Dependabot no reciben el secreto, el scan se omite y `main` pasa sin gate hasta resolver la issue #15 del backend.
 - **SC-004**: 0 apariciones del valor del token en repo, logs y documentación (revisión por búsqueda).
 - **SC-005** *(pendiente de push autorizado)*: El badge del README resuelve con estado válido (no "not found") en la primera ejecución en `main`.
 

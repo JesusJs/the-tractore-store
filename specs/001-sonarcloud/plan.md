@@ -26,7 +26,7 @@ Enviar a SonarCloud el código y la cobertura lcov de cada PR y de cada push a `
 
 **Constraints**: `SONAR_TOKEN` solo como secreto de Actions, nunca en `env` de job completo (R-004); `permissions: contents: read` sin ampliar; sin `git push`, sin tocar settings ni ruleset en GitHub (FR-010).
 
-**Scale/Scope**: 6 proyectos Nx con lcov (`coverage/{apps|packages}/<proyecto>/lcov.info`, rutas `SF:` relativas a la raíz del workspace, verificado); 58,4 % líneas de partida.
+**Scale/Scope**: 6 proyectos Nx con lcov (`coverage/{apps|packages}/<proyecto>/lcov.info`, rutas `SF:` relativas a la raíz del workspace, verificado); 45,3 % de líneas de partida (277 de 612, `TESTING.md`).
 
 ## Constitution Check
 
@@ -36,12 +36,12 @@ Enviar a SonarCloud el código y la cobertura lcov de cada PR y de cada push a `
 |---|---|---|
 | I. Contrato con el backend | N/A | No toca HTTP. |
 | II. Fronteras Nx | OK | Sin proyectos ni imports nuevos. |
-| III. Pruebas primero | **OK (pre-checks en rojo)** | No hay código de aplicación nuevo, así que no hay test Jest. Cada artefacto lleva antes una tarea de pre-check que debe fallar (`test -f sonar-project.properties`; `grep sonarqube-scan-action` en `ci.yml`; `test -f docs/github/ruleset-main-with-sonar.json`), y la tarea de validación posterior la vuelve verde. La cobertura de los proyectos no se toca. |
+| III. Pruebas primero | **OK (pre-checks en rojo)** | No hay código de aplicación nuevo, así que no hay test Jest. Cada artefacto lleva antes una tarea de pre-check que debe fallar (`test -f sonar-project.properties`; `grep sonarqube-scan-action` en `ci.yml`; `test -f docs/github/ruleset-main-with-sonar.json` (obsoleto, R-008)), y la tarea de validación posterior la vuelve verde. La cobertura de los proyectos no se toca. |
 | IV. Estado entre MFEs | N/A | |
 | V. Design system | N/A | |
 | VI. Seguridad proporcionada | OK | Acción por SHA con tag en comentario, `permissions` mínimos, `persist-credentials: false`, token solo en el paso que lo usa y nunca impreso. |
 | VII. Simplicidad y deuda | OK | Un paso en el job existente; deuda con fecha a `TESTING.md` / `cumplimiento-guia.md`; nada en `eslint.debt.mjs`. |
-| VIII. Entregable y operable | OK con reserva | Ruleset: se entrega el `PUT`, no se aplica sin confirmación explícita. |
+| VIII. Entregable y operable | OK | El Quality Gate bloquea desde el job `main` (`sonar.qualitygate.wait`); el ruleset no se modifica (R-008). Riesgo aceptado: forks y Dependabot pasan sin gate. |
 | Gobernanza (desviación de la guía exige ADR) | **Resuelto (2026-12-16)** | La ADR 0002 está *aceptada*: mentor aceptó la desviación en el backend (PR #3, ADR 0010); motivo: repos en la cuenta personal de GitHub. |
 
 Sin violaciones que requieran "Complexity Tracking".
@@ -71,8 +71,9 @@ sonar-project.properties              # NUEVO
 .github/workflows/ci.yml              # MODIFICADO: 2 pasos tras `Test with coverage (all)` y antes de `Build (all)`, con `if: ${{ !cancelled() }}`
 TESTING.md                            # MODIFICADO: sección Sonar, procedimiento del ruleset (destino único) y deuda con fecha
 docs/cumplimiento-guia.md             # MODIFICADO: fila C2 (y C3 parcial) + C05
-docs/github/ruleset-main.json         # SIN CAMBIOS (borrador de protección base; ya lleva el id 29736182)
+docs/github/ruleset-main.json         # MODIFICADO: solo añade `"id": 29736182` (documental; no se envía como cuerpo de `PUT` sin comprobar antes que la API lo tolera)
 docs/github/ruleset-main-with-sonar.json  # (eliminado el 2026-12-17, ver research.md R-008)
+.specify/memory/constitution.md       # ALCANCE AMPLIADO (spec.md): enmienda 1.1.0, ADR 0001 y ADR 0003, propuestas por Oscar para este PR tras fusionar el #2
 docs/adr/0002-sonarcloud-organizacion-personal.md  # pasa a "aceptada" (decisión tuya)
 README.md                             # ya tiene el badge (47d9463); solo verificar
 ```
