@@ -70,7 +70,7 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 | `pnpm audit` bloqueante desde `high`, en un PR aparte (parche de la review del PR #2: `@nx/angular` a `devDependencies`, `@angular/*` a 19.2.25, 7 GHSA sin parche en la 19 y que no aplican al front en `auditConfig.ignoreGhsas`, step sin `continue-on-error`, y añadir el check `audit` al ruleset). Mover solo el tooling no basta: quedan 15 hallazgos (hoy 268) | F2 | 2026-12-23 |
 | Subir Angular a ≥ 20.3.33 y vaciar la lista de GHSA ignorados | — | por confirmar |
 | Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-30 |
-| Componentes duplicados (checkout y página de producto) | F2/F3 | 2026-12-23 / 2026-12-30 |
+| Componente de checkout duplicado (`page/checkout` y `remote-entry/entry.component.ts`; este último es la raíz del arranque suelto). La página de producto duplicada ya se eliminó | F2/F3 | 2026-12-23 / 2026-12-30 |
 | Instalar MSW y escribir E2E reales con Playwright (paso 6 del plan) | — | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas; `nx migrate`; 6 peers sin cumplir) | — | 2026-12-30 |
 | Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |
