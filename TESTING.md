@@ -108,5 +108,9 @@ No reciben el secreto: el paso emite un aviso y omite el análisis. El check `ma
 | Componentes duplicados (checkout y página de producto) | F2/F3 | 2026-12-23 / 2026-12-30 |
 | Instalar MSW y escribir E2E reales con Playwright (paso 6 del plan) | — | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas; `nx migrate`; 6 peers sin cumplir) | — | 2026-12-30 |
-| Umbral de cobertura del 80 % en el Quality Gate / `coverageThreshold` (fuera de alcance de F1) | — | por confirmar |
+| Umbral de cobertura del 80 % en el Quality Gate / `coverageThreshold` (fuera de alcance de F1) | — | 2026-12-30 (propuesta, sujeta a confirmación) |
 | Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |
+| Gate de Sonar para PR de Dependabot y forks (hoy pasan sin gate; issue #15 del backend). Sin auto-merge de Dependabot | — | 2026-12-30 (propuesta, sujeta a confirmación) |
+| Proteger `.github/**` y `sonar-project.properties` con CODEOWNERS y `require_code_owner_review` (cambio de ruleset: solo con confirmación explícita) y token de SonarCloud de permisos mínimos | — | 2026-12-30 (propuesta, sujeta a confirmación) |
+| `ci.yml`: `success()` en el scan en vez de `!cancelled()` y `cancel-in-progress` solo en PR | — | 2026-12-30 (propuesta, sujeta a confirmación) |
+| Fijar tag o digest de `sonarsource/sonar-scanner-cli` en la reproducción local | — | 2026-12-30 (propuesta, sujeta a confirmación) |
