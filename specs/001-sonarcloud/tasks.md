@@ -59,7 +59,7 @@ description: "Task list for F1 — Análisis de calidad con SonarCloud (C2)"
 - [ ] T010 [US1] **Omitida: `SONAR_TOKEN` no está exportado en el shell de la persona dueña (no se pide ni se escribe en el chat).** Validar cobertura local contra el scanner (opcional, quickstart paso 4): `docker run --rm -e SONAR_TOKEN -v "$PWD":/usr/src sonarsource/sonar-scanner-cli`.
 - [x] T011 [US1] Commit de T004 y T007–T008: `git diff --cached --stat`, comprobar que coincide con el mensaje, y `ci: add SonarCloud analysis step after tests` (sin push).
 
-**Checkpoint**: US1 lista localmente; la verificación end-to-end (quickstart pasos 5–7) queda pendiente de un push que autorice la persona dueña (ver T022).
+**Checkpoint**: US1 verificada en el PR #3 (run 50330591748, gate en `PASSED`); los pasos 6–7 del quickstart quedan para Dependabot y para el primer run en `main` tras el merge (ver T022).
 
 ---
 
@@ -104,8 +104,9 @@ description: "Task list for F1 — Análisis de calidad con SonarCloud (C2)"
 - [x] T022 [P] (2026-12-16: 4 builds OK) Verificar con `pnpm nx run-many -t build --configuration=production` que los cuatro builds de producción pasan (principio VII: cambios de configuración compartida).
 - [x] T023 Informar a la persona dueña, sin ejecutarlo:
   - **Lista previa al push** (ajustes manuales, comprobar antes de autorizar el push): (1) Automatic Analysis desactivado en el proyecto de SonarCloud (FR-005); (2) `SONAR_TOKEN` existe solo como secreto de Actions y **no** como secreto de Dependabot (FR-004); (3) la app `sonarqubecloud` está instalada en el repo; (4) `git grep` de secretos limpio (T021).
-  - **Pendiente de push autorizado** (se verifica tras el primer PR/push a `main`): SC-001 (análisis visible en < 10 min desde el inicio del job), SC-002 (cobertura de `main` ≈ agregado de `TESTING.md` ±1 punto), SC-003 (un gate en rojo hace fallar el job `main`; forks y Dependabot exceptuados), SC-005 (badge con estado válido); y quickstart pasos 5–7.
-  - **Otras acciones suyas**: rebase tras fusionar el PR #2 (`chore/f0-base`). Ya no hay ruleset que aplicar (R-008).
+  - **Verificado en el PR #3** (run 50330591748): SC-001 (análisis visible, job `main` en 1 min 20 s) y el caso positivo de SC-003 (`QUALITY GATE STATUS: PASSED`).
+  - **Pendiente**: SC-002 (cobertura de `main` ≈ agregado de `TESTING.md` ±1 punto) y SC-005 (badge con estado válido), con el primer run en `main` tras el merge; SC-003, caso negativo (un gate en rojo hace fallar el job `main`; forks y Dependabot exceptuados), 2026-12-30.
+  - **Otras acciones suyas**: ninguna sobre el rebase (el PR #2 está fusionado y la rama al día con `main`). Ya no hay ruleset que aplicar (R-008).
 - [ ] T024 Ejecutar `/review-spec` y luego `/pr` y `/log-practica` según el flujo de CLAUDE.md.
 
 ---

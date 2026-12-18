@@ -57,3 +57,5 @@ Se corrigen todos los ALTA y MEDIA, los BAJA de documentación, y se difiere el 
 | 16, 17, 18, 19 | Corregidos (documentación). | `spec.md`, `tasks.md`, `plan.md` |
 | 20, 21, 22 | Corregidos (documentación). | `cumplimiento-guia.md`, ADR 0001, ADR 0002, `constitution.md` |
 | 23 | Diferido al 2026-12-30: fijar el tag o digest exige verificar la versión, y no hay red. | `TESTING.md` |
+
+Revisión cerrada 2026-12-18: sin bloqueantes; decisiones arriba.

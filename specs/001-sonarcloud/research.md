@@ -1,6 +1,6 @@
 # Research — F1 SonarCloud
 
-Sin `NEEDS CLARIFICATION` técnicos abiertos; los dos de gobierno (R-007) están en la ADR 0002 y dependen de ti.
+Sin `NEEDS CLARIFICATION` técnicos abiertos; los dos de gobierno (R-007) quedaron resueltos en la ADR 0002 (aceptada el 2026-12-16).
 
 ## R-001 Dónde corre el análisis
 - **Decisión**: dos pasos nuevos en el job `main` existente, tras los pasos de test, antes de build.

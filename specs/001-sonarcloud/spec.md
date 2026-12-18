@@ -1,10 +1,10 @@
 # Feature Specification: F1 — Análisis de calidad con SonarCloud (C2)
 
-**Feature Branch**: `001-sonarcloud` (apilada sobre `chore/f0-base`; PR #2 aún sin fusionar)
+**Feature Branch**: `001-sonarcloud` (PR #2 de `chore/f0-base` fusionado; rama al día con `main`)
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Implementada (PR #3)
 
 **Input**: "F1 del front: SonarCloud (spec técnica, ciclo ligero sin clarify ni analyze)…"
 
@@ -95,17 +95,17 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 
 ### Measurable Outcomes
 
-- **SC-001** *(verificación pendiente de push autorizado)*: El 100 % de los PR y pushes a `main` ejecutados en CI producen un análisis visible en SonarCloud en menos de 10 minutos desde el inicio del job.
-- **SC-002** *(pendiente de push autorizado)*: La cobertura mostrada en SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (45,3 % de líneas, 277 de 612; la cifra de 58,4 % era optimista, ver `TESTING.md`).
-- **SC-003** *(pendiente de push autorizado)*: Un PR con `SONAR_TOKEN` disponible y Quality Gate fallido hace fallar el job `main` (log sin `QUALITY GATE STATUS: PASSED`). Excepción aceptada: los PR de forks y de Dependabot no reciben el secreto, el scan se omite y `main` pasa sin gate hasta resolver la issue #15 del backend.
+- **SC-001** *(verificado en el PR #3: run 50330591748, `QUALITY GATE STATUS: PASSED`, job `main` en 1 min 20 s)*: El 100 % de los PR y pushes a `main` ejecutados en CI producen un análisis visible en SonarCloud en menos de 10 minutos desde el inicio del job.
+- **SC-002** *(se verifica con el primer run en `main` tras el merge)*: La cobertura mostrada en SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (45,3 % de líneas, 277 de 612; la cifra de 58,4 % era optimista, ver `TESTING.md`).
+- **SC-003** *(caso positivo verificado en el PR #3, run 50330591748: gate en `PASSED`; caso negativo —un gate en rojo tumba el job `main`— pendiente, 2026-12-30, fila en `TESTING.md`)*: Un PR con `SONAR_TOKEN` disponible y Quality Gate fallido hace fallar el job `main` (log sin `QUALITY GATE STATUS: PASSED`). Excepción aceptada: los PR de forks y de Dependabot no reciben el secreto, el scan se omite y `main` pasa sin gate hasta resolver la issue #15 del backend.
 - **SC-004**: 0 apariciones del valor del token en repo, logs y documentación (revisión por búsqueda).
-- **SC-005** *(pendiente de push autorizado)*: El badge del README resuelve con estado válido (no "not found") en la primera ejecución en `main`.
+- **SC-005** *(se verifica con el primer run en `main` tras el merge)*: El badge del README resuelve con estado válido (no "not found") en la primera ejecución en `main`.
 
 ## Assumptions
 
 - La organización `jesusjs` y el proyecto ya existen en SonarCloud; el token ya está creado como secreto de Actions.
-- La CI aún no ha corrido en GitHub (según `docs/cumplimiento-guia.md`), por lo que la verificación end-to-end depende de un push que la persona dueña autorice.
+- La CI corrió en GitHub sobre el PR #3 (run 50330591748, 2026-12-18): el scan se ejecutó y el log muestra `QUALITY GATE STATUS: PASSED`. Quedan por verificar el run en `main` (SC-002, SC-005) y el gate en rojo (SC-003, caso negativo).
 - El Quality Gate es el predeterminado "Sonar way" (enfocado en código nuevo).
 - *(Descartado el 2026-12-17: la app no publica ese check en este repo; ver `research.md` R-008.)* El check requerido es "SonarCloud Code Analysis", de la app `sonarqubecloud` de GitHub, con `integration_id` 12526 (el mismo que usa el backend). El `PUT` del ruleset `29736182` (el del front, confirmado) lo usa tal cual; falta solo confirmar que el nombre del check coincide tras el primer análisis.
-- Esta rama se rebasará/ajustará cuando se fusione el PR #2 de `chore/f0-base`.
+- El PR #2 de `chore/f0-base` ya está fusionado y esta rama está al día con `main` (sin commits por detrás).
 - Fuera de alcance: subir umbral de cobertura a 80 %, E2E, y consumir el carrito del backend.

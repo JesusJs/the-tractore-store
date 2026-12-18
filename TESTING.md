@@ -114,3 +114,5 @@ No reciben el secreto: el paso emite un aviso y omite el análisis. El check `ma
 | Proteger `.github/**` y `sonar-project.properties` con CODEOWNERS y `require_code_owner_review` (cambio de ruleset: solo con confirmación explícita) y token de SonarCloud de permisos mínimos | — | 2026-12-30 (propuesta, sujeta a confirmación) |
 | `ci.yml`: `success()` en el scan en vez de `!cancelled()` y `cancel-in-progress` solo en PR | — | 2026-12-30 (propuesta, sujeta a confirmación) |
 | Fijar tag o digest de `sonarsource/sonar-scanner-cli` en la reproducción local | — | 2026-12-30 (propuesta, sujeta a confirmación) |
+| Verificar que un Quality Gate en rojo tumba el job `main` (SC-003, caso negativo; el caso positivo ya se vio en el PR #3) | — | 2026-12-30 |
+| Verificar SC-002 (cobertura de `main` ≈ agregado ±1 punto) y SC-005 (badge) con el primer run en `main` | — | primer run en `main` tras el merge del PR #3 |
