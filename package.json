@@ -8,6 +8,10 @@
     "test": "nx test"
   },
   "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@angular/animations": "^19.0.0",
     "@angular/common": "^19.0.0",
@@ -38,7 +42,7 @@
     "@nx/js": "22.7.3",
     "@nx/module-federation": "20.8.4",
     "@nx/playwright": "20.8.4",
-    "@nx/storybook": "^22.7.3",
+    "@nx/storybook": "22.7.3",
     "@nx/web": "22.7.3",
     "@nx/webpack": "20.8.4",
     "@nx/workspace": "20.8.4",

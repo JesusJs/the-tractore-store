@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "packages/mfe-decide/src",
-  "tags": [],
+  "tags": ["type:mfe"],
   "targets": {
     "build": {
       "executor": "@nx/angular:webpack-browser",

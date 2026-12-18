@@ -2,9 +2,9 @@
   "name": "ts-design-system",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "packages/ts-design-system/src",
-  "prefix": "lib",
+  "prefix": "ds",
   "projectType": "library",
-  "tags": [],
+  "tags": ["type:lib-ui"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",

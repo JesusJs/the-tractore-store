@@ -1,5 +1,6 @@
 import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
+import debt from '../../eslint.debt.mjs';
 
 export default [
   ...baseConfig,
@@ -31,4 +32,5 @@ export default [
     // Override or add rules here
     rules: {},
   },
+  ...debt,
 ];

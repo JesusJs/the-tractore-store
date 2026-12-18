@@ -30,7 +30,7 @@ export class CatalogService {
     return this.http.get<CategoryTeaser[]>(`${this.baseUrl}/home`, CREDS).pipe(
       map(teasers => {
         // Map filters and names
-        let mappedTeasers = teasers.map(t => {
+        const mappedTeasers = teasers.map(t => {
           const isClassic = t.filter.toLowerCase().includes('classic');
           const isAutonomous = t.filter.toLowerCase().includes('autonomous');
           return {
