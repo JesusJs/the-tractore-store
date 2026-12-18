@@ -9,6 +9,8 @@ El front del Tractor Store se divide por dominio (explorar, decidir, comprar) y 
 ## Decisión
 Un monorepo Nx con pnpm. `shell` (host) carga tres remotes que exponen `./Routes`. Los MFEs solo dependen de `shared-catalog` (`type:lib-shared`, sin dependencias) y `ts-design-system` (`type:lib-ui`); nunca entre ellos. Se impone con tags y `@nx/enforce-module-boundaries`.
 
+**Desviación de la guía (decisión del autor, 2026-12-18):** `type:lib-ui` (`ts-design-system`) puede depender de `type:lib-shared` (`shared-catalog`), porque el design system consume modelos de `shared-catalog`. No hay ciclo: `type:lib-shared` no depende de ninguna etiqueta y `depConstraints` lo impide. Hoy `ts-design-system` no importa nada de `shared-catalog`; la regla solo lo permite.
+
 ## Alternativas consideradas
 - App Angular única por rutas lazy: más simple, pero sin despliegue ni equipos independientes, que es el objetivo del reto.
 - Repos separados por MFE: duplicaría `shared-catalog` y el design system y encarece los cambios transversales.
@@ -16,5 +18,5 @@ Un monorepo Nx con pnpm. `shell` (host) carga tres remotes que exponen `./Routes
 
 ## Consecuencias
 - Positivas: fronteras explícitas y comprobadas en cada build; un único lugar para lo compartido.
-- Negativas / deuda aceptada: el estado compartido por singleton acopla los MFEs en tiempo de ejecución; los remotes solo exponen rutas.
-- Cómo se verifica: `pnpm nx run-many -t lint` (verificado en F0 con importaciones violatorias temporales mfe→mfe y shared-catalog→ts-design-system, que fallan) y el job `main` de `ci.yml`.
+- Negativas / deuda aceptada: el design system queda acoplado a los modelos de `shared-catalog` (un cambio en ellos puede afectarlo); el estado compartido por singleton acopla los MFEs en tiempo de ejecución; los remotes solo exponen rutas.
+- Cómo se verifica: `pnpm nx run-many -t lint` (verificado en F0 con importaciones violatorias temporales mfe→mfe y shared-catalog→ts-design-system, que fallan) y el job `main` de `ci.yml`. La regla `type:lib-ui` → `type:lib-shared` está en `eslint.config.mjs` (`depConstraints`).

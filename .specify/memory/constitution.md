@@ -1,7 +1,8 @@
 <!--
 Sync Impact Report (1.1.0)
 - Cambio de versión: 1.0.0 → 1.1.0 (MINOR), 2026-12-18. Enmienda propuesta por la revisión
-  del PR #2 y tramitada con la ADR 0003 (propuesta; la acepta el autor al fusionar).
+  del PR #2 y tramitada con la ADR 0003 (aceptada).
+- Aprobación: autor, 2026-12-18.
 - Cambios: «25 avisos» de lint en el principio V; la decisión sobre el estado compartido del
   carrito (principio IV) se toma con una ADR, sin depender del mentor; la gobernanza pide una ADR
   para desviarse de la guía.
