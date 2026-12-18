@@ -63,14 +63,14 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 - Un proyecto sin lcov (p. ej. `mfe-checkout`, 0 tests): no debe romper el análisis; queda como cobertura 0 / deuda ya registrada.
 - Con `affected` en PR, la cobertura puede ser parcial: se documenta que el gate de cobertura se mide sobre código nuevo.
 - Automatic Analysis activo por error: provocaría análisis duplicado y fallo del scanner; debe quedar desactivado.
-- Rutas de lcov relativas a cada proyecto: deben resolverse bien contra `sources` del scanner.
+- Rutas de lcov relativas a cada proyecto: deben resolverse bien contra la raíz del proyecto (sin `sonar.sources`).
 - Dependabot: sus workflows no reciben secretos de Actions; el token no se registra como secreto de Dependabot.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: El repo MUST incluir un `sonar-project.properties` con organización `jesusjs`, project key `JesusJs_the-tractore-store`, `sources` y `sonar.javascript.lcov.reportPaths=coverage/**/lcov.info`.
+- **FR-001**: El repo MUST incluir un `sonar-project.properties` con organización `jesusjs`, project key `JesusJs_the-tractore-store` y `sonar.javascript.lcov.reportPaths=coverage/**/lcov.info`, **sin** `sonar.sources` (el alcance lo acotan `sonar.exclusions`; ver `research.md`).
 - **FR-002**: El análisis MUST excluir `node_modules`, `dist`, `coverage`, `*.spec.ts`, stories y `main.ts`.
 - **FR-003**: `ci.yml` MUST ejecutar el análisis **después** de los tests con cobertura, con `fetch-depth: 0`; en PR sobre `affected`, en `main` con `run-many`.
 - **FR-004**: `SONAR_TOKEN` MUST existir solo como secreto de Actions (ya creado), nunca en Dependabot, nunca en el repo, y no debe aparecer en logs ni en la documentación.
