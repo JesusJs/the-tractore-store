@@ -1,6 +1,6 @@
 # Testing
 
-Estado a 2026-12-10 (F0, PR #2). Las cifras salen de `nx run-many -t test --configuration=ci`
+Estado tras `efab0af` (F0, PR #2). Las cifras salen de `nx run-many -t test --configuration=ci`
 tras limitar la cobertura a código fuente (`collectCoverageFrom` en `jest.preset.js`).
 
 ## Tipos de test
@@ -101,7 +101,7 @@ No reciben el secreto: el paso emite un aviso y omite el análisis. El check `ma
 |---|---|---|
 | Errores 404/409 visibles en la UI e interceptor que conserva `status` y cuerpo | F2 | 2026-12-23 |
 | URL del backend por entorno (sin `localhost:5271` fijo) | F2 | 2026-12-23 |
-| Vaciar `eslint.debt.mjs` (6 reglas en `warn`, 30 avisos) | F2 | 2026-12-23 |
+| Vaciar `eslint.debt.mjs` (6 reglas en `warn`, 25 avisos) | F2 | 2026-12-23 |
 | `pnpm audit` bloqueante desde `high`, en un PR aparte (parche de la review del PR #2: `@nx/angular` a `devDependencies`, `@angular/*` a 19.2.25, 7 GHSA sin parche en la 19 y que no aplican al front en `auditConfig.ignoreGhsas`, step sin `continue-on-error`, y añadir el check `audit` al ruleset). Mover solo el tooling no basta: quedan 15 hallazgos (hoy 268) | F2 | 2026-12-23 |
 | Subir Angular a ≥ 20.3.33 y vaciar la lista de GHSA ignorados | — | por confirmar |
 | Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-30 |

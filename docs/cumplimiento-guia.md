@@ -51,7 +51,7 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 ### Importante (Jest, MSW, Playwright, Store/Actions/Selectors, DI tokens, interceptores)
 4. **F10 — MSW y E2E**: no hay MSW, los 3 specs E2E son la plantilla, y no hay flujo de error. Es el mayor hueco de testing.
 5. **F8 — Store/Facade/Factory**: ausente. Se puede acotar a `CartStore` + `CartFacade` (lo que ya orquesta `CartService`) en vez de las tres stores.
-6. **F6 — Umbral y test-runner**: añadir `coverageThreshold` (80 %) y Storybook test-runner; completar tests de `mfe-checkout` (0) y `mfe-decide` (6 %). `lcov` y `collectCoverageFrom` ya están.
+6. **F6 — Umbral y test-runner**: añadir `coverageThreshold` (80 %) y Storybook test-runner; completar tests de `mfe-checkout` (8,6 %) y `mfe-decide` (6 %). `lcov` y `collectCoverageFrom` ya están.
 7. **F7 — Tokens de URL**: pasar de un `BACKEND_BASE` fijo a configuración por entorno (también desbloquea C6).
 
 ### Avanzado (Angular Elements, Shadow DOM, URL State)
@@ -60,7 +60,7 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 
 ### Sesión 3 (opcional según la guía, pero con bloqueos visibles)
 10. **C3 y C2**: el paso de Sonar ya está en `ci.yml` (F1), pero falta verificarlo con un push autorizado. El Quality Gate bloquea desde el job `main` (`sonar.qualitygate.wait=true`); el ruleset no cambia.
-11. **C6**: habilitar Pages (o desactivar `deploy.yml`) + config por entorno + `DEPLOYMENT.md`. **C8**: pasar `audit` a bloqueante moviendo el tooling a `devDependencies`.
+11. **C6**: habilitar Pages (o desactivar `deploy.yml`) + config por entorno + `DEPLOYMENT.md`. **C8**: pasar `audit` a bloqueante en un PR aparte (mover solo el tooling no basta; ver `TESTING.md`).
 
 ## Deuda con fecha
 
@@ -68,7 +68,7 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 |---|---|---|
 | Errores 404/409 visibles en la UI e interceptor que conserva `status` y cuerpo | F2 | 2026-12-23 |
 | URL del backend por entorno (sin `localhost:5271` fijo) | F2 | 2026-12-23 |
-| Vaciar `eslint.debt.mjs` (6 reglas en `warn`, 30 avisos) | F2 | 2026-12-23 |
+| Vaciar `eslint.debt.mjs` (6 reglas en `warn`, 25 avisos) | F2 | 2026-12-23 |
 | `pnpm audit` bloqueante desde `high`, en un PR aparte (detalle en `TESTING.md`; mover solo el tooling no basta) | F2 | 2026-12-23 |
 | Subir Angular a ≥ 20.3.33 y vaciar la lista de GHSA ignorados | — | por confirmar |
 | Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-30 |
