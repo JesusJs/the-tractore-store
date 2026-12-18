@@ -1,5 +1,7 @@
 # Documentación Técnica: The Tractor Store
 
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=JesusJs_the-tractore-store&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=JesusJs_the-tractore-store)
+
 Bienvenido a la documentación oficial del frontend de **The Tractor Store**. Este proyecto nace de la necesidad de escalar una arquitectura compleja manteniendo una separación clara de dominios, implementada como un Monolito Modular que escala hacia Micro-Frontends (MFE).
 
 <img width="800" height="450" alt="2026-05-2514-20-12-ezgif com-video-to-gif-converter" src="https://github.com/user-attachments/assets/3dfbed2e-e6e5-4f95-a7c8-38ef98b1ba17" />

@@ -1,4 +1,17 @@
 <!--
+Sync Impact Report (1.1.0)
+- Cambio de versión: 1.0.0 → 1.1.0 (MINOR), 2026-12-18. Enmienda propuesta por la revisión
+  del PR #2 y tramitada con la ADR 0003 (aceptada).
+- Aprobación: autor, 2026-12-18.
+- Cambios: «25 avisos» de lint en el principio V; la decisión sobre el estado compartido del
+  carrito (principio IV) se toma con una ADR, sin depender del mentor; la gobernanza pide una ADR
+  para desviarse de la guía.
+- Principio II: enlaza la desviación `lib-ui` → `lib-shared` de la ADR 0001. Principio VIII:
+  «Estado actual» anota que el Quality Gate de Sonar bloquea desde el job `main` y que forks y
+  Dependabot pasan sin gate.
+- Plantillas dependientes: no se modifican.
+-->
+<!--
 Sync Impact Report (1.0.0)
 - Estado: RATIFICADA el 2026-12-10 por el autor.
 - Cambio de versión: ninguna → 1.0.0 (versión inicial).
@@ -52,6 +65,8 @@ UI, interceptor y URL por entorno en F2 (2026-12-23, sujeta a confirmación del 
 - Los MFEs MUST depender solo de `shared-catalog` (`type:lib-shared`) y `ts-design-system`
   (`type:lib-ui`), nunca entre ellos. `shared-catalog` MUST NOT depender de ningún otro
   paquete del workspace. El shell puede depender de todos.
+- Excepción registrada: `ts-design-system` puede depender de `shared-catalog` (desviación de la guía,
+  ADR 0001, 2026-12-18); `shared-catalog` sigue sin depender de nadie.
 - Todo proyecto nuevo MUST llevar tag y target `lint` desde su primer commit.
 - Los `depConstraints` MUST NOT relajarse para que algo compile: se mueve el código.
 
@@ -84,12 +99,12 @@ sin umbral configurado; E2E solo plantilla. Plan en `TESTING.md`.
 
 - El estado local MUST usar signals de Angular. No se introduce NgRx ni otra librería de estado
   sin ADR.
-- **Desviación temporal de la guía, pendiente de decisión del mentor**: hoy el estado del carrito
+- **Desviación temporal de la guía, pendiente de decisión**: hoy el estado del carrito
   se comparte entre MFEs con el servicio singleton `CartService` de `shared-catalog`. Esto NO es
   la regla. La guía pide un `CartStore` en `mfe-checkout` y comunicación por CustomEvents
-  tipados. En F3 (2026-12-30) se decide una de dos: (a) implementar `CartStore` + CustomEvents
-  tipados, o (b) confirmar el servicio compartido con una ADR. Hasta entonces no se amplía el
-  uso de `CartService` a estado nuevo.
+  tipados. En F3 (2026-12-30) se decide, con una ADR, una de dos: (a) implementar `CartStore` +
+  CustomEvents tipados, o (b) mantener el servicio compartido, justificando la desviación. Hasta
+  entonces no se amplía el uso de `CartService` a estado nuevo.
 - Los datos que el backend ya posee MUST NOT duplicarse como fuente de verdad en el cliente:
   cuando el front consuma el carrito del servidor, `localStorage` deja de ser la fuente.
 - No se duplican componentes entre MFEs: lo común sube a `ts-design-system` o `shared-catalog`.
@@ -115,7 +130,7 @@ componentes duplicados de checkout y producto (F2/F3). Los CustomEvents tipados 
 **Cómo se comprueba**: `nx lint`; revisión de stories; `/review-spec`.
 
 **Estado actual**: las reglas de accesibilidad y de selectores están degradadas a `warn` en
-`eslint.debt.mjs` (30 avisos); se corrigen a más tardar el 2026-12-23 (ver `TESTING.md`).
+`eslint.debt.mjs` (25 avisos); se corrigen a más tardar el 2026-12-23 (ver `TESTING.md`).
 
 **Razón**: consistencia visual y un mínimo de accesibilidad comprobado por máquina.
 
@@ -165,18 +180,19 @@ con `cooldown` de 7 días.
 **Cómo se comprueba**: estado de los checks en el PR; `gh api` del ruleset.
 
 **Estado actual**: `ci.yml` corre en cada PR (pasó en el PR #2); `main` protegida con el
-ruleset `main-protection` desde el 2026-12-16; Pages sin habilitar.
+ruleset `main-protection` desde el 2026-12-16; Pages sin habilitar. El Quality Gate de SonarCloud
+bloquea desde el job `main` (`sonar.qualitygate.wait`, ADR 0002); los PR de forks y de Dependabot
+no reciben el secreto y pasan sin gate (riesgo aceptado, deuda en `TESTING.md`).
 
 **Razón**: un front que no se puede construir ni desplegar de forma reproducible no es entregable.
 
 ## Gobernanza
 
 - Esta constitución prevalece sobre cualquier otra práctica del repo. Desviarse de la guía exige
-  una decisión del mentor registrada en `docs/cumplimiento-guia.md` o en una ADR.
-- Enmendarla requiere
-  propuesta, aprobación del autor y una ADR; se versiona con semver (MAJOR: se elimina o redefine
+  una ADR que justifique la decisión, enlazada desde `docs/cumplimiento-guia.md`.
+- Enmendarla requiere propuesta, aprobación del autor y una ADR; se versiona con semver (MAJOR: se elimina o redefine
   un principio; MINOR: se amplía o añade; PATCH: redacción o fechas).
 - Todo PR MUST comprobar su cumplimiento (Constitution Check del plan y `/review-spec`).
 - Guía de desarrollo para la IA: `CLAUDE.md`.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-12-10 | **Última enmienda**: 2026-12-10
+**Versión**: 1.1.0 | **Ratificada**: 2026-12-10 | **Última enmienda**: 2026-12-18
