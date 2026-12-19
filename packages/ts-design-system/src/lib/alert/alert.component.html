@@ -1,0 +1,18 @@
+<div
+  class="ds-alert"
+  [class.ds-alert--error]="severity() === 'error'"
+  [class.ds-alert--warning]="severity() === 'warning'"
+  [class.ds-alert--info]="severity() === 'info'"
+  [attr.role]="role()"
+  tabindex="-1"
+  (keydown.escape)="dismissed.emit()"
+>
+  <div class="ds-alert__body">
+    <strong class="ds-alert__label">{{ label() }}</strong>
+    <span class="ds-alert__message">{{ message() }}</span>
+    @if (traceId()) {
+      <small class="ds-alert__trace">Reference: {{ traceId() }}</small>
+    }
+  </div>
+  <button type="button" class="ds-alert__close" aria-label="Dismiss" (click)="dismissed.emit()">&times;</button>
+</div>
