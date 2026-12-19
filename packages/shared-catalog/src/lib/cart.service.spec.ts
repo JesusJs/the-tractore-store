@@ -6,6 +6,7 @@ import { CART_API_URL, ORDER_API_URL } from './tokens';
 import { Cart, OrderReceipt, Product } from '../models/catalog.models';
 import { CatalogService } from './catalog.service';
 import { of } from 'rxjs';
+import { ApiError } from './api-error';
 
 describe('CartService', () => {
   let service: CartService;
@@ -72,6 +73,43 @@ describe('CartService', () => {
 
     expect(service.cart()).toEqual(mockCart);
     expect(service.cartCount()).toBe(1);
+  });
+
+  describe('loadCart when GET /cart fails (FR-005)', () => {
+    const failures: [string, (r: ReturnType<HttpTestingController['expectOne']>) => void, number][] = [
+      ['500 JSON', (r) => r.flush({ code: 'INTERNAL', message: 'm', traceId: 't-1' }, { status: 500, statusText: 'x' }), 500],
+      ['network down', (r) => r.error(new ProgressEvent('error')), 0],
+      ['502 non-JSON body', (r) => r.flush('<html>bad</html>', { status: 502, statusText: 'Bad Gateway' }), 502],
+    ];
+
+    it.each(failures)('%s: keeps the local cart and then errors with ApiError', (_n, fail, status) => {
+      localStorage.setItem('tractor_cart', JSON.stringify(mockCart));
+      let error: unknown;
+      let next = false;
+      service.loadCart().subscribe({ next: () => (next = true), error: (e) => (error = e) });
+
+      fail(httpMock.expectOne(mockCartUrl));
+
+      expect(next).toBe(false);
+      expect(error).toBeInstanceOf(ApiError);
+      expect((error as ApiError).status).toBe(status);
+      expect(service.cart()).toEqual(mockCart);
+      expect(service.cartCount()).toBe(1);
+    });
+
+    it('exposes code and traceId of a JSON error', () => {
+      let error: unknown;
+      service.loadCart().subscribe({ error: (e) => (error = e) });
+      httpMock.expectOne(mockCartUrl).flush({ code: 'INTERNAL', message: 'm', traceId: 't-1' }, { status: 500, statusText: 'x' });
+      expect(error).toMatchObject({ code: 'INTERNAL', traceId: 't-1' });
+    });
+
+    it('does not error when GET /cart succeeds', () => {
+      let error: unknown;
+      service.loadCart().subscribe({ error: (e) => (error = e) });
+      httpMock.expectOne(mockCartUrl).flush('');
+      expect(error).toBeUndefined();
+    });
   });
 
   it('should add to cart', () => {

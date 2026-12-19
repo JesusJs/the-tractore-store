@@ -1,13 +1,14 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap, map, switchMap, catchError } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { CART_API_URL, ORDER_API_URL } from './tokens';
 import { Cart, CartItem, OrderPayload, OrderReceipt } from '../models/catalog.models';
 import { CatalogService } from './catalog.service';
+import { ApiError, toApiError } from './api-error';
 
 /** Options applied to every cross-origin request so the browser
- *  forwards the `tractor_session` HttpOnly cookie automatically. */
+ *  forwards the `ts_session` HttpOnly cookie automatically. */
 const CREDS = { withCredentials: true };
 
 @Injectable({
@@ -82,12 +83,17 @@ export class CartService {
 
   /** Load the cart from the server and refresh the signal */
   loadCart(): Observable<Cart> {
-    // Call the backend to ensure the tractor_session cookie is set
+    // Call the backend to ensure the ts_session cookie is set
     return this.http.get(this.cartUrl, { ...CREDS, responseType: 'text' }).pipe(
-      catchError(() => of(null)),
-      switchMap(() => of(this.getLocalCart())),
-      switchMap(cart => this.hydrateCart(cart)),
-      tap(cart => this._cart.set(cart))
+      map(() => ({ failure: null as ApiError | null })),
+      catchError(err => of({ failure: toApiError(err) })),
+      switchMap(({ failure }) =>
+        this.hydrateCart(this.getLocalCart()).pipe(
+          tap(cart => this._cart.set(cart)),
+          // A failed GET still leaves the local cart visible; the error follows (non-blocking).
+          switchMap(cart => (failure ? throwError(() => failure) : of(cart)))
+        )
+      )
     );
   }
 
