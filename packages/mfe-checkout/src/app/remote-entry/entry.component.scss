@@ -54,7 +54,7 @@
 
       &:not(:disabled) {
         background: #333;
-        color: #fff;
+        color: var(--color-text-inverse);
         cursor: pointer;
       }
     }
@@ -87,7 +87,7 @@
 
   .ts-modal {
     position: relative;
-    background: #fff;
+    background: var(--color-surface-elevated);
     border-radius: 12px;
     padding: 2rem;
     max-width: 500px;
@@ -114,7 +114,7 @@
       width: 100%;
       text-align: left;
       font: inherit;
-      background: #fff;
+      background: var(--color-surface);
       padding: 1rem;
       border: 1px solid #eee;
       border-radius: 8px;
