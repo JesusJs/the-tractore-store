@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { ProductService } from '@the-tractor-store/shared-catalog';
+import { ProductService, provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
 import { of } from 'rxjs';
 
 describe('AppComponent', () => {
@@ -16,6 +16,7 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
+        provideTestApiBaseUrl(),
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),

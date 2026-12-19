@@ -1,24 +1,14 @@
-import { InjectionToken } from '@angular/core';
+import { inject, InjectionToken } from '@angular/core';
+import { API_BASE_URL } from './api-base-url';
 
-// Base URL of the real backend — change this to match your environment
-const BACKEND_BASE = 'http://localhost:5271';
+// All backend URLs derive from API_BASE_URL (environment*.ts, see ADR 0004).
+const derived = (name: string, path: string) =>
+  new InjectionToken<string>(name, {
+    providedIn: 'root',
+    factory: () => `${inject(API_BASE_URL)}/api/v1/${path}`,
+  });
 
-export const CATALOG_API_URL = new InjectionToken<string>('CATALOG_API_URL', {
-  providedIn: 'root',
-  factory: () => `${BACKEND_BASE}/api/v1/catalog`
-});
-
-export const INVENTORY_API_URL = new InjectionToken<string>('INVENTORY_API_URL', {
-  providedIn: 'root',
-  factory: () => `${BACKEND_BASE}/api/v1/inventory`
-});
-
-export const CART_API_URL = new InjectionToken<string>('CART_API_URL', {
-  providedIn: 'root',
-  factory: () => `${BACKEND_BASE}/api/v1/cart`
-});
-
-export const ORDER_API_URL = new InjectionToken<string>('ORDER_API_URL', {
-  providedIn: 'root',
-  factory: () => `${BACKEND_BASE}/api/v1/orders`
-});
+export const CATALOG_API_URL = derived('CATALOG_API_URL', 'catalog');
+export const INVENTORY_API_URL = derived('INVENTORY_API_URL', 'inventory');
+export const CART_API_URL = derived('CART_API_URL', 'cart');
+export const ORDER_API_URL = derived('ORDER_API_URL', 'orders');

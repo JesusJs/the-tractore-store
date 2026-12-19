@@ -7,6 +7,7 @@ import { Cart, OrderReceipt, Product } from '../models/catalog.models';
 import { CatalogService } from './catalog.service';
 import { of } from 'rxjs';
 import { ApiError } from './api-error';
+import { provideTestApiBaseUrl } from './testing/provide-test-api-base-url';
 
 describe('CartService', () => {
   let service: CartService;
@@ -47,7 +48,15 @@ describe('CartService', () => {
     });
     service = TestBed.inject(CartService);
     httpMock = TestBed.inject(HttpTestingController);
-    
+
+    // Regression guard (C4): every request must carry the session cookie.
+    const expectOne = httpMock.expectOne.bind(httpMock);
+    httpMock.expectOne = ((...args: Parameters<typeof expectOne>) => {
+      const req = expectOne(...args);
+      expect(req.request.withCredentials).toBe(true);
+      return req;
+    }) as typeof httpMock.expectOne;
+
     // Reset localStorage
     localStorage.clear();
   });
@@ -204,5 +213,33 @@ describe('CartService', () => {
     expect(service.cartCount()).toBe(0);
     const local = JSON.parse(localStorage.getItem('tractor_cart') || '{}');
     expect(local.items.length).toBe(0);
+  });
+});
+
+describe('CartService URLs from API_BASE_URL', () => {
+  it('uses <base>/api/v1/cart and /orders with credentials', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTestApiBaseUrl(),
+        { provide: CatalogService, useValue: { getCategory: () => of({ products: [] }) } },
+      ],
+    });
+    localStorage.clear();
+    const service = TestBed.inject(CartService);
+    const http = TestBed.inject(HttpTestingController);
+
+    service.loadCart().subscribe();
+    const cartReq = http.expectOne('http://api.test/api/v1/cart');
+    expect(cartReq.request.withCredentials).toBe(true);
+    cartReq.flush('');
+
+    service.placeOrder({ firstName: 'A', lastName: 'B', storeId: 's' }).subscribe();
+    const orderReq = http.expectOne('http://api.test/api/v1/orders');
+    expect(orderReq.request.method).toBe('POST');
+    expect(orderReq.request.withCredentials).toBe(true);
+    orderReq.flush({});
+    http.verify();
   });
 });

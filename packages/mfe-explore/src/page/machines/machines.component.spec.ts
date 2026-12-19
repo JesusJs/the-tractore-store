@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MachinesComponent } from './machines.component';
+import { provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
 
 describe('MachinesComponent', () => {
   let component: MachinesComponent;
@@ -12,6 +13,7 @@ describe('MachinesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [MachinesComponent],
       providers: [
+        provideTestApiBaseUrl(),
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting()

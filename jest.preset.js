@@ -9,6 +9,8 @@ module.exports = {
     '!src/**/*.stories.ts',
     '!src/**/main.ts',
     '!src/**/bootstrap.ts',
+    '!src/**/boot-error.ts',
+    '!src/environments/**',
     '!src/test-setup.ts',
   ],
 };

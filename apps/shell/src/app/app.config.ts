@@ -2,10 +2,12 @@ import { ApplicationConfig, provideExperimentalZonelessChangeDetection } from '@
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { appRoutes } from './app.routes';
-import { httpErrorInterceptor } from '@the-tractor-store/shared-catalog';
+import { httpErrorInterceptor, provideApiBaseUrl } from '@the-tractor-store/shared-catalog';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideApiBaseUrl(environment.apiBaseUrl),
     provideExperimentalZonelessChangeDetection(),
     provideRouter(appRoutes),
     provideHttpClient(withInterceptors([httpErrorInterceptor])),
