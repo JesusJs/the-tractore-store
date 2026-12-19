@@ -88,6 +88,16 @@ describe('CheckoutPageComponent errors (US1)', () => {
     expect(el().querySelector('ds-alert')?.textContent).toContain('Cannot reach the server');
   });
 
+  it('keeps the first error when the cart and the stores both fail (review 002 #14)', () => {
+    setup({
+      loadCart: () => throwError(() => err(500, 'UNKNOWN', 'trace-cart')),
+      stores: () => throwError(() => err(0, 'UNKNOWN', 'trace-stores')),
+    });
+    const text = el().querySelector('ds-alert')?.textContent ?? '';
+    expect(text).toContain('trace-cart');
+    expect(text).not.toContain('trace-stores');
+  });
+
   // US3 (T054): template accessibility
   describe('template a11y (US3)', () => {
     it('every form field has a unique id and a <label for> pointing to it (including extra pickups)', () => {

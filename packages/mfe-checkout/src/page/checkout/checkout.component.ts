@@ -46,12 +46,17 @@ export class CheckoutPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.cartService.loadCart().subscribe({
-      error: (err: unknown) => this.error.set(toApiError(err)),
+      error: (err: unknown) => this.keepFirstError(err),
     });
     this.catalogService.getStores().subscribe({
       next: (data) => this.stores.set(data),
-      error: (err: unknown) => this.error.set(toApiError(err)),
+      error: (err: unknown) => this.keepFirstError(err),
     });
+  }
+
+  /** Several load failures in a row: keep the first one so its traceId is not lost. */
+  private keepFirstError(err: unknown): void {
+    this.error.update((current) => current ?? toApiError(err));
   }
 
   protected message(err: ApiError): string {
@@ -118,20 +123,17 @@ export class CheckoutPageComponent implements OnInit {
     this.isPlacingOrder.set(true);
     this.error.set(null);
 
-    const { firstName, lastName, storeId, extraPickups } = this.checkoutForm.value;
+    const { firstName = '', lastName = '', storeId = '', extraPickups } = this.checkoutForm.getRawValue();
 
     this.cartService
       .placeOrder({
-        firstName: firstName!,
-        lastName: lastName!,
-        storeId: storeId!,
+        firstName: firstName ?? '',
+        lastName: lastName ?? '',
+        storeId: storeId ?? '',
         extraPickups: (extraPickups as string[]) ?? [],
       })
       .pipe(
-        finalize(() => {
-          this.isPlacingOrder.set(false);
-          console.log('Order flow finished');
-        })
+        finalize(() => this.isPlacingOrder.set(false))
       )
       .subscribe({
         next: (receipt) => {
