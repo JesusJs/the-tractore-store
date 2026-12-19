@@ -26,7 +26,7 @@ Evidencia leída el 2026-12-18 en esta rama (`002-errores-url-lint`), en `origin
 **Diseño**
 - `API_BASE_URL`: `InjectionToken<string>` sin `factory`; inyectarlo sin provider lanza error. Tokens por dominio: `${base}/api/v1/catalog|inventory|cart|orders`.
 - `provideApiBaseUrl(url)`: valida (absoluta `http(s)`, sin credenciales, no vacía), quita `/` final y devuelve el provider; lanza `Error` claro si no cumple.
-- `main.ts` de cada app: `import('./bootstrap').catch(...)` además de `console.error` escribe un mensaje de texto visible en `document.body` (cumple el escenario 3 de la US2).
+- `main.ts` de cada app: `import('./bootstrap').catch(err => import('@the-tractor-store/shared-catalog').then(m => m.showBootError(err)))`: `showBootError` (exportada desde `shared-catalog`) hace `console.error` y escribe un mensaje de texto visible en `document.body` (cumple el escenario 3 de la US2). El import es dinámico para no consumir el módulo compartido antes de que Module Federation inicialice el scope.
 - Local: `environment.ts` con `http://localhost:5271` (FR-013, sin pasos manuales). Producción: `environment.prod.ts` con `apiBaseUrl: ''` hasta que C6 aporte la URL real `[NEEDS CLARIFICATION]`; la app de producción falla visiblemente en lugar de apuntar a un destino erróneo.
 - Test de consistencia (`environments-consistency.spec.ts`): lee los 4 pares de ficheros y exige el mismo `apiBaseUrl` por entorno (evita la divergencia que introduce repetir el valor).
 

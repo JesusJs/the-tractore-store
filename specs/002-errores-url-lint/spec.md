@@ -22,6 +22,7 @@
 - Q: ¿Código muerto duplicado? → A: Se eliminó `mfe-decide/src/pages/produc-detail` (sin ruta ni importadores; commit aparte). El `entry.component` de checkout **no** se borra: es la raíz del arranque suelto (`bootstrap.ts`, `index.html`).
 - Q: ¿Dónde está la constitución 1.1.0? → A: En el PR #3 (rama `origin/001-sonarcloud`), aún sin fusionar; esta spec y el Constitution Check del plan se basan en ella. Cuando se fusione el #3, la rama `002-errores-url-lint` se rebasará sobre `main`. Cambios relevantes de la 1.1.0: la gobernanza exige una ADR para desviarse de la guía (ADR 0003); el principio II remite a la ADR 0001 (`ts-design-system` puede depender de `shared-catalog`); el principio VIII anota que el Quality Gate de Sonar bloquea desde el job `main`.
 - Q: ¿Idioma de los mensajes de error? → A: Inglés, igual que la interfaz actual.
+- Q: ¿`CartService.loadCart` traga el error del `GET /cart`? → A: Hoy sí (`catchError(() => of(null))`). Pasa a propagar el `ApiError` sin bloquear: deja el carrito local en `cart()` y luego emite el error; la página muestra un `ds-alert` no bloqueante y el carrito local sigue visible (2026-12-18, hallazgo C1 de `/speckit-analyze`).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -39,7 +40,7 @@ Una persona compradora añade un producto al carrito o confirma un pedido y el b
 2. **Given** un SKU sin existencias suficientes (409 `OUT_OF_STOCK`), **When** la persona intenta añadirlo al carrito, **Then** ve un aviso de que no hay existencias y el carrito no cambia. *(Ídem: simulado ahora, real con F3.)*
 3. **Given** un carrito con un SKU que dejó de existir o se agotó, **When** la persona confirma el pedido, **Then** ve el aviso del error correspondiente (404 o 409), el pedido no se confirma y conserva el carrito.
 4. **Given** cualquier error del backend con `traceId`, **When** se muestra el aviso, **Then** el identificador de traza queda disponible para que la persona lo comunique a soporte.
-5. **Given** un fallo al cargar carrito, tiendas o checkout (red caída, 5xx), **When** ocurre, **Then** la persona ve un aviso genérico en lugar de una pantalla vacía o sin cambios.
+5. **Given** un fallo al cargar carrito, tiendas o checkout (red caída, 5xx), **When** ocurre, **Then** la persona ve un aviso genérico en lugar de una pantalla vacía o sin cambios. El aviso no bloquea: si hay carrito local, sigue visible.
 6. **Given** un producto cuyo inventario es cero (página de detalle de `mfe-decide`; la tarjeta de `mfe-explore` queda aplazada a F3), **When** se muestra, **Then** el botón "Add to basket" está deshabilitado y dice "Out of stock".
 7. **Given** el inventario de un producto aún cargando, **When** se muestra la página de detalle, **Then** el botón "Add to basket" está deshabilitado hasta conocer la disponibilidad.
 8. **Given** que la carga del inventario falla, **When** se muestra la página de detalle, **Then** el botón sigue deshabilitado y se muestra el texto "Availability unavailable".

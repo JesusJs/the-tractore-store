@@ -23,6 +23,8 @@ Tres entregas en un PR, cada una con test primero:
 | H5 | ADR 0002 y 0003 existen en `origin/001-sonarcloud`. | La ADR de la URL por entorno es la **0004** (aceptada, build-time). |
 | H7 | Las URLs de los remotes en producción salen de `apps/shell/webpack.prod.config.ts` (`remotes`), no de `environment`; `environment.prod.ts` no las alimenta. Además el valor de `apiBaseUrl` de producción es desconocido. | URLs de remotes fuera de F2 → C6 (2026-12-30, por confirmar), con fila en `TESTING.md`. `environment.prod.ts` queda con `apiBaseUrl` vacío: la app de producción falla visiblemente al arrancar hasta que C6 aporte la URL `[NEEDS CLARIFICATION]`. |
 | H6 | Código muerto. `mfe-decide/src/pages/produc-detail`: sin ruta, sin `exposes`, sin `index.html`, solo su propio spec → **eliminado** (commit `f402850`). `mfe-checkout/.../remote-entry/entry.component.ts`: **no es muerto**, `bootstrap.ts` lo usa como raíz del arranque suelto e `index.html` usa su selector → se conserva y se corrige su lint. | mfe-decide queda con 0 tests hasta que esta feature añada los suyos. |
+| H8 | `CartService.loadCart` traga el error del `GET /cart` (`catchError(() => of(null))`), así que ningún aviso puede salir de la carga del carrito (hallazgo C1 de `/speckit-analyze`). | `loadCart` fija el carrito local y luego relanza `ApiError`; el aviso es no bloqueante y el carrito local sigue visible. Se anota en la spec (Clarificaciones). |
+| H9 | Sin valor por defecto para `API_BASE_URL`, los specs que inyectan servicios reales (p. ej. los de `mfe-explore`) fallarían (C2). | Helper `provideTestApiBaseUrl()` en `shared-catalog`; la tarea de `tokens.ts` no termina hasta `nx run-many -t test` verde en los 6 proyectos. |
 
 ## Technical Context
 
@@ -83,19 +85,21 @@ packages/shared-catalog/src/lib/
 ├── environments-consistency.spec.ts         # NUEVO: las 4 environment*.ts coinciden en apiBaseUrl
 ├── tokens.ts                                # MOD: sin BACKEND_BASE; deriva de API_BASE_URL
 ├── http-error.interceptor.ts (+ .spec.ts)   # MOD: lanza ApiError (hoy lanza Error y pierde status/cuerpo)
-└── cart.service.ts                          # MOD: solo comentarios (H4); sin cambios de lógica
+├── boot-error.ts (+ .spec.ts)               # NUEVO: showBootError(), usado por los 4 main.ts (import dinámico)
+├── testing/provide-test-api-base-url.ts (+ .spec.ts)  # NUEVO: helper de tests (C2)
+└── cart.service.ts (+ .spec.ts)             # MOD: loadCart propaga ApiError sin bloquear (H8) + comentarios (H4)
 
 packages/ts-design-system/src/lib/alert/     # NUEVO: ds-alert (+ spec + story)
 packages/ts-design-system/src/lib/checkout-store/  # MOD: outputs renombrados (P3)
 
-apps/shell/src/{app/app.config.ts,main.ts}          # MOD: provideApiBaseUrl(environment.apiBaseUrl); error de arranque visible
+apps/shell/src/{app/app.config.ts,main.ts}          # MOD: provideApiBaseUrl(environment.apiBaseUrl); error de arranque visible (showBootError)
 packages/mfe-*/src/{app/app.config.ts,main.ts,index.html}  # MOD (arranque suelto): igual + selector renombrado
 packages/mfe-decide/src/app/remote-entry/entry.component.*      # MOD: ds-alert, disponibilidad, a11y
 packages/mfe-checkout/src/page/{cart,checkout}/                 # MOD: ds-alert, a11y (componentes enrutados)
 packages/mfe-checkout/src/app/remote-entry/entry.component.*    # MOD: solo a11y/selector (duplicado no enrutado)
 packages/mfe-explore/src/page/stores/                           # MOD: aviso en fallo de tiendas
 eslint.debt.mjs                                                 # MOD: vaciado (solo se quitan reglas)
-docs/adr/0004-url-api-por-entorno-en-build.md                   # NUEVO, aceptada 2026-12-18
+docs/adr/0004-url-api-por-entorno-en-build.md                   # EXISTENTE (aceptada 2026-12-18); no se crea
 TESTING.md, docs/cumplimiento-guia.md, CLAUDE.md (URL del backend)  # MOD: deuda/estado
 ```
 
