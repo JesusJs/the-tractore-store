@@ -7,7 +7,7 @@ tras limitar la cobertura a código fuente (`collectCoverageFrom` en `jest.prese
 
 | Tipo | Herramienta | Dónde | Estado |
 |---|---|---|---|
-| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 42 tests en los 6 proyectos |
+| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 108 tests en los 6 proyectos (medido 2026-12-18, tras US1 de la spec 002) |
 | Visual / componentes aislados | Storybook 10 | `packages/ts-design-system` | 1 story (`button`); sin Chromatic |
 | E2E | Playwright | `packages/mfe-*-e2e` | Solo la plantilla de Nx; sin flujos reales |
 | Mock de API | MSW | — | No instalado (pendiente) |
@@ -64,7 +64,8 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 
 | Deuda (fechas sujetas a confirmación del mentor) | Bloque | Fecha objetivo |
 |---|---|---|
-| Errores 404/409 visibles en la UI e interceptor que conserva `status` y cuerpo | F2 | 2026-12-23 |
+| 404 `VARIANT_NOT_FOUND` y 409 `OUT_OF_STOCK` reales de `POST /cart/items`: el front aún no llama a ese endpoint (`addToCart` usa `localStorage`); el manejo de `ApiError` ya está probado con un `CartService` simulado (spec 002, H1) | F3 | 2026-12-30 |
+| Aviso de error en el checkout duplicado `mfe-checkout/src/app/remote-entry/entry.component.ts`: su `placeOrder` no llama al backend (solo `clearCart()` y navega), así que hoy no hay error que mostrar; se resuelve al unificarlo con `page/checkout` (T011/T025 de la spec 002 quedan pendientes de decisión) | F2/F3 | 2026-12-30 |
 | URL del backend por entorno (sin `localhost:5271` fijo) | F2 | 2026-12-23 |
 | Vaciar `eslint.debt.mjs` (6 reglas en `warn`, 30 avisos) | F2 | 2026-12-23 |
 | `pnpm audit` bloqueante desde `high`, en un PR aparte (parche de la review del PR #2: `@nx/angular` a `devDependencies`, `@angular/*` a 19.2.25, 7 GHSA sin parche en la 19 y que no aplican al front en `auditConfig.ignoreGhsas`, step sin `continue-on-error`, y añadir el check `audit` al ruleset). Mover solo el tooling no basta: quedan 15 hallazgos (hoy 268) | F2 | 2026-12-23 |
