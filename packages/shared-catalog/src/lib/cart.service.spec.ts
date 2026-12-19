@@ -243,3 +243,50 @@ describe('CartService URLs from API_BASE_URL', () => {
     http.verify();
   });
 });
+
+describe('CartService.placeOrder failures keep the cart (review 002 #4, FR-006)', () => {
+  const stored = {
+    items: [{ productId: 'p1', variantId: 'v1', productName: 'Tractor 1', variantName: 'v1', price: 100, quantity: 2, image: '' }],
+    totalItems: 2, subTotal: 200, tax: 42, total: 242,
+  };
+  let service: CartService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTestApiBaseUrl(),
+        { provide: CatalogService, useValue: { getCategory: () => of({ products: [{ id: 'p1', name: 'Tractor 1', price: 100, variants: ['v1'], image: '' }] }) } },
+      ],
+    });
+    localStorage.setItem('tractor_cart', JSON.stringify(stored));
+    service = TestBed.inject(CartService);
+    http = TestBed.inject(HttpTestingController);
+    service.loadCart().subscribe();
+    http.expectOne('http://api.test/api/v1/cart').flush('');
+  });
+
+  afterEach(() => localStorage.clear());
+
+  it.each([
+    [404, 'VARIANT_NOT_FOUND'],
+    [409, 'OUT_OF_STOCK'],
+    [500, 'INTERNAL'],
+  ])('a %s %s on POST /orders leaves cart() and localStorage unchanged', (status, code) => {
+    const before = JSON.stringify(service.cart());
+    const localBefore = localStorage.getItem('tractor_cart');
+    expect(service.cartCount()).toBe(2);
+
+    let failure: unknown;
+    service.placeOrder({ firstName: 'A', lastName: 'B', storeId: 's' }).subscribe({ error: (e) => (failure = e) });
+    http.expectOne('http://api.test/api/v1/orders').flush({ code, message: 'm', traceId: 't-o' }, { status, statusText: 'x' });
+
+    expect(failure).toBeDefined();
+    expect(service.cartCount()).toBe(2);
+    expect(JSON.stringify(service.cart())).toBe(before);
+    expect(localStorage.getItem('tractor_cart')).toBe(localBefore);
+    http.verify();
+  });
+});
