@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CatalogService, CartService } from '@the-tractor-store/shared-catalog';
+import { ApiError, CatalogService, CartService, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
 import { Tractor } from '@the-tractor-store/shared-catalog';
-import { ProductCardComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
+import { AlertComponent, ProductCardComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
 
 @Component({
   selector: 'app-machines',
   standalone: true,
-  imports: [CommonModule, RouterLink, ProductCardComponent, ButtonComponent],
+  imports: [CommonModule, RouterLink, AlertComponent, ProductCardComponent, ButtonComponent],
   templateUrl: './machines.component.html',
   styleUrl: './machines.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +23,11 @@ export class MachinesComponent implements OnInit {
   public availableFilters = signal<string[]>(['all', 'classics', 'autonomous']);
   public selectedFilter = signal<string>('all');
   public isLoading = signal(true);
+  public error = signal<ApiError | null>(null);
+  protected errorMessage = computed(() => {
+    const err = this.error();
+    return err ? apiErrorMessage(err) : '';
+  });
 
   public readonly pageTitle = () => {
     const f = this.selectedFilter();
@@ -39,7 +44,9 @@ export class MachinesComponent implements OnInit {
     });
 
     // Also load the cart so the guard works
-    this.cartService.loadCart().subscribe();
+    this.cartService.loadCart().subscribe({
+      error: (err: unknown) => this.error.set(toApiError(err)),
+    });
   }
 
   private loadCategory(filter: string): void {

@@ -1,0 +1,109 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { NEVER, of, throwError, Observable } from 'rxjs';
+import { ApiError, CartService, ProductService } from '@the-tractor-store/shared-catalog';
+import { RemoteEntryComponent } from './entry.component';
+
+const product = {
+  id: 'p1', name: 'Tractor', brand: 'B', description: 'd', image: '', price: 100,
+  highlights: ['h'], variants: ['v1', 'v2'],
+};
+
+const apiError = (status: number, code: string, traceId = 'trace-77') =>
+  new ApiError({ status, code, message: 'BACKEND TEXT', traceId });
+
+describe('mfe-decide RemoteEntryComponent', () => {
+  let fixture: ComponentFixture<RemoteEntryComponent>;
+  let inventory$: Observable<{ sku: string; stock: number }>;
+  let addToCart: jest.Mock;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const addButton = () =>
+    Array.from(el().querySelectorAll('ds-button button')).find((b) => /basket|adding/i.test(b.textContent ?? '')) as HTMLButtonElement;
+
+  async function setup(opts: { inventory: Observable<{ sku: string; stock: number }>; add?: jest.Mock }) {
+    inventory$ = opts.inventory;
+    addToCart = opts.add ?? jest.fn(() => of({ items: [], totalItems: 1, subTotal: 0, tax: 0, total: 0 }));
+    await TestBed.configureTestingModule({
+      imports: [RemoteEntryComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { data: of({ resolvedProduct: product }) } },
+        { provide: ProductService, useValue: { getInventory: () => inventory$, getRecommendations: () => of([]) } },
+        { provide: CartService, useValue: { addToCart, cartCount: () => 0 } },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(RemoteEntryComponent);
+    fixture.detectChanges();
+  }
+
+  describe('availability and button (FR-007, FR-008)', () => {
+    it('disables the button while availability is loading', async () => {
+      await setup({ inventory: NEVER });
+      expect(addButton().disabled).toBe(true);
+    });
+
+    it('disables the button and says "Availability unavailable" when the check fails', async () => {
+      await setup({ inventory: throwError(() => apiError(500, 'INTERNAL')) });
+      fixture.detectChanges();
+      expect(addButton().disabled).toBe(true);
+      expect(el().textContent).toContain('Availability unavailable');
+    });
+
+    it('disables the button and says "Out of stock" with stock 0', async () => {
+      await setup({ inventory: of({ sku: 'v1', stock: 0 }) });
+      fixture.detectChanges();
+      expect(addButton().disabled).toBe(true);
+      expect(el().textContent).toContain('Out of stock');
+    });
+
+    it('enables the button with stock > 0 and a selected variant', async () => {
+      await setup({ inventory: of({ sku: 'v1', stock: 5 }) });
+      fixture.detectChanges();
+      expect(addButton().disabled).toBe(false);
+    });
+  });
+
+  describe('add to basket errors (FR-003, FR-004, FR-006)', () => {
+    it.each([
+      [404, 'VARIANT_NOT_FOUND', 'This product or variant no longer exists.'],
+      [409, 'OUT_OF_STOCK', 'Not enough stock for this item.'],
+    ])('shows a specific ds-alert with traceId for %s %s', async (status, code, text) => {
+      await setup({
+        inventory: of({ sku: 'v1', stock: 5 }),
+        add: jest.fn(() => throwError(() => apiError(status, code))),
+      });
+      fixture.detectChanges();
+      addButton().click();
+      fixture.detectChanges();
+
+      const alert = el().querySelector('ds-alert') as HTMLElement;
+      expect(alert).not.toBeNull();
+      expect(alert.textContent).toContain(text);
+      expect(alert.textContent).toContain('Reference: trace-77');
+      expect(alert.textContent).not.toContain('BACKEND TEXT');
+      expect(el().textContent).not.toContain('Added to cart');
+    });
+
+    it('dismissing the alert clears it', async () => {
+      await setup({
+        inventory: of({ sku: 'v1', stock: 5 }),
+        add: jest.fn(() => throwError(() => apiError(409, 'OUT_OF_STOCK'))),
+      });
+      fixture.detectChanges();
+      addButton().click();
+      fixture.detectChanges();
+      (el().querySelector('ds-alert button[aria-label="Dismiss"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')).toBeNull();
+    });
+
+    it('shows no alert on a successful add', async () => {
+      await setup({ inventory: of({ sku: 'v1', stock: 5 }) });
+      fixture.detectChanges();
+      addButton().click();
+      fixture.detectChanges();
+      expect(addToCart).toHaveBeenCalledWith('v1');
+      expect(el().querySelector('ds-alert')).toBeNull();
+    });
+  });
+});

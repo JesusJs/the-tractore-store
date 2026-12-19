@@ -58,11 +58,14 @@
           </div>
 
           <ds-button
-            [disabled]="isAddingToCart() || !selectedVariant()"
+            [disabled]="!canAdd"
             (btnClick)="addToCart()"
           >
             {{ isAddingToCart() ? 'ADDING…' : 'ADD TO BASKET' }}
           </ds-button>
+          @if (error(); as err) {
+            <ds-alert [message]="errorMessage" [traceId]="err.traceId" (dismissed)="error.set(null)" />
+          }
           <a class="d_ProductPage__cartLink" [routerLink]="['/mfe_checkout']">
             View Cart ({{ cartService.cartCount() }})
           </a>

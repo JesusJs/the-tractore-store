@@ -1,6 +1,10 @@
 <section class="e_Checkout">
   <h1 class="e_Checkout__title">Checkout</h1>
 
+  @if (error(); as err) {
+    <ds-alert [message]="message(err)" [traceId]="err.traceId" (dismissed)="error.set(null)" />
+  }
+
   <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()" class="e_Checkout__form">
     <!-- Personal Data -->
     <div class="e_Checkout__section">
