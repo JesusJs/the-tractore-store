@@ -7,7 +7,7 @@ import {
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-mfe_explore-entry',
+  selector: 'app-mfe-explore-entry',
   standalone: true,
   imports: [CommonModule],
   templateUrl: 'entry.component.html',

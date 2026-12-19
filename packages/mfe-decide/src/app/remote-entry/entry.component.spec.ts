@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { NEVER, of, throwError, Observable } from 'rxjs';
 import { ApiError, CartService, ProductService } from '@the-tractor-store/shared-catalog';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { RemoteEntryComponent } from './entry.component';
 
 const product = {
@@ -16,19 +18,21 @@ describe('mfe-decide RemoteEntryComponent', () => {
   let fixture: ComponentFixture<RemoteEntryComponent>;
   let inventory$: Observable<{ sku: string; stock: number }>;
   let addToCart: jest.Mock;
+  let getRecommendations: jest.Mock;
   const el = () => fixture.nativeElement as HTMLElement;
   const addButton = () =>
     Array.from(el().querySelectorAll('ds-button button')).find((b) => /basket|adding/i.test(b.textContent ?? '')) as HTMLButtonElement;
 
   async function setup(opts: { inventory: Observable<{ sku: string; stock: number }>; add?: jest.Mock }) {
     inventory$ = opts.inventory;
+    getRecommendations = jest.fn(() => of([]));
     addToCart = opts.add ?? jest.fn(() => of({ items: [], totalItems: 1, subTotal: 0, tax: 0, total: 0 }));
     await TestBed.configureTestingModule({
       imports: [RemoteEntryComponent],
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { data: of({ resolvedProduct: product }) } },
-        { provide: ProductService, useValue: { getInventory: () => inventory$, getRecommendations: () => of([]) } },
+        { provide: ProductService, useValue: { getInventory: () => inventory$, getRecommendations } },
         { provide: CartService, useValue: { addToCart, cartCount: () => 0 } },
       ],
     }).compileComponents();
@@ -104,6 +108,43 @@ describe('mfe-decide RemoteEntryComponent', () => {
       fixture.detectChanges();
       expect(addToCart).toHaveBeenCalledWith('v1');
       expect(el().querySelector('ds-alert')).toBeNull();
+    });
+  });
+
+  // US3 (T052): selector <-> index.html contract
+  describe('selector contract', () => {
+    const selector = (RemoteEntryComponent as unknown as { ɵcmp: { selectors: string[][] } }).ɵcmp.selectors[0][0];
+
+    it('is kebab-case app-mfe-decide-entry', () => {
+      expect(selector).toBe('app-mfe-decide-entry');
+    });
+
+    it('matches the tag in src/index.html', () => {
+      const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
+      expect(html).toContain(`<${selector}>`);
+    });
+  });
+
+  // US3 (T055): template a11y and empty-function regression
+  describe('a11y and recommendations (US3)', () => {
+    it('"Select Variant" is a labelled group, not a <label> without control', async () => {
+      await setup({ inventory: of({ sku: 'v1', stock: 5 }) });
+      fixture.detectChanges();
+      expect(el().querySelector('label')).toBeNull();
+      const group = el().querySelector('[role="group"]') as HTMLElement;
+      expect(group).not.toBeNull();
+      const labelId = group.getAttribute('aria-labelledby') as string;
+      expect(labelId).toBeTruthy();
+      expect(el().querySelector(`#${labelId}`)?.textContent).toContain('Select Variant');
+    });
+
+    it('a failing recommendations call leaves an empty list and does not throw', async () => {
+      await setup({ inventory: of({ sku: 'v1', stock: 5 }) });
+      const comp = fixture.componentInstance;
+      comp.recommendations.set([{ id: 'r1', name: 'R', image: '', price: 1 } as never]);
+      getRecommendations.mockReturnValue(throwError(() => apiError(500, 'INTERNAL')));
+      expect(() => (comp as unknown as { loadRecommendations(v: string[]): void }).loadRecommendations(['v1'])).not.toThrow();
+      expect(comp.recommendations()).toEqual([]);
     });
   });
 });

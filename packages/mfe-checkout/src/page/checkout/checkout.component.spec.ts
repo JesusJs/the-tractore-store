@@ -87,4 +87,58 @@ describe('CheckoutPageComponent errors (US1)', () => {
     setup({ loadCart: () => throwError(() => err(0, 'UNKNOWN', '')) });
     expect(el().querySelector('ds-alert')?.textContent).toContain('Cannot reach the server');
   });
+
+  // US3 (T054): template accessibility
+  describe('template a11y (US3)', () => {
+    it('every form field has a unique id and a <label for> pointing to it (including extra pickups)', () => {
+      setup();
+      component.addExtraPickup();
+      component.addExtraPickup();
+      fixture.detectChanges();
+
+      const inputs = Array.from(el().querySelectorAll('form input')) as HTMLInputElement[];
+      expect(inputs.length).toBeGreaterThanOrEqual(5);
+      const ids = inputs.map((i) => i.id);
+      expect(ids.every(Boolean)).toBe(true);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) {
+        expect(el().querySelector(`label[for="${id}"]`)).not.toBeNull();
+      }
+    });
+
+    it('the store overlay is a modal dialog whose items are buttons', () => {
+      setup();
+      component.openModal();
+      fixture.detectChanges();
+
+      const dialog = el().querySelector('[role="dialog"]') as HTMLElement;
+      expect(dialog).not.toBeNull();
+      expect(dialog.getAttribute('aria-modal')).toBe('true');
+      const items = Array.from(el().querySelectorAll('.ts-modal__item'));
+      expect(items.length).toBeGreaterThan(0);
+      for (const i of items) {
+        expect(i.tagName).toBe('BUTTON');
+        expect(i.getAttribute('type')).toBe('button');
+      }
+    });
+
+    it('Escape closes the store overlay', () => {
+      setup();
+      component.openModal();
+      fixture.detectChanges();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(component.isModalOpen()).toBe(false);
+      expect(el().querySelector('[role="dialog"]')).toBeNull();
+    });
+
+    it('clicking the backdrop (a button) closes the overlay', () => {
+      setup();
+      component.openModal();
+      fixture.detectChanges();
+      (el().querySelector('.ts-modal-backdrop') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(component.isModalOpen()).toBe(false);
+    });
+  });
 });

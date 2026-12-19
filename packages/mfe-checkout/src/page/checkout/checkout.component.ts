@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, HostListener, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -78,6 +78,11 @@ export class CheckoutPageComponent implements OnInit {
 
   public closeModal(): void {
     this.isModalOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  public onEscape(): void {
+    if (this.isModalOpen()) this.closeModal();
   }
 
   public selectStore(storeId: string): void {

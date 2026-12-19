@@ -74,7 +74,19 @@
     z-index: 1000;
   }
 
+  .ts-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: default;
+  }
+
   .ts-modal {
+    position: relative;
     background: #fff;
     border-radius: 12px;
     padding: 2rem;
@@ -98,6 +110,11 @@
     }
 
     &__item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      background: #fff;
       padding: 1rem;
       border: 1px solid #eee;
       border-radius: 8px;

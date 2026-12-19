@@ -26,7 +26,7 @@ type Availability =
 @Component({
   standalone: true,
   imports: [CommonModule, RouterLink, AlertComponent, ButtonComponent, VariantOptionComponent],
-  selector: 'app-mfe_decide-entry',
+  selector: 'app-mfe-decide-entry',
   templateUrl: 'entry.component.html',
   styleUrl: 'entry.component.scss',
 })
@@ -102,7 +102,7 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (recs) => this.recommendations.set(recs),
-        error: () => {},
+        error: () => this.recommendations.set([]),
       });
   }
 

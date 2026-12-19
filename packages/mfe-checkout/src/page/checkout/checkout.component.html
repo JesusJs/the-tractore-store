@@ -11,15 +11,15 @@
       <h2 class="e_Checkout__subtitle">Personal Data</h2>
       <div class="e_Checkout__row">
         <div class="e_Checkout__field">
-          <label class="e_Checkout__label">First Name</label>
-          <input type="text" formControlName="firstName" class="e_Checkout__input" placeholder="John" />
+          <label class="e_Checkout__label" for="checkout-first-name">First Name</label>
+          <input id="checkout-first-name" type="text" formControlName="firstName" class="e_Checkout__input" placeholder="John" />
           @if (checkoutForm.get('firstName')?.invalid && (checkoutForm.get('firstName')?.dirty || checkoutForm.get('firstName')?.touched)) {
             <span class="e_Checkout__error">First name is required (min 2 chars).</span>
           }
         </div>
         <div class="e_Checkout__field">
-          <label class="e_Checkout__label">Last Name</label>
-          <input type="text" formControlName="lastName" class="e_Checkout__input" placeholder="Doe" />
+          <label class="e_Checkout__label" for="checkout-last-name">Last Name</label>
+          <input id="checkout-last-name" type="text" formControlName="lastName" class="e_Checkout__input" placeholder="Doe" />
           @if (checkoutForm.get('lastName')?.invalid && (checkoutForm.get('lastName')?.dirty || checkoutForm.get('lastName')?.touched)) {
             <span class="e_Checkout__error">Last name is required (min 2 chars).</span>
           }
@@ -45,8 +45,8 @@
       </div>
 
       <div class="e_Checkout__field">
-        <label class="e_Checkout__label">Store ID</label>
-        <input type="text" formControlName="storeId" class="e_Checkout__input" placeholder="Select a store above" />
+        <label class="e_Checkout__label" for="checkout-store-id">Store ID</label>
+        <input id="checkout-store-id" type="text" formControlName="storeId" class="e_Checkout__input" placeholder="Select a store above" />
         @if (checkoutForm.get('storeId')?.pending) {
           <span class="e_Checkout__hint">Verifying store…</span>
         }
@@ -72,8 +72,8 @@
         @for (control of extraPickups.controls; track $index) {
           <div class="e_Checkout__extraRow">
             <div class="e_Checkout__field">
-              <label class="e_Checkout__label">Full Name</label>
-              <input type="text" [formControlName]="$index" class="e_Checkout__input" placeholder="Guest full name" />
+              <label class="e_Checkout__label" for="checkout-extra-pickup-{{ $index }}">Full Name</label>
+              <input id="checkout-extra-pickup-{{ $index }}" type="text" [formControlName]="$index" class="e_Checkout__input" placeholder="Guest full name" />
               @if (control.invalid && (control.dirty || control.touched)) {
                 <span class="e_Checkout__error">Name is required (min 2 chars).</span>
               }
@@ -103,9 +103,10 @@
 
 <!-- Store Modal -->
 @if (isModalOpen()) {
-  <div class="ts-modal-overlay" (click)="closeModal()">
-    <div class="ts-modal" (click)="$event.stopPropagation()">
-      <h3 class="ts-modal__title">Choose a Store</h3>
+  <div class="ts-modal-overlay">
+    <button type="button" class="ts-modal-backdrop" aria-label="Close dialog" tabindex="-1" (click)="closeModal()"></button>
+    <div class="ts-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-store-dialog-title">
+      <h3 class="ts-modal__title" id="checkout-store-dialog-title">Choose a Store</h3>
       <div class="ts-modal__list">
         @for (store of stores(); track store.id) {
           <button type="button" class="ts-modal__item" (click)="selectStore(store.id)">

@@ -28,12 +28,14 @@
 
         <!-- Variant Picker -->
         <div class="d_ProductPage__variantSection">
-          <label class="d_ProductPage__label">Select Variant</label>
-          <ds-variant-option
-            [options]="p.variants"
-            [selected]="selectedVariant()"
-            (selectedChange)="onVariantSelected($event)"
-          />
+          <span class="d_ProductPage__label" id="variant-group-label">Select Variant</span>
+          <div role="group" aria-labelledby="variant-group-label">
+            <ds-variant-option
+              [options]="p.variants"
+              [selected]="selectedVariant()"
+              (selectedChange)="onVariantSelected($event)"
+            />
+          </div>
         </div>
 
         <!-- Purchase Box -->
