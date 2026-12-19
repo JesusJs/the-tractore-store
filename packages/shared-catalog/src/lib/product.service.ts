@@ -17,7 +17,7 @@ export class ProductService {
   private inventoryUrl = inject(INVENTORY_API_URL);
 
   getProduct(id: string): Observable<ProductDetail> {
-    return this.http.get<ProductDetail>(`${this.catalogUrl}/products/${id}`, CREDS);
+    return this.http.get<ProductDetail>(`${this.catalogUrl}/products/${encodeURIComponent(id)}`, CREDS);
   }
 
   /**
@@ -25,7 +25,7 @@ export class ProductService {
    * Map to Recommendation shape: use first variant as the sku.
    */
   getRecommendations(skus: string[]): Observable<Recommendation[]> {
-    const skuParam = skus.length ? `?skus=${skus.join(',')}` : '';
+    const skuParam = skus.length ? `?skus=${skus.map(encodeURIComponent).join(',')}` : '';
     return this.http
       .get<ProductItemDto[]>(`${this.catalogUrl}/recommendations${skuParam}`, CREDS)
       .pipe(
@@ -42,6 +42,6 @@ export class ProductService {
   }
 
   getInventory(sku: string): Observable<InventoryStatus> {
-    return this.http.get<InventoryStatus>(`${this.inventoryUrl}/${sku}`, CREDS);
+    return this.http.get<InventoryStatus>(`${this.inventoryUrl}/${encodeURIComponent(sku)}`, CREDS);
   }
 }

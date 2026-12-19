@@ -59,7 +59,7 @@ export class CatalogService {
    */
   getCategory(filter: string): Observable<CategoryData> {
     const backendFilter = FILTER_MAP[filter] ?? filter;
-    return this.http.get<CategoryData>(`${this.baseUrl}/categories/${backendFilter}`, CREDS).pipe(
+    return this.http.get<CategoryData>(`${this.baseUrl}/categories/${encodeURIComponent(backendFilter)}`, CREDS).pipe(
       map(data => ({
         ...data,
         // Restore the label the frontend uses (e.g. 'classic' → 'classics')
