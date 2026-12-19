@@ -57,7 +57,10 @@ export class MachinesComponent implements OnInit {
         this.availableFilters.set(data.availableFilters);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false),
+      error: (err: unknown) => {
+        this.error.set(toApiError(err));
+        this.isLoading.set(false);
+      },
     });
   }
 
@@ -71,7 +74,7 @@ export class MachinesComponent implements OnInit {
 
   public onAddToCart(event: { id: string; variant: string }): void {
     this.cartService.addToCart(event.variant).subscribe({
-      error: (err) => console.error('Failed to add to cart', err),
+      error: (err: unknown) => this.error.set(toApiError(err)),
     });
   }
 }

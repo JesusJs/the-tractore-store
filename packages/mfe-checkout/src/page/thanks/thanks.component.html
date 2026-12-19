@@ -5,7 +5,7 @@
     </div>
   } @else if (error()) {
     <div class="e_Thanks__error">
-      <p>{{ error() }}</p>
+      <ds-alert [message]="errorMessage()" [traceId]="error()?.traceId" />
       <ds-button variant="secondary" (btnClick)="continueShopping()">BACK TO STORE</ds-button>
     </div>
   } @else {

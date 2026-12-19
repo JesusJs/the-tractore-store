@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { CatalogService, CategoryTeaser } from '@the-tractor-store/shared-catalog';
+import { ApiError, CatalogService, CategoryTeaser, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
+import { AlertComponent } from '@the-tractor-store/ts-design-system';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, AlertComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,6 +17,11 @@ export class HomeComponent {
 
   public teasers = signal<CategoryTeaser[]>([]);
   public isLoading = signal(true);
+  public error = signal<ApiError | null>(null);
+  protected errorMessage = computed(() => {
+    const err = this.error();
+    return err ? apiErrorMessage(err) : '';
+  });
 
   constructor() {
     this.catalogService.getHome().subscribe({
@@ -23,7 +29,10 @@ export class HomeComponent {
         this.teasers.set(data.teasers);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false),
+      error: (err: unknown) => {
+        this.error.set(toApiError(err));
+        this.isLoading.set(false);
+      },
     });
   }
 }

@@ -1,4 +1,7 @@
 <div class="e_HomePage">
+  @if (error()) {
+  <ds-alert [message]="errorMessage()" [traceId]="error()?.traceId" (dismissed)="error.set(null)" />
+  }
   @if (isLoading()) {
   <div class="e_HomePage__loading">
     <div class="e_HomePage__spinner"></div>
