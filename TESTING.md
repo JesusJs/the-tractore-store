@@ -65,8 +65,7 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 | Deuda (fechas sujetas a confirmación del mentor) | Bloque | Fecha objetivo |
 |---|---|---|
 | 404 `VARIANT_NOT_FOUND` y 409 `OUT_OF_STOCK` reales de `POST /cart/items`: el front aún no llama a ese endpoint (`addToCart` usa `localStorage`); el manejo de `ApiError` ya está probado con un `CartService` simulado (spec 002, H1) | F3 | 2026-12-30 |
-| Aviso de error en el checkout duplicado `mfe-checkout/src/app/remote-entry/entry.component.ts`: su `placeOrder` no llama al backend (solo `clearCart()` y navega), así que hoy no hay error que mostrar; se resuelve al unificarlo con `page/checkout` (T011/T025 de la spec 002 quedan pendientes de decisión) | F2/F3 | 2026-12-30 |
-| URL del backend por entorno (sin `localhost:5271` fijo) | F2 | 2026-12-23 |
+| Aviso de error en el checkout duplicado `mfe-checkout/src/app/remote-entry/entry.component.ts`: su `placeOrder` no llama al backend (solo `clearCart()` y navega), así que hoy no hay error que mostrar; se resuelve al unificarlo con `page/checkout` (T011/T025 de la spec 002 aplazadas a F3 por decisión del usuario, 2026-12-18, junto con la unificación o borrado del duplicado) | F3 | 2026-12-30 |
 | Vaciar `eslint.debt.mjs` (6 reglas en `warn`, 30 avisos) | F2 | 2026-12-23 |
 | `pnpm audit` bloqueante desde `high`, en un PR aparte (parche de la review del PR #2: `@nx/angular` a `devDependencies`, `@angular/*` a 19.2.25, 7 GHSA sin parche en la 19 y que no aplican al front en `auditConfig.ignoreGhsas`, step sin `continue-on-error`, y añadir el check `audit` al ruleset). Mover solo el tooling no basta: quedan 15 hallazgos (hoy 268) | F2 | 2026-12-23 |
 | Subir Angular a ≥ 20.3.33 y vaciar la lista de GHSA ignorados | — | por confirmar |
