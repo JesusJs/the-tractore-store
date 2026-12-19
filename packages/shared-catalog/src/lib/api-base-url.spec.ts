@@ -31,6 +31,17 @@ describe('provideApiBaseUrl', () => {
     expect(() => provideApiBaseUrl(url)).toThrow(/apiBaseUrl/);
   });
 
+  it.each(['http://localhost:5271', 'http://api.example.test'])('rejects http in production: %s', (url) => {
+    expect(() => provideApiBaseUrl(url, true)).toThrow(/https/);
+  });
+
+  it('accepts https in production and keeps http allowed outside production', () => {
+    TestBed.configureTestingModule({ providers: [provideApiBaseUrl('https://api.example.test/', true)] });
+    expect(TestBed.inject(API_BASE_URL)).toBe('https://api.example.test');
+    expect(() => provideApiBaseUrl('http://localhost:5271', false)).not.toThrow();
+    expect(() => provideApiBaseUrl('http://localhost:5271')).not.toThrow();
+  });
+
   it('throws when the URL carries credentials', () => {
     expect(() => provideApiBaseUrl('http://user:pass@host')).toThrow(/apiBaseUrl/);
     expect(() => provideApiBaseUrl('http://user@host')).toThrow(/apiBaseUrl/);

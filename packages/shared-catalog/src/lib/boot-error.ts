@@ -1,9 +1,13 @@
+import { ApiBaseUrlConfigError } from './api-base-url';
+
 /** Shows a visible, plain-text notice when the app fails to start (e.g. invalid `apiBaseUrl`). */
 export function showBootError(err: unknown, doc: Document = document): void {
   console.error(err);
   if (doc.querySelector('[data-boot-error]')) return;
 
-  const detail = err instanceof Error ? err.message : '';
+  // Only our own configuration errors may surface their message; anything else stays in the console.
+  const own = err instanceof ApiBaseUrlConfigError || (err instanceof Error && err.name === 'ApiBaseUrlConfigError');
+  const detail = own ? (err as Error).message : '';
   const box = doc.createElement('div');
   box.setAttribute('data-boot-error', '');
   box.setAttribute('role', 'alert');

@@ -7,7 +7,7 @@ import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideApiBaseUrl(environment.apiBaseUrl),
+    provideApiBaseUrl(environment.apiBaseUrl, environment.production),
     provideExperimentalZonelessChangeDetection(),
     provideRouter(appRoutes),
     provideHttpClient(withInterceptors([httpErrorInterceptor])),
