@@ -40,7 +40,7 @@ describe('mfe-decide RemoteEntryComponent', () => {
     fixture.detectChanges();
   }
 
-  describe('availability and button (FR-007, FR-008)', () => {
+  describe('availability and button (FR-008, scenarios 6-8)', () => {
     it('disables the button while availability is loading', async () => {
       await setup({ inventory: NEVER });
       expect(addButton().disabled).toBe(true);
@@ -97,6 +97,20 @@ describe('mfe-decide RemoteEntryComponent', () => {
       addButton().click();
       fixture.detectChanges();
       (el().querySelector('ds-alert button[aria-label="Dismiss"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')).toBeNull();
+    });
+
+    it('clears a previous alert when another variant is selected (review 002 #15)', async () => {
+      await setup({
+        inventory: of({ sku: 'v1', stock: 5 }),
+        add: jest.fn(() => throwError(() => apiError(409, 'OUT_OF_STOCK'))),
+      });
+      fixture.detectChanges();
+      addButton().click();
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')).not.toBeNull();
+      fixture.componentInstance.onVariantSelected('v2');
       fixture.detectChanges();
       expect(el().querySelector('ds-alert')).toBeNull();
     });

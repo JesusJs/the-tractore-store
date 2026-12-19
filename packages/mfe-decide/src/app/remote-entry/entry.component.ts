@@ -72,6 +72,7 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
 
   public onVariantSelected(sku: string): void {
     this.selectedVariant.set(sku);
+    this.error.set(null);
     this.loadInventory(sku);
     this.addedToCart.set(false);
     this.quantity.set(1);
