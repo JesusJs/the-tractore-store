@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft
+**Status**: Implemented
+
+**Deferred**: T011/T025 and FR-009 to F3 (2026-12-30)
 
 **Input**: User description: "F2 del front (ciclo completo): P1 errores visibles (ApiError tipado, aviso reutilizable, mensajes 404 VARIANT_NOT_FOUND y 409 OUT_OF_STOCK, botón deshabilitado 'Out of stock'), P2 URL de la API por entorno, P3 vaciar eslint.debt.mjs. Fuera de alcance: audit bloqueante, subida de Angular, carrito del servidor (F3), MSW/E2E (F4)."
 

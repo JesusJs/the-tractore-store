@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Las 2 preguntas pendientes se resolvieron el 2026-12-18 (ver `Clarifications` en la spec). Listo para `/speckit-clarify` (revisión final) o `/speckit-plan`.
+- Las 2 preguntas pendientes se resolvieron el 2026-12-18 (ver `Clarifications` en la spec). Checklist superado: spec implementada; ver `review.md`.
 - `[~]` = cumple con salvedad documentada.
