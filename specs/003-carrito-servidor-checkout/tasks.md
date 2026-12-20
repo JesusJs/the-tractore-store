@@ -110,8 +110,8 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 **Independent Test**: simular a nivel HTTP un 404 y un 409 en `POST /cart/items` y ver texto y `traceId` en el listado con el contador intacto.
 
-- [ ] T025 [US3] Test primero en `packages/mfe-explore/src/page/machines/machines.component.spec.ts`: 409 ⇒ `ds-alert` «out of stock» con `traceId` y `cartCount()` igual; 404 ⇒ aviso de variante inexistente; 400 sin `details` ⇒ texto de límites (`{ operation: 'cart-add' }`); cerrar con ✕ lo quita; añadir otro producto con éxito lo quita; el componente **no** llama `loadCart()` (H2); clics repetidos del mismo SKU no duplican peticiones; no hay aviso de carga en explore (la carga del contador es del encabezado y silenciosa, C1). Ver: falla.
-- [ ] T026 [US3] `packages/mfe-explore/src/page/machines/machines.component.{ts,html}`: limpiar el aviso al volver a añadir con éxito y al cerrar; pasar `{ operation: 'cart-add' }`; **quitar** la llamada a `loadCart()` («so the guard works»). Ver: T025 pasa y `pnpm nx test mfe_explore`.
+- [X] T025 [US3] Test primero en `packages/mfe-explore/src/page/machines/machines.component.spec.ts`: 409 ⇒ `ds-alert` «out of stock» con `traceId` y `cartCount()` igual; 404 ⇒ aviso de variante inexistente; 400 sin `details` ⇒ texto de límites (`{ operation: 'cart-add' }`); cerrar con ✕ lo quita; añadir otro producto con éxito lo quita; el componente **no** llama `loadCart()` (H2); clics repetidos del mismo SKU no duplican peticiones; no hay aviso de carga en explore (la carga del contador es del encabezado y silenciosa, C1). Ver: falla.
+- [X] T026 [US3] `packages/mfe-explore/src/page/machines/machines.component.{ts,html}`: limpiar el aviso al volver a añadir con éxito y al cerrar; pasar `{ operation: 'cart-add' }`; **quitar** la llamada a `loadCart()` («so the guard works»). Ver: T025 pasa y `pnpm nx test mfe_explore`.
 
 **Checkpoint**: US3 verificable aunque el checkout siga igual.
 

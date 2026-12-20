@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MachinesComponent } from './machines.component';
+import { signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { ApiError, CartService, provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
 
@@ -30,12 +31,11 @@ describe('MachinesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('shows an alert when the cart cannot be loaded', () => {
+  it('H2: does not load the cart itself (the header does) and shows no load notice', () => {
     const ctrl = TestBed.inject(HttpTestingController);
-    ctrl.match((r) => r.url.endsWith('/cart')).forEach((r) =>
-      r.flush({ code: 'INTERNAL', message: 'm', traceId: 't-2' }, { status: 500, statusText: 'x' }));
+    ctrl.expectNone((r) => r.url.endsWith('/cart'));
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('ds-alert')?.textContent).toContain('Something went wrong on our side');
+    expect((fixture.nativeElement as HTMLElement).querySelector('ds-alert')).toBeNull();
   });
 });
 
@@ -44,7 +44,13 @@ describe('MachinesComponent errors (review 002 #1, #2)', () => {
   let ctrl: HttpTestingController;
   const el = () => fixture.nativeElement as HTMLElement;
 
+  const cartCount = signal(2);
+  let loadCart: jest.Mock;
+  let addToCartMock: jest.Mock;
+
   function setup(addToCart: () => Observable<unknown>) {
+    loadCart = jest.fn(() => of({}));
+    addToCartMock = jest.fn(addToCart);
     TestBed.configureTestingModule({
       imports: [MachinesComponent],
       providers: [
@@ -52,7 +58,7 @@ describe('MachinesComponent errors (review 002 #1, #2)', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: CartService, useValue: { loadCart: () => of({}), addToCart } },
+        { provide: CartService, useValue: { loadCart, addToCart: addToCartMock, cartCount } },
       ],
     });
     fixture = TestBed.createComponent(MachinesComponent);
@@ -83,6 +89,79 @@ describe('MachinesComponent errors (review 002 #1, #2)', () => {
     expect(alert?.textContent).toContain('Something went wrong on our side');
     expect(alert?.textContent).toContain('t-cat');
     expect(el().querySelector('.e_CategoryPage__spinner')).toBeNull();
+  });
+
+  describe('add-to-basket errors from the card (US3)', () => {
+    const add = (variant = 'v1') => {
+      fixture.componentInstance.onAddToCart({ id: 'p1', variant });
+      fixture.detectChanges();
+    };
+    const apiErr = (status: number, code: string, traceId = 't-add') => new ApiError({ status, code, message: 'BACKEND TEXT', traceId });
+
+    it('409 OUT_OF_STOCK: out-of-stock alert with traceId, counter untouched, no backend text', () => {
+      setup(() => throwError(() => apiErr(409, 'OUT_OF_STOCK')));
+      add();
+      const alert = el().querySelector('ds-alert') as HTMLElement;
+      expect(alert.textContent).toContain('Not enough stock for this item.');
+      expect(alert.textContent).toContain('Reference: t-add');
+      expect(alert.textContent).not.toContain('BACKEND TEXT');
+      expect(cartCount()).toBe(2);
+    });
+
+    it('404 VARIANT_NOT_FOUND: variant-does-not-exist alert', () => {
+      setup(() => throwError(() => apiErr(404, 'VARIANT_NOT_FOUND')));
+      add();
+      expect(el().querySelector('ds-alert')?.textContent).toContain('This product or variant no longer exists.');
+    });
+
+    it('400 without details: basket-limit text (cart-add context)', () => {
+      setup(() => throwError(() => apiErr(400, 'VALIDATION_ERROR')));
+      add();
+      expect(el().querySelector('ds-alert')?.textContent).toContain('Your basket has reached its limit (50 different items, 99 units each).');
+    });
+
+    it('the ✕ button removes the alert', () => {
+      setup(() => throwError(() => apiErr(409, 'OUT_OF_STOCK')));
+      add();
+      (el().querySelector('ds-alert button[aria-label="Dismiss"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')).toBeNull();
+    });
+
+    it('a later successful add removes the alert', () => {
+      let fail = true;
+      setup(() => (fail ? throwError(() => apiErr(409, 'OUT_OF_STOCK')) : of({})));
+      add();
+      expect(el().querySelector('ds-alert')).not.toBeNull();
+      fail = false;
+      add('v2');
+      expect(el().querySelector('ds-alert')).toBeNull();
+    });
+
+    it('H2: the component never calls loadCart()', () => {
+      setup(() => of({}));
+      add();
+      expect(loadCart).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('MachinesComponent repeated clicks (US3, H3)', () => {
+  it('several clicks on the same SKU do not duplicate in-flight requests', () => {
+    TestBed.configureTestingModule({
+      imports: [MachinesComponent],
+      providers: [provideTestApiBaseUrl(), provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(MachinesComponent);
+    const ctrl = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    fixture.componentInstance.onAddToCart({ id: 'p1', variant: 'AU-07-YE' });
+    fixture.componentInstance.onAddToCart({ id: 'p1', variant: 'AU-07-YE' });
+    fixture.componentInstance.onAddToCart({ id: 'p1', variant: 'AU-07-YE' });
+    const posts = ctrl.match((r) => r.method === 'POST' && r.url.endsWith('/cart/items'));
+    expect(posts).toHaveLength(1);
+    posts.forEach((r) => r.flush({ items: [], totalItems: 1, subTotal: 0, tax: 0, total: 0 }));
+    ctrl.match(() => true);
   });
 });
 

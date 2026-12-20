@@ -30,7 +30,7 @@ export class MachinesComponent implements OnInit {
   public error = signal<ApiError | null>(null);
   protected errorMessage = computed(() => {
     const err = this.error();
-    return err ? apiErrorMessage(err) : '';
+    return err ? apiErrorMessage(err, { operation: 'cart-add' }) : '';
   });
 
   public readonly pageTitle = () => {
@@ -45,11 +45,6 @@ export class MachinesComponent implements OnInit {
       const filter = params['filter'] || 'all';
       this.selectedFilter.set(filter);
       this.loadCategory(filter);
-    });
-
-    // Also load the cart so the guard works
-    this.cartService.loadCart().subscribe({
-      error: (err: unknown) => this.error.set(toApiError(err)),
     });
   }
 
@@ -80,6 +75,7 @@ export class MachinesComponent implements OnInit {
 
   public onAddToCart(event: { id: string; variant: string }): void {
     this.cartService.addToCart(event.variant).subscribe({
+      next: () => this.error.set(null),
       error: (err: unknown) => this.error.set(toApiError(err)),
     });
   }
