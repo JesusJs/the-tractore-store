@@ -11,7 +11,6 @@ import {
   ValidationErrors, 
   AsyncValidatorFn 
 } from '@angular/forms';
-import { CartService } from '@the-tractor-store/shared-catalog';
 import { ButtonComponent } from '@the-tractor-store/ts-design-system';
 import { Observable, of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
@@ -25,7 +24,6 @@ import { delay, map } from 'rxjs/operators';
 })
 export class RemoteEntryComponent implements OnInit {
   private router = inject(Router);
-  private cartService = inject(CartService);
 
   public isModalOpen = signal(false);
   public orderPlaced = signal(false);
@@ -104,7 +102,7 @@ export class RemoteEntryComponent implements OnInit {
 
   public placeOrder(): void {
     if (this.checkoutForm.valid) {
-      this.cartService.clearCart();
+      // Stopgap (spec 003): `clearCart()` no longer exists; this duplicate is removed in US4 (T033).
       this.checkoutForm.markAsPristine(); // allow navigating to thanks page
       this.router.navigate(['/mfe_checkout/thanks']);
     }

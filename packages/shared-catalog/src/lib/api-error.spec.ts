@@ -55,6 +55,11 @@ describe('parseApiError', () => {
     expect(e.code).toBe('UNKNOWN');
   });
 
+  it('ignores a headers object that throws when read', () => {
+    const hostile = { get: () => { throw new Error('boom'); } } as unknown as HttpHeaders;
+    expect(parseApiError(null, hostile, 500).traceId).toBeUndefined();
+  });
+
   it('never throws on odd input', () => {
     for (const v of [undefined, 42, [], {}, Symbol('x'), () => 1]) {
       expect(() => parseApiError(v as unknown, undefined, 0)).not.toThrow();

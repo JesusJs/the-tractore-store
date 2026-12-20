@@ -139,7 +139,7 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
 
   public get errorMessage(): string {
     const err = this.error();
-    return err ? apiErrorMessage(err) : '';
+    return err ? apiErrorMessage(err, { operation: 'cart-add' }) : '';
   }
 
   public get canAdd(): boolean {

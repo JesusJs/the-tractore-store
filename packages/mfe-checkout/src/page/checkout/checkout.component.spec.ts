@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { ApiError, CartService, CatalogService } from '@the-tractor-store/shared-catalog';
 import { CheckoutPageComponent } from './checkout.component';
@@ -14,13 +15,16 @@ describe('CheckoutPageComponent errors (US1)', () => {
   let router: Router;
   const el = () => fixture.nativeElement as HTMLElement;
 
+  const cartCount = signal(0);
+
   function setup(opts: { placeOrder?: () => Observable<unknown>; loadCart?: () => Observable<unknown>; stores?: () => Observable<unknown> } = {}) {
+    cartCount.set(0);
     placeOrder = jest.fn(opts.placeOrder ?? (() => of({ id: 'o1' })));
     TestBed.configureTestingModule({
       imports: [CheckoutPageComponent],
       providers: [
         provideRouter([]),
-        { provide: CartService, useValue: { loadCart: opts.loadCart ?? (() => of({})), placeOrder } },
+        { provide: CartService, useValue: { loadCart: opts.loadCart ?? (() => of({})), placeOrder, cartCount } },
         { provide: CatalogService, useValue: { getStores: opts.stores ?? (() => of([{ id: 's1', name: 'S', address: 'a', city: 'c', image: '' }])) } },
       ],
     });
@@ -69,6 +73,42 @@ describe('CheckoutPageComponent errors (US1)', () => {
     expect(el().querySelector('ds-alert')).toBeNull();
     expect(router.navigate).toHaveBeenCalled();
   }));
+
+  it('409 CART_EMPTY shows the alert with its traceId and leaves the basket untouched', fakeAsync(() => {
+    setup({ placeOrder: () => throwError(() => err(409, 'CART_EMPTY', 'trace-empty')) });
+    cartCount.set(2);
+    fillAndSubmit();
+    const alert = el().querySelector('ds-alert') as HTMLElement;
+    expect(alert.textContent).toContain('This action cannot be completed right now.');
+    expect(alert.textContent).toContain('trace-empty');
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(cartCount()).toBe(2);
+  }));
+
+  describe('navigation after the receipt (H6)', () => {
+    it('basket emptied: goes to thanks with the orderId and WITHOUT state', fakeAsync(() => {
+      setup({ placeOrder: () => of({ id: 'o9' }) });
+      cartCount.set(0);
+      fillAndSubmit();
+      expect(router.navigate).toHaveBeenCalledWith(['/mfe_checkout/thanks'], { queryParams: { orderId: 'o9' } });
+      const extras = (router.navigate as jest.Mock).mock.calls[0][1];
+      expect('state' in extras).toBe(false);
+    }));
+
+    it('lines left in the basket (clearing failed): thanks with state { clearIncomplete: true }', fakeAsync(() => {
+      setup({
+        placeOrder: () => {
+          cartCount.set(1); // what the server still reports after the failed DELETE
+          return of({ id: 'o9' });
+        },
+      });
+      fillAndSubmit();
+      expect(router.navigate).toHaveBeenCalledWith(['/mfe_checkout/thanks'], {
+        queryParams: { orderId: 'o9' },
+        state: { clearIncomplete: true },
+      });
+    }));
+  });
 
   it('dismissing the alert clears it', fakeAsync(() => {
     setup({ placeOrder: () => throwError(() => err(500, 'UNKNOWN')) });

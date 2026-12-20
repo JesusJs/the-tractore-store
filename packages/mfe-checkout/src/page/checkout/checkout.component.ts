@@ -138,8 +138,11 @@ export class CheckoutPageComponent implements OnInit {
       .subscribe({
         next: (receipt) => {
           this.checkoutForm.markAsPristine();
+          // Lines left in the basket mean the clearing after the order failed: tell `thanks`.
+          const clearIncomplete = this.cartService.cartCount() > 0;
           this.router.navigate(['/mfe_checkout/thanks'], {
             queryParams: { orderId: receipt.id },
+            ...(clearIncomplete ? { state: { clearIncomplete: true } } : {}),
           });
         },
         error: (err: unknown) => {

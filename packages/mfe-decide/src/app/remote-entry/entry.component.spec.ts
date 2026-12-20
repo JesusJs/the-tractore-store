@@ -99,6 +99,34 @@ describe('mfe-decide RemoteEntryComponent', () => {
       expect(el().textContent).not.toContain('Added to cart');
     });
 
+    it('400 VALIDATION_ERROR without details shows the basket-limit text (cart-add context)', async () => {
+      await setup({
+        inventory: of({ sku: 'v1', stock: 5 }),
+        add: jest.fn(() => throwError(() => apiError(400, 'VALIDATION_ERROR'))),
+      });
+      fixture.detectChanges();
+      addButton().click();
+      fixture.detectChanges();
+      const alert = el().querySelector('ds-alert') as HTMLElement;
+      expect(alert.textContent).toContain('Your basket has reached its limit (50 different items, 99 units each).');
+      expect(alert.textContent).toContain('Reference: trace-77');
+    });
+
+    it('quantity N with a failure part-way: stops there, shows the alert, keeps what the server accepted', async () => {
+      const add = jest
+        .fn()
+        .mockReturnValueOnce(of({ items: [], totalItems: 1, subTotal: 0, tax: 0, total: 0 }))
+        .mockReturnValueOnce(throwError(() => apiError(409, 'OUT_OF_STOCK')))
+        .mockReturnValue(of({}));
+      await setup({ inventory: of({ sku: 'v1', stock: 5 }), add });
+      fixture.detectChanges();
+      fixture.componentInstance.quantity.set(3);
+      addButton().click();
+      fixture.detectChanges();
+      expect(add).toHaveBeenCalledTimes(2); // concatMap stops at the first error
+      expect(el().querySelector('ds-alert')?.textContent).toContain('Not enough stock for this item.');
+    });
+
     it('dismissing the alert clears it', async () => {
       await setup({
         inventory: of({ sku: 'v1', stock: 5 }),

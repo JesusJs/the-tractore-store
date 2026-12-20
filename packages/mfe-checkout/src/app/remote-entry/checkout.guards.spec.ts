@@ -1,36 +1,80 @@
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { CartService } from '@the-tractor-store/shared-catalog';
+import { Observable } from 'rxjs';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { CART_API_URL, Cart, CartService, ORDER_API_URL } from '@the-tractor-store/shared-catalog';
 import { CheckoutPageComponent } from '../../page/checkout/checkout.component';
 import { cartNotEmptyGuard, checkoutFormGuard } from './checkout.guards';
 
 const route = {} as ActivatedRouteSnapshot;
 const state = {} as RouterStateSnapshot;
 
-describe('cartNotEmptyGuard', () => {
-  function runGuard(cartCount: number) {
-    const navigate = jest.fn();
+describe('cartNotEmptyGuard (H1: the cart lives on the server)', () => {
+  const CART_URL = '/api/cart';
+  const withLines: Cart = {
+    items: [{ productId: 'p', variantId: 'A', productName: 'T', variantName: 'A', price: 100, quantity: 1, image: '' }],
+    totalItems: 1, subTotal: 100, tax: 21, total: 121,
+  };
+  const empty: Cart = { items: [], totalItems: 0, subTotal: 0, tax: 0, total: 0 };
+
+  let navigate: jest.Mock;
+  let http: HttpTestingController;
+  let cartService: CartService;
+
+  beforeEach(() => {
+    navigate = jest.fn();
     TestBed.configureTestingModule({
       providers: [
-        { provide: CartService, useValue: { cartCount: () => cartCount } },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: CART_API_URL, useValue: CART_URL },
+        { provide: ORDER_API_URL, useValue: '/api/order' },
         { provide: Router, useValue: { navigate } },
       ],
     });
-    const result = TestBed.runInInjectionContext(() => cartNotEmptyGuard(route, state));
-    return { result, navigate };
+    http = TestBed.inject(HttpTestingController);
+    cartService = TestBed.inject(CartService);
+  });
+
+  afterEach(() => http.verify());
+
+  function runGuard(): { result: unknown } {
+    const out: { result: unknown } = { result: undefined };
+    const r = TestBed.runInInjectionContext(() => cartNotEmptyGuard(route, state)) as Observable<boolean>;
+    r.subscribe((v) => (out.result = v));
+    return out;
   }
 
-  it('lets the user in when the cart has one item', () => {
-    const { result, navigate } = runGuard(1);
-    expect(result).toBe(true);
+  it('H1: unloaded cart and a server with lines => lets the user in (no redirect on reload)', () => {
+    expect(cartService.cartCount()).toBe(0); // as right after a reload
+    const out = runGuard();
+    http.expectOne({ method: 'GET', url: CART_URL }).flush(withLines);
+    expect(out.result).toBe(true);
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('redirects to explore when the cart is empty', () => {
-    const { result, navigate } = runGuard(0);
-    expect(result).toBe(false);
+  it('empty server cart => redirects to explore and denies', () => {
+    const out = runGuard();
+    http.expectOne({ method: 'GET', url: CART_URL }).flush(empty);
+    expect(out.result).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/mfe_explore']);
+  });
+
+  it('load error => treated as empty (redirects and denies)', () => {
+    const out = runGuard();
+    http.expectOne({ method: 'GET', url: CART_URL }).flush({ code: 'INTERNAL', message: 'x' }, { status: 500, statusText: 'x' });
+    expect(out.result).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/mfe_explore']);
+  });
+
+  it('already loaded => decides without a GET', () => {
+    cartService.loadCart().subscribe();
+    http.expectOne({ method: 'GET', url: CART_URL }).flush(withLines);
+    const out = runGuard();
+    http.expectNone(CART_URL);
+    expect(out.result).toBe(true);
   });
 });
 

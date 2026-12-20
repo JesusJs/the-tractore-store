@@ -24,7 +24,15 @@ export class ThanksPageComponent implements OnInit {
     return err ? apiErrorMessage(err) : '';
   });
 
+  /** Set by the checkout page when the basket could not be fully emptied after the order (H6). */
+  private readonly clearIncomplete = history.state?.clearIncomplete === true;
+
+  /** Only with that state AND lines still in the server basket: no false positives on later visits. */
+  protected showClearIncomplete = computed(() => this.clearIncomplete && this.cartService.cartCount() > 0);
+
   ngOnInit(): void {
+    // Resync with the server: it is the source of truth for what is still in the basket.
+    this.cartService.loadCart().subscribe({ error: () => undefined });
     const orderId = this.route.snapshot.queryParams['orderId'];
     if (orderId) {
       this.cartService.getOrder(orderId).subscribe({
