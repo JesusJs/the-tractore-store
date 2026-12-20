@@ -1,13 +1,13 @@
 # Testing
 
-Estado a 2026-12-18 (F2, spec 002; la F0 fue el PR #2). Las cifras salen de `nx run-many -t test --configuration=ci`
+Estado a 2026-12-20 (F3, spec 003; antes F2, spec 002, 2026-12-18; la F0 fue el PR #2). Las cifras salen de `nx run-many -t test --configuration=ci`
 tras limitar la cobertura a código fuente (`collectCoverageFrom` en `jest.preset.js`).
 
 ## Tipos de test
 
 | Tipo | Herramienta | Dónde | Estado |
 |---|---|---|---|
-| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 196 tests en los 6 proyectos (medido 2026-12-22, tras la review del PR #9) |
+| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 263 tests en los 6 proyectos (medido 2026-12-20, spec 003) |
 | Visual / componentes aislados | Storybook 10 | `packages/ts-design-system` | 2 stories (`button`, `alert`); sin Chromatic |
 | E2E | Playwright | `packages/mfe-*-e2e` | Solo la plantilla de Nx; sin flujos reales |
 | Mock de API | MSW | — | No instalado (pendiente) |
@@ -29,31 +29,30 @@ Los informes quedan en `coverage/<proyecto>/lcov.info` (ignorado por git).
 
 ## Cobertura actual
 
-Medida el 2026-12-22 con `pnpm nx run-many -t test --configuration=ci --skip-nx-cache` (tras la review del PR #9; la columna «Antes» es la línea base del 2026-12-10/18).
+Medida el 2026-12-20 con `pnpm nx run-many -t test --configuration=ci --skip-nx-cache` (spec 003). La columna «Antes» es la medida tras la F2 (2026-12-19); la línea base de la 003, medida al empezar, fue 79,7 % (572 de 717; la cifra 79,8 % de la F2 redondea distinto).
 
 | Proyecto | Líneas (antes → ahora) | Ramas (antes → ahora) | Tests (antes → ahora) |
 |---|---|---|---|
-| shared-catalog | 77,6 % → **89,4 %** (193 de 216) | 58,0 % → **74,8 %** (101 de 135) | 16 → 104 |
-| shell | 75,6 % → **91,3 %** (42 de 46) | 100 % (0 ramas) | 8 → 9 |
-| ts-design-system | 69,7 % → **72,7 %** (56 de 77) | 16,7 % → **58,3 %** (7 de 12) | 6 → 19 |
-| mfe-explore | 62,9 % → **79,5 %** (89 de 112) | 50,0 % → **71,4 %** (10 de 14) | 5 → 17 |
-| mfe-decide | 0 líneas medidas (sin tests tras borrar `produc-detail`) → **74,0 %** (71 de 96) | 0 → **78,4 %** (29 de 37) | 0 → 15 |
-| mfe-checkout | 8,6 % → **72,5 %** (129 de 178) | 11,4 % → **67,2 %** (39 de 58) | 6 → 32 |
-| **Agregado (lcov, 6 proyectos)** | 45,3 % (277 de 612) → **80,0 %** (580 de 725) | 36,2 % → **72,7 %** (186 de 256) | 42 → **196** |
+| shared-catalog | 89,3 % → **90,9 %** (181 de 199) | 74,2 % → **92,5 %** (87 de 94) | 99 → 133 |
+| shell | 91,3 % → **93,4 %** (43 de 46) | 100 % (0 ramas) | 9 → 15 |
+| ts-design-system | 72,7 % → **72,7 %** (56 de 77) | 58,3 % → 58,3 % (7 de 12) | 19 → 19 |
+| mfe-explore | 78,7 % → **85,9 %** (92 de 107) | 50,0 % → 50,0 % (5 de 10) | 14 → 23 |
+| mfe-decide | 73,1 % → **81,7 %** (76 de 93) | 72,4 % → 72,4 % (21 de 29) | 13 → 17 |
+| mfe-checkout | 72,5 % → **95,5 %** (149 de 156) | 67,2 % → **78,2 %** (54 de 69) | 32 → 56 |
+| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **88,0 %** (597 de 678) | 70,5 % (170 de 241) → **81,3 %** (174 de 214) | 186 → **263** |
 
-Ningún proyecto baja respecto a la línea base. Ninguno llega aún al 80 % de líneas salvo `shared-catalog` y `shell`.
-El agregado «antes» (45,3 %) incluye las 162 líneas de `mfe-checkout`; sin ellas habría sido 58,4 %, cifra optimista.
-`mfe-checkout` ya cubre guards, carrito y página de checkout (errores y a11y); sigue sin cubrir `thanks` y el flujo feliz de envío del formulario.
+Ningún proyecto baja respecto a la línea base. Solo `ts-design-system` queda por debajo del 80 % de líneas.
+**Cómo leer el salto:** una parte es mejora real (tests nuevos de `CartService`, guard, `thanks`, checkout, explore y decide) y otra es efecto de medida: se borró el checkout duplicado (poco cubierto) y los `main.spec.ts` ejecutan `bootstrap.ts`, `app.config.ts` y las rutas de cada app, que ahora cuentan como cubiertas. `shared-catalog` bajó a 88,9 % al reescribir `CartService` (se borró código que estaba cubierto) y se recuperó con tests de `CatalogService.getHome` y de la cabecera `X-Trace-Id`.
 
 ## Plan para llegar al 80 % (objetivo propuesto: 2026-12-30, por confirmar)
 
-1. **mfe-checkout** (72,5 %): `thanks` ya tiene test de error; falta el flujo feliz del envío del formulario (el checkout duplicado se resuelve en F3).
-2. **mfe-decide** (74,0 %): faltan recomendaciones con datos, cantidad y carga del producto desde el resolver.
-3. **mfe-explore** (79,5 %): faltan la entrada y el listado con productos.
-4. **shared-catalog** (89,4 %): ya supera el 80 %; faltan ramas de `CatalogService` y `ProductService`.
-5. **ts-design-system** (72,7 %): ramas de `mini-cart`, `product-card` y `registerCustomElements`.
-6. Instalar **MSW** y escribir E2E reales con Playwright (listar → detalle → carrito → checkout, y el flujo 404/409).
-7. Cuando el agregado supere el ~70 %, fijar `coverageThreshold` en `jest.preset.js` (global 80 % líneas) y
+El agregado ya supera el 80 % (88,0 %) y 5 de los 6 proyectos también. Lo que queda:
+
+1. **ts-design-system** (72,7 %): ramas de `mini-cart`, `product-card` y `registerCustomElements`.
+2. **mfe-explore** (ramas al 50 %): la entrada y el listado con productos.
+3. **mfe-decide** (ramas 72,4 %): recomendaciones con datos y carga del producto desde el resolver.
+4. Instalar **MSW** y escribir E2E reales con Playwright (listar → detalle → carrito → checkout, y el flujo 404/409).
+5. Fijar `coverageThreshold` en `jest.preset.js` (global 80 % líneas; por proyecto, tras el punto 1) y
    enlazar SonarCloud con `lcov.info` (ver C2 en `docs/cumplimiento-guia.md`).
 
 ## Reglas
@@ -66,15 +65,13 @@ El agregado «antes» (45,3 %) incluye las 162 líneas de `mfe-checkout`; sin el
 
 | Deuda (fechas sujetas a confirmación del mentor) | Bloque | Fecha objetivo |
 |---|---|---|
-| 404 `VARIANT_NOT_FOUND` y 409 `OUT_OF_STOCK` reales de `POST /cart/items`: el front aún no llama a ese endpoint (`addToCart` usa `localStorage`); el manejo de `ApiError` ya está probado con un `CartService` simulado (spec 002, H1) | F3 | 2026-12-30 |
-| Aviso de error en el checkout duplicado `mfe-checkout/src/app/remote-entry/entry.component.ts`: su `placeOrder` no llama al backend (solo `clearCart()` y navega), así que hoy no hay error que mostrar; se resuelve al unificarlo con `page/checkout` (T011/T025 de la spec 002 aplazadas a F3 por decisión del usuario, 2026-12-18, junto con la unificación o borrado del duplicado) | F3 | 2026-12-30 |
-| 13 avisos de lint de otras reglas que no eran parte de la deuda de `eslint.debt.mjs`: `no-unused-vars` 9, `no-explicit-any` 4 (medidos el 2026-12-19, tras quitar los 3 `no-non-null-assertion` en la review 002; `eslint.debt.mjs` ya está vacío) | F3 | 2026-12-30 (por confirmar) |
+| 5 avisos de lint `no-unused-vars` (3 en `shared-catalog`, 2 en `mfe-explore`; `no-explicit-any` ya está en 0; medido el 2026-12-20; `eslint.debt.mjs` sigue vacío) | F3 | 2026-12-30 (por confirmar) |
 | `pnpm audit` bloqueante desde `high`, en un PR aparte (parche de la review del PR #2: `@nx/angular` a `devDependencies`, `@angular/*` a 19.2.25, 7 GHSA sin parche en la 19 y que no aplican al front en `auditConfig.ignoreGhsas`, step sin `continue-on-error`, y añadir el check `audit` al ruleset). Mover solo el tooling no basta: quedan 15 hallazgos (hoy 268) | F2 | 2026-12-23 |
-| Test directo de los `boot-error.ts` de las 4 apps (re-exports de una línea) y del `catch` de `main.ts` (review 002 #13): el comportamiento ya lo cubre `boot-error.spec.ts` en `shared-catalog` | F3 | 2026-12-30 |
-| `console.log('[Header] Cart toggled')` en `apps/shell/.../header.component.ts` (`toggleCart` es un stub; fuera del alcance de la spec 002) | F3 | 2026-12-30 |
 | Subir Angular a ≥ 20.3.33 y vaciar la lista de GHSA ignorados | — | por confirmar |
-| Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-30 |
-| Componente de checkout duplicado (`page/checkout` y `remote-entry/entry.component.ts`; este último es la raíz del arranque suelto). La página de producto duplicada ya se eliminó | F2/F3 | 2026-12-23 / 2026-12-30 |
+| Visto bueno del mentor a la [ADR 0005](docs/adr/0005-estado-del-carrito.md) (`CartService` compartido frente a `CartStore` + CustomEvents tipados) y, si lo da, aplicar la enmienda MINOR de la constitución | F3 | 2026-12-30 |
+| **Vaciado del carrito del servidor tras `POST /orders`** línea a línea con `DELETE /cart/items/{sku}` (no atómico; N+1 peticiones; puede quedar a medias). Definitivo cuando el backend vacíe el carrito en la misma transacción: [JesusJs/the-tractor-store-backend-java#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20); entonces se quita el vaciado línea a línea de `CartService.placeOrder` y se actualiza `contracts/cart-service.md` | F3 / backend | 2026-12-30 |
+| **Pruebas manuales contra el backend real sin ejecutar** (no había backend en `localhost:5271` el 2026-12-20): T035 (arranque suelto de `mfe_checkout`) y T050 (Q1–Q8 de `specs/003-carrito-servidor-checkout/quickstart.md`) | F3 | 2026-12-30 |
+| **Aviso intermitente de Jest «A worker process has failed to exit gracefully»** con `run-many -t test --configuration=ci`: no es de la spec 003, ya ocurría en `main` (50f84d7; 2 de 4 ejecuciones de `run-many` lo emitieron, 0 de 12 ejecuciones de un solo proyecto; en esta rama apareció en 1 de 6 ejecuciones de `run-many` sin caché), no aparece al ejecutar un proyecto solo y `--detectOpenHandles` no detectó nada en `shell`, `mfe_decide` ni `mfe_checkout`. Causa sin identificar; los tests pasan | — | 2026-12-30 |
 | Botón "Add to basket" deshabilitado y texto "Out of stock" **antes** de pulsar en la tarjeta de producto de `mfe-explore` (parte de FR-009 de la spec 002 que la spec 003 no entrega: el listado no trae stock y exigiría una petición de inventario por producto; los errores 404/409 al añadir sí se entregan en la 003) | F3 | 2026-12-30 |
 | URLs de los remotes en producción (hoy en `apps/shell/webpack.prod.config.ts`, no en `environment`) y valor de `apiBaseUrl` de producción (`environment.prod.ts` vacío hasta entonces; ADR 0004) | C6 | 2026-12-30 (por confirmar) |
 | Instalar MSW y escribir E2E reales con Playwright (paso 6 del plan) | — | 2026-12-30 |
