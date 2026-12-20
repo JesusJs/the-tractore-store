@@ -91,6 +91,42 @@ describe('MachinesComponent errors (review 002 #1, #2)', () => {
     expect(el().querySelector('.e_CategoryPage__spinner')).toBeNull();
   });
 
+  describe('cart-add context only applies to add-to-basket errors (defect fix)', () => {
+    const generic = 'The request could not be processed.';
+    const limit = 'Your basket has reached its limit (50 different items, 99 units each).';
+    const validation = () => new ApiError({ status: 400, code: 'VALIDATION_ERROR', message: 'x', traceId: 't-v' });
+
+    it('a 400 VALIDATION_ERROR (no details) while LOADING the catalog shows the generic text, not the basket limit', () => {
+      setup(() => of({}));
+      ctrl.match((r) => r.url.includes('/categories/')).forEach((r) =>
+        r.flush({ code: 'VALIDATION_ERROR', message: 'm', traceId: 't-v' }, { status: 400, statusText: 'x' }));
+      fixture.detectChanges();
+      const text = el().querySelector('ds-alert')?.textContent ?? '';
+      expect(text).toContain(generic);
+      expect(text).not.toContain(limit);
+    });
+
+    it('the same 400 on ADD still shows the basket limit', () => {
+      setup(() => throwError(() => validation()));
+      fixture.componentInstance.onAddToCart({ id: 'p1', variant: 'v1' });
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')?.textContent).toContain(limit);
+    });
+
+    it('a load error after an add error goes back to the generic text', () => {
+      setup(() => throwError(() => validation()));
+      fixture.componentInstance.onAddToCart({ id: 'p1', variant: 'v1' });
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')?.textContent).toContain(limit);
+      fixture.componentInstance.onAddToCart({ id: 'p1', variant: 'v1' }); // still an add error
+      fixture.componentInstance.setFilter('classics');
+      ctrl.match((r) => r.url.includes('/categories/')).forEach((r) =>
+        r.flush({ code: 'VALIDATION_ERROR', message: 'm' }, { status: 400, statusText: 'x' }));
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')?.textContent).not.toContain(limit);
+    });
+  });
+
   describe('add-to-basket errors from the card (US3)', () => {
     const add = (variant = 'v1') => {
       fixture.componentInstance.onAddToCart({ id: 'p1', variant });

@@ -28,9 +28,12 @@ export class MachinesComponent implements OnInit {
   public selectedFilter = signal<string>('all');
   public isLoading = signal(true);
   public error = signal<ApiError | null>(null);
+  /** Set only while the shown error comes from adding to the basket (its 400 means "basket limits"). */
+  private errorFromCartAdd = signal(false);
   protected errorMessage = computed(() => {
     const err = this.error();
-    return err ? apiErrorMessage(err, { operation: 'cart-add' }) : '';
+    if (!err) return '';
+    return apiErrorMessage(err, this.errorFromCartAdd() ? { operation: 'cart-add' } : undefined);
   });
 
   public readonly pageTitle = () => {
@@ -59,6 +62,7 @@ export class MachinesComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err: unknown) => {
+        this.errorFromCartAdd.set(false);
         this.error.set(toApiError(err));
         this.isLoading.set(false);
       },
@@ -76,7 +80,10 @@ export class MachinesComponent implements OnInit {
   public onAddToCart(event: { id: string; variant: string }): void {
     this.cartService.addToCart(event.variant).subscribe({
       next: () => this.error.set(null),
-      error: (err: unknown) => this.error.set(toApiError(err)),
+      error: (err: unknown) => {
+        this.errorFromCartAdd.set(true);
+        this.error.set(toApiError(err));
+      },
     });
   }
 }
