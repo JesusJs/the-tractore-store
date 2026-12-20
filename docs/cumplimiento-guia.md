@@ -72,7 +72,7 @@ Contraste de este repo con la **Guía de Aprendizaje Tractor Store**: Sesión 1 
 | Subir Angular a ≥ 20.3.33 y vaciar la lista de GHSA ignorados | — | por confirmar |
 | Carrito del servidor (issue #1) y decisión CartStore + CustomEvents tipados vs. servicio compartido con ADR | F3 | 2026-12-30 |
 | Componente de checkout duplicado (`page/checkout` y `remote-entry/entry.component.ts`; este último es la raíz del arranque suelto y su `placeOrder` no llama al backend; su aviso de error, T011/T025 de la spec 002, está aplazado con él). La página de producto duplicada ya se eliminó | F3 | 2026-12-30 |
-| Botón "Add to basket" deshabilitado en la tarjeta de producto de `mfe-explore` (FR-009 de la spec 002: la tarjeta no tiene botón y el listado no trae stock) | F3 | 2026-12-30 |
+| Botón "Add to basket" deshabilitado y texto "Out of stock" **antes** de pulsar en la tarjeta de producto de `mfe-explore` (parte de FR-009 de la spec 002 que la spec 003 no entrega: el listado no trae stock y exigiría una petición de inventario por producto; los errores 404/409 al añadir sí se entregan en la 003) | F3 | 2026-12-30 |
 | URLs de los remotes en producción (hoy en `apps/shell/webpack.prod.config.ts`, no en `environment`) y valor de `apiBaseUrl` de producción (`environment.prod.ts` vacío hasta entonces; ADR 0004) | C6 | 2026-12-30 (por confirmar) |
 | Instalar MSW y escribir E2E reales con Playwright | — | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas) | — | 2026-12-30 |
