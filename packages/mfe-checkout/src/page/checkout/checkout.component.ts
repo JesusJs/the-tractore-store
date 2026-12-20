@@ -1,4 +1,4 @@
-import { Component, HostListener, signal, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -27,6 +27,10 @@ export class CheckoutPageComponent implements OnInit {
   private router = inject(Router);
   private cartService = inject(CartService);
   private catalogService = inject(CatalogService);
+  private injector = inject(Injector);
+  private storeDialog = viewChild<ElementRef<HTMLElement>>('storeDialog');
+  /** Element that opened the store dialog, to give the focus back on close (FR-014). */
+  private modalTrigger: HTMLElement | null = null;
 
   public isModalOpen = signal(false);
   public isPlacingOrder = signal(false);
@@ -78,11 +82,16 @@ export class CheckoutPageComponent implements OnInit {
   }
 
   public openModal(): void {
+    this.modalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.isModalOpen.set(true);
+    afterNextRender(() => this.storeDialog()?.nativeElement.focus(), { injector: this.injector });
   }
 
   public closeModal(): void {
     this.isModalOpen.set(false);
+    const trigger = this.modalTrigger;
+    this.modalTrigger = null;
+    afterNextRender(() => trigger?.focus(), { injector: this.injector });
   }
 
   @HostListener('document:keydown.escape')

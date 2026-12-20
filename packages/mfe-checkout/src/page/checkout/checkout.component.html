@@ -105,7 +105,7 @@
 @if (isModalOpen()) {
   <div class="ts-modal-overlay">
     <button type="button" class="ts-modal-backdrop" aria-label="Close dialog" tabindex="-1" (click)="closeModal()"></button>
-    <div class="ts-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-store-dialog-title">
+    <div #storeDialog class="ts-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-store-dialog-title" tabindex="-1">
       <h3 class="ts-modal__title" id="checkout-store-dialog-title">Choose a Store</h3>
       <div class="ts-modal__list">
         @for (store of stores(); track store.id) {

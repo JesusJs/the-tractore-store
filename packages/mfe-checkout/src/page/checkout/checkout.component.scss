@@ -287,3 +287,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+// The dialog takes programmatic focus when it opens (FR-014); no ring on the container itself.
+.ts-modal:focus {
+  outline: none;
+}

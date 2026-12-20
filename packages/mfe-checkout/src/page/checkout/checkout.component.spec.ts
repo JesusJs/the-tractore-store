@@ -138,6 +138,66 @@ describe('CheckoutPageComponent errors (US1)', () => {
     expect(text).not.toContain('trace-stores');
   });
 
+  it('happy path: a valid form with a store sends the basket order and goes to thanks with the orderId', fakeAsync(() => {
+    setup({ placeOrder: () => of({ id: 'o-77' }) });
+    cartCount.set(0);
+    fillAndSubmit();
+    expect(placeOrder).toHaveBeenCalledWith({ firstName: 'Ann', lastName: 'Lee', storeId: 's1', extraPickups: [] });
+    expect(router.navigate).toHaveBeenCalledWith(['/mfe_checkout/thanks'], { queryParams: { orderId: 'o-77' } });
+    expect(el().querySelector('ds-alert')).toBeNull();
+  }));
+
+  describe('modal focus (H4, FR-014)', () => {
+    let trigger: HTMLButtonElement;
+
+    const openFromButton = () => {
+      setup();
+      document.body.appendChild(el()); // focus only works on attached elements
+      trigger = Array.from(el().querySelectorAll('ds-button button')).find((b) =>
+        /choose a store/i.test(b.textContent ?? '')
+      ) as HTMLButtonElement;
+      trigger.focus();
+      trigger.click();
+      fixture.detectChanges();
+      // Guard against vacuous "focus returns" tests: focus really moved away first.
+      expect(document.activeElement).not.toBe(trigger);
+    };
+
+    afterEach(() => el().remove());
+
+    it('moves focus into the dialog when it opens', () => {
+      setup();
+      document.body.appendChild(el());
+      const btn = Array.from(el().querySelectorAll('ds-button button')).find((b) => /choose a store/i.test(b.textContent ?? '')) as HTMLButtonElement;
+      btn.focus();
+      btn.click();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(el().querySelector('[role="dialog"]'));
+    });
+
+    it('Escape returns focus to the "CHOOSE A STORE" button', () => {
+      openFromButton();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it('the Close button returns focus to the trigger', () => {
+      openFromButton();
+      (el().querySelector('.ts-modal__close') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it('choosing a store closes the dialog and returns focus to the trigger', () => {
+      openFromButton();
+      (el().querySelector('.ts-modal__item') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el().querySelector('[role="dialog"]')).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    });
+  });
+
   // US3 (T054): template accessibility
   describe('template a11y (US3)', () => {
     it('every form field has a unique id and a <label for> pointing to it (including extra pickups)', () => {
