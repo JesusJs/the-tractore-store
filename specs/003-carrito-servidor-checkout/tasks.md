@@ -145,12 +145,12 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 Cada spec usa `jest.isolateModulesAsync`, `jest.doMock('./environments/environment', …)` (`apiBaseUrl: ''` frente a `'http://localhost:5271'`) y un mock de `bootstrapApplication` de `@angular/platform-browser` (research §7). Inválida ⇒ aparece `[data-boot-error]` y `bootstrapApplication` **no** se llama; válida ⇒ se llama una vez y no hay aviso.
 
-- [ ] T036 [P] [US5] `apps/shell/src/main.spec.ts` (nuevo) con los dos casos anteriores.
-- [ ] T037 [P] [US5] `packages/mfe-explore/src/main.spec.ts` (nuevo).
-- [ ] T038 [P] [US5] `packages/mfe-decide/src/main.spec.ts` (nuevo).
-- [ ] T039 [P] [US5] `packages/mfe-checkout/src/main.spec.ts` (nuevo).
-- [ ] T040 [US5] Si `jest-preset-angular` no transforma el `import()` dinámico (único `[NEEDS CLARIFICATION]` de research §7), aplicar el **plan B**: extraer `startApp(importBootstrap, importBootError)` a un archivo cubierto invocado por cada `main.ts`, sin cambiar el comportamiento ni importar `shared-catalog` estáticamente en `main.ts`; registrar la decisión en el commit. Si el plan A funciona, marcar la tarea como no necesaria con una línea en el PR.
-- [ ] T041 [US5] Mutación (test del test, `quickstart.md`): quitar temporalmente el `.catch` de `packages/mfe-explore/src/main.ts`, confirmar que `main.spec.ts` falla y **revertir** (`git diff packages/mfe-explore/src/main.ts` vacío). Ver: fallo y luego verde.
+- [X] T036 [P] [US5] `apps/shell/src/main.spec.ts` (nuevo) con los dos casos anteriores.
+- [X] T037 [P] [US5] `packages/mfe-explore/src/main.spec.ts` (nuevo).
+- [X] T038 [P] [US5] `packages/mfe-decide/src/main.spec.ts` (nuevo).
+- [X] T039 [P] [US5] `packages/mfe-checkout/src/main.spec.ts` (nuevo).
+- [X] T040 [US5] Si `jest-preset-angular` no transforma el `import()` dinámico (único `[NEEDS CLARIFICATION]` de research §7), aplicar el **plan B**: extraer `startApp(importBootstrap, importBootError)` a un archivo cubierto invocado por cada `main.ts`, sin cambiar el comportamiento ni importar `shared-catalog` estáticamente en `main.ts`; registrar la decisión en el commit. Si el plan A funciona, marcar la tarea como no necesaria con una línea en el PR. **No necesaria (2026-12-20): el plan A funciona con `jest.requireActual("./main")` dentro de `isolateModulesAsync`.**
+- [X] T041 [US5] Mutación (test del test, `quickstart.md`): quitar temporalmente el `.catch` de `packages/mfe-explore/src/main.ts`, confirmar que `main.spec.ts` falla y **revertir** (`git diff packages/mfe-explore/src/main.ts` vacío). Ver: fallo y luego verde.
 
 **Checkpoint**: las 5 historias funcionan de forma independiente.
 
