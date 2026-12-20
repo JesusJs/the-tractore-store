@@ -34,8 +34,8 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 **Purpose**: medir de dónde se parte para poder afirmar que la cobertura no baja (SC-006).
 
-- [ ] T001 Confirmar rama `003-carrito-servidor-checkout` y árbol limpio (`git status`); ejecutar `pnpm install --frozen-lockfile`, `pnpm nx run-many -t lint`, `pnpm nx run-many -t test --configuration=ci` y `pnpm nx run-many -t build --configuration=production`; anotar (para el PR) la cobertura de líneas agregada (referencia: **79,8 %**) y por proyecto leyendo `coverage/**/lcov.info`. Ver: los tres comandos en verde antes de tocar nada.
-- [ ] T002 [P] Inventario de lo que se elimina o cambia: `grep -rn "localStorage" apps packages --include=*.ts`, `grep -rnE "clearCart|hydrateCart|getLocalCart|saveLocalCart|toggleCart|RemoteEntryComponent" apps packages --include=*.ts --include=*.html` y `grep -rn "loadCart" apps packages --include=*.ts`; pegar el resultado en la descripción del PR como "antes". No modifica archivos.
+- [X] T001 Confirmar rama `003-carrito-servidor-checkout` y árbol limpio (`git status`); ejecutar `pnpm install --frozen-lockfile`, `pnpm nx run-many -t lint`, `pnpm nx run-many -t test --configuration=ci` y `pnpm nx run-many -t build --configuration=production`; anotar (para el PR) la cobertura de líneas agregada (referencia: **79,8 %**) y por proyecto leyendo `coverage/**/lcov.info`. Ver: los tres comandos en verde antes de tocar nada.
+- [X] T002 [P] Inventario de lo que se elimina o cambia: `grep -rn "localStorage" apps packages --include=*.ts`, `grep -rnE "clearCart|hydrateCart|getLocalCart|saveLocalCart|toggleCart|RemoteEntryComponent" apps packages --include=*.ts --include=*.html` y `grep -rn "loadCart" apps packages --include=*.ts`; pegar el resultado en la descripción del PR como "antes". No modifica archivos.
 
 ---
 
@@ -45,9 +45,9 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 **⚠️ CRITICAL**: ninguna historia empieza antes de que `nx test shared-catalog` esté en verde tras esta fase.
 
-- [ ] T003 [P] Añadir `OrderRequestBody` a `packages/shared-catalog/src/models/catalog.models.ts`: `Omit<OrderPayload, 'extraPickups' | 'items'> & { extraPickups?: string; items: OrderPayloadItem[] }`. Restricción verbatim de data-model.md: `extraPickups` es `"a, b" o ausente (el contrato lo recibe como texto)`; regla: «`extraPickups` vacío ⇒ se omite; con elementos ⇒ `join(', ')`». Sin campos nuevos del contrato; exportar solo si un test lo necesita. Ver: `pnpm nx build shared-catalog` compila.
-- [ ] T004 [P] Test primero en `packages/shared-catalog/src/lib/api-error-message.spec.ts`: con `apiErrorMessage(err, { operation: 'cart-add' })` y `400` + `VALIDATION_ERROR` + **sin** `details` ⇒ «Your basket has reached its limit (50 different items, 99 units each).»; sin segundo argumento, con `details` presentes, o con otro `status`/`code` ⇒ texto genérico de siempre (H8); nunca devuelve `message` ni `details` del backend. Ver: el test falla.
-- [ ] T005 Implementar el parámetro opcional `ctx?: { operation: 'cart-add' }` en `packages/shared-catalog/src/lib/api-error-message.ts` (tabla fija; sin `ctx` el comportamiento no cambia) y exportar el tipo desde `packages/shared-catalog/src/index.ts` si hace falta. Ver: `pnpm nx test shared-catalog` en verde (T004 pasa).
+- [X] T003 [P] Añadir `OrderRequestBody` a `packages/shared-catalog/src/models/catalog.models.ts`: `Omit<OrderPayload, 'extraPickups' | 'items'> & { extraPickups?: string; items: OrderPayloadItem[] }`. Restricción verbatim de data-model.md: `extraPickups` es `"a, b" o ausente (el contrato lo recibe como texto)`; regla: «`extraPickups` vacío ⇒ se omite; con elementos ⇒ `join(', ')`». Sin campos nuevos del contrato; exportar solo si un test lo necesita. Ver: `pnpm nx build shared-catalog` compila.
+- [X] T004 [P] Test primero en `packages/shared-catalog/src/lib/api-error-message.spec.ts`: con `apiErrorMessage(err, { operation: 'cart-add' })` y `400` + `VALIDATION_ERROR` + **sin** `details` ⇒ «Your basket has reached its limit (50 different items, 99 units each).»; sin segundo argumento, con `details` presentes, o con otro `status`/`code` ⇒ texto genérico de siempre (H8); nunca devuelve `message` ni `details` del backend. Ver: el test falla.
+- [X] T005 Implementar el parámetro opcional `ctx?: { operation: 'cart-add' }` en `packages/shared-catalog/src/lib/api-error-message.ts` (tabla fija; sin `ctx` el comportamiento no cambia) y exportar el tipo desde `packages/shared-catalog/src/index.ts` si hace falta. Ver: `pnpm nx test shared-catalog` en verde (T004 pasa).
 
 **Checkpoint**: tipos y mensajes listos; `shared-catalog` en verde.
 

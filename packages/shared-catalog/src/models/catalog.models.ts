@@ -71,6 +71,12 @@ export interface OrderPayload {
   items: OrderPayloadItem[];
 }
 
+/** Body actually sent to `POST /orders`: the contract receives `extraPickups` as text ("a, b") or absent. */
+export type OrderRequestBody = Omit<OrderPayload, 'extraPickups' | 'items'> & {
+  extraPickups?: string;
+  items: OrderPayloadItem[];
+};
+
 export interface OrderReceiptItem {
   productId: string;
   variantId: string;

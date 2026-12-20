@@ -24,6 +24,36 @@ describe('apiErrorMessage', () => {
     expect(apiErrorMessage(mk(500, 'OUT_OF_STOCK'))).toBe('Not enough stock for this item.');
   });
 
+  describe('cart-add context (H8)', () => {
+    const limit = 'Your basket has reached its limit (50 different items, 99 units each).';
+    const generic = 'The request could not be processed.';
+    const noDetails = new ApiError({ status: 400, code: 'VALIDATION_ERROR', message: 'BACKEND SECRET TEXT' });
+
+    it('400 VALIDATION_ERROR without details => limits text', () => {
+      expect(apiErrorMessage(noDetails, { operation: 'cart-add' })).toBe(limit);
+    });
+
+    it('without context keeps the generic text', () => {
+      expect(apiErrorMessage(noDetails)).toBe(generic);
+    });
+
+    it('with details present keeps the generic text', () => {
+      const withDetails = new ApiError({ status: 400, code: 'VALIDATION_ERROR', message: 'x', details: { sku: 'bad' } });
+      expect(apiErrorMessage(withDetails, { operation: 'cart-add' })).toBe(generic);
+    });
+
+    it('other status or code keeps the usual text', () => {
+      expect(apiErrorMessage(mk(400, 'OTHER'), { operation: 'cart-add' })).toBe(generic);
+      expect(apiErrorMessage(mk(500, 'VALIDATION_ERROR'), { operation: 'cart-add' })).toBe(
+        'Something went wrong on our side. Please try again later.'
+      );
+    });
+
+    it('never returns the backend message', () => {
+      expect(apiErrorMessage(noDetails, { operation: 'cart-add' })).not.toContain('BACKEND SECRET');
+    });
+  });
+
   it('never exposes the backend message or details', () => {
     for (const [, err] of cases) {
       expect(apiErrorMessage(err)).not.toContain('BACKEND SECRET');
