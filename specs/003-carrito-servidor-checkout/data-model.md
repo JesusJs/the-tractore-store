@@ -35,7 +35,7 @@ Sustituye los `any` de `placeOrder`. Regla: `extraPickups` vacío ⇒ se omite; 
 | `_loaded` | `signal<boolean>` | `loadCart` al terminar con éxito | Alimenta `ensureLoaded()` y el guard. |
 | `loading$` | `Observable<Cart> \| null` (privado) | `loadCart` | Única petición `GET /cart` en vuelo, compartida por `loadCart()` y `ensureLoaded()` (H10). Se libera en `finalize`. |
 | `inFlight` | `Map<sku, Observable<Cart>>` (privado) | `addToCart`/`removeFromCart` | Evita peticiones duplicadas del mismo SKU (research §2). |
-| `seq` / `lastApplied` | `number` (privado) | Al enviar / al aplicar | Descarta respuestas desordenadas (H3). |
+| `seq` / `lastApplied` | `number` (privado) | Al enviar / al aplicar | Descarta respuestas desordenadas de cargas y mutaciones (H3). |
 
 **No hay otra fuente**: `localStorage['tractor_cart']` deja de leerse y de escribirse. Al construirse `CartService` se **borra** la clave antigua (`removeItem` dentro de `try/catch`, sin leer su valor; H11). Test: con la clave presente, queda ausente tras instanciar el servicio, y el carrito mostrado sale solo del servidor.
 

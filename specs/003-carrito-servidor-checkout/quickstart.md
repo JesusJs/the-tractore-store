@@ -50,7 +50,7 @@ Servir las cuatro apps: `pnpm nx run-many -t serve --projects="shell,mfe_explore
 | Q5 | Pedido (US1-5) | Checkout completo con tienda válida | Recibo con el total visto; carrito y contador a 0; `GET /api/v1/cart` vacío |
 | Q6 | Errores en explore (US3) | Forzar 404/409 (p. ej. añadir una variante sin stock o con SKU inexistente vía red bloqueada/DevTools) | `ds-alert` con texto y `traceId`; el contador no cambia; se cierra con la ✕ y al añadir otro con éxito |
 | Q7 | Límite | Añadir una misma variante 100 veces (o 51 SKUs) | Aviso de límite comprensible, no el texto técnico |
-| Q8 | Servidor caído | Parar el backend y recargar `/mfe_checkout` | Carrito vacío con aviso no bloqueante, nunca pantalla en blanco |
+| Q8 | Servidor caído | Parar el backend y recargar `/mfe_checkout` | Carrito vacío con aviso no bloqueante, nunca pantalla en blanco; el contador del encabezado queda en 0 sin aviso |
 
 ## C. Arranque suelto de `mfe_checkout` (US4)
 
@@ -72,4 +72,4 @@ En `packages/mfe-checkout/src/environments/environment.ts` poner `apiBaseUrl: ''
 
 - Existe `docs/adr/0005-estado-del-carrito.md` con estado «Propuesta, pendiente del visto bueno del mentor en el PR», alternativas, tradeoffs y recomendación.
 - `docs/cumplimiento-guia.md` y `TESTING.md`: filas cerradas retiradas (issue #1, 404/409, checkout duplicado, #13, `console.log`); la fila del «Out of stock» previo conservada con fecha 2026-12-30; cifras de cobertura **medidas tras ejecutar** `test --configuration=ci`.
-- El texto del issue de backend está en [contracts/backend-issue-orders-clear-cart.md](./contracts/backend-issue-orders-clear-cart.md) y lo crea el autor; **aún no está creado** (al crearlo, sustituir el borrador por el enlace).
+- El issue del backend es [JesusJs/the-tractor-store-backend-java#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20); está citado en la fila de deuda del vaciado no atómico (`TESTING.md` y `docs/cumplimiento-guia.md`).

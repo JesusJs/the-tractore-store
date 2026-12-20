@@ -18,7 +18,7 @@
 
 - Q: ¿Qué se hace con el carrito que versiones anteriores guardaron en el navegador? → A: Se descarta; el servidor es la única fuente de verdad.
 - Q: ¿Qué entrega esta spec de FR-009 de la 002? → A: Solo los errores 404/409 al añadir desde la tarjeta de explore. El deshabilitado previo "Out of stock" se difiere con fila fechada en `TESTING.md` (2026-12-30).
-- Q: ¿Cómo se vacía el carrito del servidor tras el pedido, si `POST /orders` no lo hace? → A: El front quita las líneas una a una tras el 201. No es atómico y se documenta. Se propone un issue al backend («`POST /orders` debe vaciar el carrito en la misma transacción»), que crea el autor; esta spec no toca el backend.
+- Q: ¿Cómo se vacía el carrito del servidor tras el pedido, si `POST /orders` no lo hace? → A: El front quita las líneas una a una tras el 201. No es atómico y se documenta. Issue creado: [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20) («`POST /orders` debe vaciar el carrito en la misma transacción»); esta spec no toca el backend.
 - Q: ¿Qué recomienda la ADR sobre el dueño del estado del carrito? → A: `CartService` en `shared-catalog` como único dueño; `CartStore` en `mfe-checkout` con eventos tipados queda como alternativa descartada, con sus tradeoffs. Estado de la ADR: «Propuesta, pendiente del visto bueno del mentor en el PR» (principio IV).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -36,7 +36,7 @@ Una persona añade tractores al carrito, ve el precio real de cada variante, rec
 1. **Given** un carrito vacío, **When** la persona añade una variante, **Then** el carrito (página y contador del encabezado) muestra la línea con el precio real de la variante que devuelve el servidor.
 2. **Given** un carrito con líneas, **When** recarga la página o abre otra pestaña con la misma sesión, **Then** ve el mismo contenido sin depender del almacenamiento del navegador.
 3. **Given** un carrito con varias líneas, **When** quita una, **Then** las demás no cambian y el total se recalcula con lo que devuelve el servidor.
-4. **Given** una petición de carrito que falla (404, 409, 400, 500 o red), **When** la persona intenta añadir, quitar o cargar, **Then** ve un `ds-alert` con el mensaje y el `traceId`, y el carrito mostrado no cambia.
+4. **Given** una petición de carrito que falla (404, 409, 400, 500 o red), **When** la persona intenta añadir o quitar, o cargar el carrito en las pantallas de carrito y checkout, **Then** ve un `ds-alert` con el mensaje y el `traceId`, y el carrito mostrado no cambia. La carga inicial del contador del encabezado falla en silencio a propósito (el contador queda en 0).
 5. **Given** un carrito con líneas, **When** hace el pedido con éxito, **Then** el carrito (servidor y pantalla) queda vacío y el recibo coincide con el total que veía.
 6. **Given** que el backend omite líneas cuyo SKU ya no está en el catálogo, **When** se carga el carrito, **Then** esas líneas no aparecen ni cuentan en el contador.
 
@@ -112,8 +112,8 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - Límites del servidor: 50 líneas por carrito y 99 unidades por línea (400 `VALIDATION_ERROR` sin `details`): se muestra un mensaje comprensible, no el texto técnico.
 - Dos pestañas añaden el mismo SKU a la vez: el servidor serializa y deja cantidad 2; ambas pestañas convergen al recargar.
 - Quitar un SKU que ya no está en el carrito: el servidor responde 200 sin cambios; la UI no muestra error.
-- El servidor no responde (BD caída, 500 o red caída) al cargar: se ve un carrito vacío con aviso no bloqueante, nunca una pantalla en blanco.
-- El pedido tiene éxito pero falla el vaciado del carrito del servidor (el vaciado línea a línea no es atómico y puede quedar a medias): la persona ve el recibo y un aviso no bloqueante; el carrito muestra lo que el servidor conserve y se resincroniza al recargar.
+- El servidor no responde (BD caída, 500 o red caída) al cargar: en carrito y checkout se ve un carrito vacío con aviso no bloqueante, nunca una pantalla en blanco; el contador del encabezado queda en 0 sin aviso, y en explore y decide el error se ve al añadir.
+- El pedido tiene éxito pero falla el vaciado del carrito del servidor (el vaciado línea a línea no es atómico y puede quedar a medias): la persona ve el recibo y un aviso no bloqueante (el checkout navega a `thanks` con `state { clearIncomplete: true }` solo en ese caso); el carrito muestra lo que el servidor conserve y se resincroniza al recargar.
 - `POST /orders` devuelve 409 `CART_EMPTY` (carrito vacío en otra pestaña): se muestra el aviso y se refresca el carrito.
 - Clics repetidos en añadir: no deben duplicar peticiones en vuelo ni dejar el botón inconsistente.
 - Quien tenía productos en el carrito local antes de esta versión: ese carrito se descarta y se ve el del servidor (vacío si la sesión es nueva).
@@ -125,9 +125,9 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **FR-001**: El sistema MUST obtener el contenido del carrito de `GET /cart`, añadir con `POST /cart/items` (una unidad por llamada) y quitar con `DELETE /cart/items/{sku}`, siempre con `withCredentials` y con la URL base de los tokens.
 - **FR-002**: El sistema MUST mostrar precio, cantidades, subtotal, impuesto y total tal como los devuelve el servidor, sin recalcularlos ni aplicar precios "desde".
 - **FR-003**: El sistema MUST NOT usar el almacenamiento del navegador como fuente de verdad del carrito; el contenido sobrevive a recargar y a abrir otra pestaña por la sesión del servidor.
-- **FR-004**: El sistema MUST convertir toda respuesta fallida de las operaciones de carrito en un `ApiError` y mostrarlo con `ds-alert` (mensaje y `traceId`) en cada pantalla que las dispare: explore, decide y carrito.
+- **FR-004**: El sistema MUST convertir toda respuesta fallida de las operaciones de carrito en un `ApiError` y mostrarlo con `ds-alert` (mensaje y `traceId`) en cada pantalla que las dispare: al añadir en explore y decide; al quitar y al cargar en carrito y checkout. La carga inicial del contador del encabezado falla en silencio a propósito.
 - **FR-005**: Un error de cualquier operación de carrito MUST dejar el carrito mostrado sin cambios.
-- **FR-006**: Tras un pedido con éxito (201), el sistema MUST quitar del carrito del servidor las líneas una a una (`DELETE /cart/items/{sku}`) y dejar vacío el mostrado, porque el backend no lo vacía en `POST /orders` y no hay endpoint de vaciado. El proceso no es atómico: un fallo en el vaciado se avisa sin ocultar el recibo, y la limitación se documenta junto con el texto del issue propuesto al backend.
+- **FR-006**: Tras un pedido con éxito (201), el sistema MUST quitar del carrito del servidor las líneas una a una (`DELETE /cart/items/{sku}`) y dejar vacío el mostrado, porque el backend no lo vacía en `POST /orders` y no hay endpoint de vaciado. El proceso no es atómico: un fallo en el vaciado se avisa sin ocultar el recibo, y la limitación se documenta con el enlace al issue del backend [#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20).
 - **FR-007**: El pedido MUST construirse a partir del carrito del servidor, con las líneas tal como las devuelve (el backend ignora precio y nombres y usa SKU y cantidad).
 - **FR-008**: El contador del encabezado MUST reflejar `totalItems` del servidor y actualizarse al añadir, quitar y hacer el pedido.
 - **FR-009**: La tarjeta de producto de `mfe-explore` MUST mostrar al usuario los errores 404 `VARIANT_NOT_FOUND` y 409 `OUT_OF_STOCK` del alta en carrito (cierra FR-009 de la 002 en esa parte). El deshabilitado previo «Out of stock» queda fuera de esta spec.
@@ -156,7 +156,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 
 - **SC-001**: En los 23 productos, el precio por línea y el total del carrito coinciden con los del recibo del pedido (0 diferencias; hoy fallan 7 productos).
 - **SC-002**: Un carrito con líneas es idéntico tras recargar y en una segunda pestaña de la misma sesión (100 % de los casos de prueba).
-- **SC-003**: Todo fallo simulado (404, 409, 400, 500, red) en añadir, quitar, cargar y pedir muestra un aviso con `traceId` cuando el servidor lo envía, y el carrito no cambia (100 % de los casos de prueba).
+- **SC-003**: Todo fallo simulado (404, 409, 400, 500, red) en añadir (explore y decide), quitar, pedir y cargar (carrito y checkout) muestra un aviso con `traceId` cuando el servidor lo envía, y el carrito no cambia (100 % de los casos de prueba). La carga del contador del encabezado falla en silencio por diseño.
 - **SC-004**: Existe una sola implementación del formulario de checkout y del modal de tiendas, y el pedido funciona igual arrancando el MFE suelto y dentro del shell.
 - **SC-005**: Una ADR documenta la decisión del estado del carrito con al menos dos alternativas y sus tradeoffs.
 - **SC-006**: Los cuatro `main.ts` tienen test de arranque; `lint`, `test` y `build` en verde en todos los proyectos y cobertura agregada sin bajar del 79,8 % de líneas.
@@ -166,7 +166,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **Backend**: ya entrega los 4 endpoints de carrito (spec 005 del backend, contrato del 2026-12-04); no hay cambios de backend en esta spec. No existe endpoint para cambiar cantidad ni restar: solo sumar una unidad y quitar la línea completa, y la interfaz actual ya ofrece solo esas dos acciones.
 - **Carrito local previo**: el carrito guardado en el navegador por versiones anteriores se descarta (la demo no tiene login ni datos a conservar); el servidor es la única fuente.
 - **FR-009 de la 002**: esta spec entrega los errores 404/409 al añadir desde la tarjeta. El deshabilitado «Out of stock» previo queda fuera: el listado no trae stock y exigiría una petición de inventario por producto (deuda fechada 2026-12-30 en `TESTING.md`).
-- **Vaciado tras pedido**: se hace quitando las líneas del carrito del servidor una a una tras el 201, porque no hay endpoint de vaciado y no es atómico. Se propone un issue al backend («`POST /orders` debe vaciar el carrito en la misma transacción»); lo crea el autor y esta spec no modifica el backend.
+- **Vaciado tras pedido**: se hace quitando las líneas del carrito del servidor una a una tras el 201, porque no hay endpoint de vaciado y no es atómico. Issue creado: [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20) («`POST /orders` debe vaciar el carrito en la misma transacción»); esta spec no modifica el backend.
 - **ADR**: la ADR recomienda `CartService` en `shared-catalog`, queda «Propuesta, pendiente del visto bueno del mentor en el PR» y, como ajusta lo dicho en el principio IV de la constitución, se propone su enmienda versionada si se acepta.
 - **Mensajes**: en inglés, como la interfaz actual.
 - **Fuera de alcance**: MSW y Playwright (F4), migración de Angular y Nx, despliegue (C6), cambios de contrato en el backend, edición de cantidades.

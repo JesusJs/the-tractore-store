@@ -9,7 +9,7 @@ Fuente de verdad externa: [`docs/api-contract.md` del backend](https://github.co
 | `cart` | `Signal<Cart>` (solo lectura) | Último `Cart` aceptado del servidor; vacío si nunca cargó. |
 | `cartCount` | `Signal<number>` | `cart().totalItems`. |
 | `loaded` | `Signal<boolean>` | `true` tras un `GET /cart` exitoso. |
-| `loadCart()` | `Observable<Cart>` | `GET CART_API_URL`; éxito → fija `cart` y `loaded`; error → `ApiError`, `cart` sin cambios. Si ya hay un `GET /cart` en vuelo **lo comparte** (una sola petición). |
+| `loadCart()` | `Observable<Cart>` | `GET CART_API_URL`; éxito → fija `cart` y `loaded`; error → `ApiError`, `cart` sin cambios. Si ya hay un `GET /cart` en vuelo **lo comparte** (una sola petición). Participa en la secuencia (regla 6). |
 | `ensureLoaded()` | `Observable<Cart>` | Si `loaded()` emite `cart()` sin petición; si no, devuelve `loadCart()` (por tanto comparte la misma y única petición en vuelo). |
 | `addToCart(sku)` | `Observable<Cart>` | `POST CART_API_URL/items` `{ sku }`; éxito → reemplaza `cart`; error → `ApiError`, `cart` sin cambios. Mismo SKU en vuelo ⇒ comparte la petición. |
 | `removeFromCart(sku)` | `Observable<Cart>` | `DELETE CART_API_URL/items/{encodeURIComponent(sku)}`; misma semántica de errores. |
@@ -36,7 +36,7 @@ Los errores llegan ya como `ApiError` (interceptor de la 002); el servicio solo 
 3. Ningún componente construye URLs: solo los tokens (principio I).
 4. `placeOrder`: `items` = `cart().items` mapeados a `OrderPayloadItem` sin transformar; `extraPickups` vacío ⇒ omitido; con valores ⇒ `join(', ')`.
 5. Tras el 201, vaciado **secuencial y tolerante**: un `DELETE` fallido no cancela los siguientes ni oculta el recibo. El signal refleja lo que el último `DELETE` exitoso devolvió. No es atómico (FR-006).
-6. Respuestas de mutaciones: solo se aplica la de mayor secuencia (H3 del plan).
+6. Orden de respuestas: `loadCart()` y las mutaciones comparten el contador de secuencia; solo se aplica la respuesta de mayor secuencia (H3 del plan), así que un `GET` antiguo no pisa un `POST` posterior ni al revés.
 7. Mensajes visibles: `apiErrorMessage(err, ctx?)` (tabla fija; nunca el `message` ni `details` del backend). Solo con `ctx = { operation: 'cart-add' }` (lo pasan `machines` y `decide`) y `400` + `VALIDATION_ERROR` + sin `details` → «Your basket has reached its limit (50 different items, 99 units each).» Sin `ctx`, o en `DELETE`/`POST /orders`, rige el texto genérico de siempre.
 8. Al construirse, el servicio borra `localStorage['tractor_cart']` (`try/catch`, sin leerla) y no vuelve a tocar el almacenamiento.
 
@@ -48,8 +48,8 @@ Los errores llegan ya como `ApiError` (interceptor de la 002); el servicio solo 
 | `mfe_explore` `MachinesComponent` | `addToCart` | `ds-alert` con mensaje + `traceId`; se limpia al cerrar o al añadir con éxito. |
 | `mfe_decide` `RemoteEntryComponent` | `addToCart` ×N (`concatMap`) | `ds-alert`; el carrito refleja lo que el servidor aceptó antes del fallo. |
 | `mfe_checkout` carrito | `loadCart`, `removeFromCart`, `cart()` | `ds-alert` no bloqueante. |
-| `mfe_checkout` checkout | `loadCart`, `placeOrder` | `ds-alert`; 409 `CART_EMPTY` refresca. |
-| `mfe_checkout` thanks | `getOrder`, `loadCart`, `cartCount()` | `ds-alert`; aviso derivado si quedan líneas. |
+| `mfe_checkout` checkout | `loadCart`, `placeOrder` | `ds-alert`; 409 `CART_EMPTY` refresca; tras el recibo navega a `thanks` con `state { clearIncomplete: true }` solo si `cartCount() > 0`. |
+| `mfe_checkout` thanks | `getOrder`, `loadCart`, `cartCount()` | `ds-alert`; aviso solo con `state.clearIncomplete` y líneas aún en el carrito. |
 | `mfe_checkout` guard | `ensureLoaded()` | Error de carga ⇒ trata el carrito como vacío (redirige a explore). |
 
 ## Compatibilidad

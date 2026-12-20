@@ -28,7 +28,7 @@ Se elige A: la demo no justifica optimismo (YAGNI, principio VII).
 **Decisión**:
 0. **Carga**: `loadCart()` y `ensureLoaded()` comparten **una única petición `GET /cart` en vuelo** (`shareReplay({ bufferSize: 1, refCount: false })` sobre un `Observable` guardado y liberado en `finalize`). Encabezado, guard y página que arrancan a la vez producen un solo `GET` y, con cookie ausente, una sola sesión (R3). Un `loadCart()` posterior, ya sin petición en vuelo, sí refresca.
 1. **Por SKU**: `addToCart(sku)` con ese SKU ya en vuelo no emite otra petición: devuelve el mismo `Observable` en vuelo (compartido con `shareReplay({ bufferSize: 1, refCount: false })` y liberado en `finalize`). Así `decide` (que llama `addToCart` N veces con `concatMap`, secuencial) sigue funcionando: cada llamada empieza cuando la anterior terminó.
-2. **Orden de respuestas**: contador `seq` incrementado al enviar; `apply(cart, seq)` solo escribe el signal si `seq > lastApplied`.
+2. **Orden de respuestas**: contador `seq` incrementado al enviar; `apply(cart, seq)` solo escribe el signal si `seq > lastApplied`. El contador lo comparten `loadCart()` y las mutaciones: un `GET` lento y antiguo no pisa la respuesta de un `POST` posterior.
 3. El botón de la tarjeta de explore no se deshabilita (el `ds-product-card` no expone estado `disabled` por tarjeta; cambiarlo es F-posterior). La protección contra duplicados está en el servicio.
 
 **Alternativa descartada**: cola global `concatMap` de todas las mutaciones — correcta pero serializa también cargas y complica el reporte de errores por operación; sin beneficio medible aquí.
@@ -51,9 +51,9 @@ Fallo de esa carga inicial: **silencioso en el encabezado** (contador en 0); las
 3. Tras 201: `from(skus).pipe(concatMap(sku => remove(sku).pipe(catchError(() => EMPTY))))` — secuencial, tolerante a fallos individuales; el signal queda con lo que el último `DELETE` exitoso devolvió. Se emite el `OrderReceipt` al terminar.
 4. El recibo **nunca se oculta** por un fallo de vaciado (spec, edge case).
 
-**Aviso de vaciado incompleto (H6)**: derivado, sin estado extra. `thanks` muestra un `ds-alert` no bloqueante («Your order was placed, but some items are still in your basket.») si, tras cargar el recibo, `cartService.cartCount() > 0`. En recarga de `thanks`, `ngOnInit` llama `loadCart()` (resincroniza). Pierde el `traceId` del `DELETE` fallido: aceptado (el recibo y el pedido son lo importante); se registra en la ADR/limitación.
+**Aviso de vaciado incompleto (H6)**: por navegación, sin estado nuevo en `CartService`. Tras el recibo, `CheckoutPageComponent` navega a `thanks` con `state: { clearIncomplete: true }` solo si `cartCount() > 0`. `thanks` (que lee `history.state`) muestra el `ds-alert` no bloqueante («Your order was placed, but some items are still in your basket.») solo con ese state y si `cartCount() > 0` tras `loadCart()`, que en recarga resincroniza. Sin el state (p. ej. volver a `thanks` tras añadir productos nuevos) no hay aviso. Pierde el `traceId` del `DELETE` fallido: aceptado (el recibo y el pedido son lo importante); se registra en la ADR/limitación.
 
-**Limitación documentada (FR-006)**: el vaciado no es atómico; ventana en la que un fallo de red entre `DELETE`s deja líneas. Mitigación definitiva = issue al backend (texto en [contracts/backend-issue-orders-clear-cart.md](./contracts/backend-issue-orders-clear-cart.md)); lo crea el autor y **aún no está creado** (cuando exista, el borrador se sustituye por el enlace).
+**Limitación documentada (FR-006)**: el vaciado no es atómico; ventana en la que un fallo de red entre `DELETE`s deja líneas. Mitigación definitiva = issue al backend: [JesusJs/the-tractor-store-backend-java#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20) (creado el 2026-12-20; fecha objetivo del backend 2026-12-30).
 
 ## 5. Dueño del estado del carrito (FR-010 → ADR 0005)
 
@@ -69,7 +69,7 @@ Fallo de esa carga inicial: **silencioso en el encabezado** (contador en 0); las
 | Coste | bajo (ya existe) | alto: tipos de evento, dispatch/listen, ciclo de vida, tests de contrato |
 | Riesgo | singleton depende de `shared` de Module Federation (ya requerido por hoy) | desincronización si un remote no carga |
 
-**Recomendación**: A. **Decisión**: la ADR nace «Propuesta, pendiente del visto bueno del mentor en el PR». Si el mentor elige B, el plan lo absorbe como reubicación (API pública de `CartService` estable) y la ADR pasa a «Rechazada/Reemplazada».
+**Recomendación**: A. **Decisión**: el autor decidió implementar la opción A antes del visto bueno del mentor (pasar a B sería una reubicación); la ADR nace «Propuesta, pendiente del visto bueno del mentor en el PR». Si el mentor elige B, el plan lo absorbe como reubicación (API pública de `CartService` estable) y la ADR pasa a «Rechazada/Reemplazada».
 
 **Efecto sobre la constitución**: reescribir la «Desviación temporal» del principio IV como regla confirmada (`CartService` único dueño; `localStorage` ya no es fuente) + «Estado actual» de I y IV. Es una enmienda **MINOR** (se amplía/redefine sin eliminar el principio). La ADR la propone sobre la versión vigente en `main`; el número exacto se fija al rebasar la rama (H9 cerrado). No se aplica en esta feature.
 
