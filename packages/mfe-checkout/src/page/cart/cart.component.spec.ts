@@ -74,6 +74,15 @@ describe('CartPageComponent errors (US1)', () => {
     expect(text).not.toContain('$10,000.00'); // price * quantity is not computed on the client
   });
 
+  it('labels the price column "Unit price" next to the quantity on every line', () => {
+    setup(() => of(cartWithItem));
+    const line = el().querySelector('.e_Cart__item') as HTMLElement;
+    expect(line.querySelector('.e_Cart__itemQty')?.textContent).toContain('Qty: 1');
+    const price = line.querySelector('.e_Cart__itemPrice') as HTMLElement;
+    expect(price.textContent).toContain('Unit price');
+    expect(price.textContent).toContain('$10.00');
+  });
+
   it('an empty cart caused by a load error shows the empty state plus a non-blocking alert', () => {
     TestBed.configureTestingModule({
       imports: [CartPageComponent],
