@@ -38,8 +38,8 @@ Medida el 2026-12-20 con `pnpm nx run-many -t test --configuration=ci --skip-nx-
 | ts-design-system | 72,7 % → **72,7 %** (56 de 77) | 58,3 % → 58,3 % (7 de 12) | 19 → 19 |
 | mfe-explore | 78,7 % → **85,9 %** (92 de 107) | 50,0 % → 50,0 % (5 de 10) | 14 → 23 |
 | mfe-decide | 73,1 % → **81,7 %** (76 de 93) | 72,4 % → 72,4 % (21 de 29) | 13 → 17 |
-| mfe-checkout | 72,5 % → **95,5 %** (149 de 156) | 67,2 % → **78,2 %** (54 de 69) | 32 → 56 |
-| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **88,0 %** (597 de 678) | 70,5 % (170 de 241) → **81,3 %** (174 de 214) | 186 → **263** |
+| mfe-checkout | 72,5 % → **95,4 %** (147 de 154) | 67,2 % → **78,5 %** (55 de 70) | 32 → 56 |
+| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **88,0 %** (595 de 676) | 70,5 % (170 de 241) → **81,3 %** (175 de 215) | 186 → **263** |
 
 Ningún proyecto baja respecto a la línea base. Solo `ts-design-system` queda por debajo del 80 % de líneas.
 **Cómo leer el salto:** una parte es mejora real (tests nuevos de `CartService`, guard, `thanks`, checkout, explore y decide) y otra es efecto de medida: se borró el checkout duplicado (poco cubierto) y los `main.spec.ts` ejecutan `bootstrap.ts`, `app.config.ts` y las rutas de cada app, que ahora cuentan como cubiertas. `shared-catalog` bajó a 88,9 % al reescribir `CartService` (se borró código que estaba cubierto) y se recuperó con tests de `CatalogService.getHome` y de la cabecera `X-Trace-Id`.
