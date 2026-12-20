@@ -93,7 +93,7 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 ### Implementación de consumidores
 
-- [X] T019 [US1] `packages/mfe-checkout/src/app/remote-entry/checkout.guards.ts`: `cartNotEmptyGuard` pasa a retornar `Observable<boolean | UrlTree>` con `inject(CartService).ensureLoaded()` (error ⇒ carrito vacío ⇒ redirige). Ver: T013 pasa.
+- [X] T019 [US1] `packages/mfe-checkout/src/app/remote-entry/checkout.guards.ts`: `cartNotEmptyGuard` pasa a retornar `Observable<boolean | UrlTree>` con `inject(CartService).ensureLoaded()` (error ⇒ carrito vacío ⇒ redirige). Ver: T013 pasa. **Actualizado (2026-12-20, a petición del autor): el guard devuelve `UrlTree` a `/mfe_explore` en lugar de `navigate` + `false`.**
 - [X] T020 [US1] `apps/shell/src/components/header/header.component.ts` (y `.html` si referencia `toggleCart`): `loadCart()` en `ngOnInit` con `subscribe({ error: () => {} })`; eliminar `toggleCart` y su `console.log` (el botón ya navega con `routerLink`). Ver: T014 pasa y `grep -rn "console.log" apps/shell/src --include=*.ts | grep -v spec` sin resultados.
 - [X] T021 [US1] `packages/mfe-checkout/src/page/cart/cart.component.{ts,html}`: estado de carga, `ds-alert` con `apiErrorMessage` + `traceId`, sin recalcular importes. Ver: T015 pasa.
 - [X] T022 [US1] `packages/mfe-checkout/src/page/thanks/thanks.component.{ts,html}`: llamar `loadCart()` en `ngOnInit` y mostrar el aviso solo con `history.state.clearIncomplete` y `cartCount() > 0` (T016). Ver: T016 pasa.

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { Observable } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -19,32 +19,41 @@ describe('cartNotEmptyGuard (H1: the cart lives on the server)', () => {
   };
   const empty: Cart = { items: [], totalItems: 0, subTotal: 0, tax: 0, total: 0 };
 
-  let navigate: jest.Mock;
+  let router: Router;
+  let navigate: jest.SpyInstance;
   let http: HttpTestingController;
   let cartService: CartService;
 
   beforeEach(() => {
-    navigate = jest.fn();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CART_API_URL, useValue: CART_URL },
         { provide: ORDER_API_URL, useValue: '/api/order' },
-        { provide: Router, useValue: { navigate } },
+        provideRouter([]),
       ],
     });
     http = TestBed.inject(HttpTestingController);
     cartService = TestBed.inject(CartService);
+    router = TestBed.inject(Router);
+    navigate = jest.spyOn(router, 'navigate'); // the guard must NOT navigate by itself any more
   });
 
   afterEach(() => http.verify());
 
   function runGuard(): { result: unknown } {
     const out: { result: unknown } = { result: undefined };
-    const r = TestBed.runInInjectionContext(() => cartNotEmptyGuard(route, state)) as Observable<boolean>;
+    const r = TestBed.runInInjectionContext(() => cartNotEmptyGuard(route, state)) as Observable<boolean | UrlTree>;
     r.subscribe((v) => (out.result = v));
     return out;
+  }
+
+  /** The router performs the redirect from the returned UrlTree (cancels this navigation, no imperative navigate). */
+  function expectRedirectToExplore(result: unknown): void {
+    expect(result).toBeInstanceOf(UrlTree);
+    expect(router.serializeUrl(result as UrlTree)).toBe('/mfe_explore');
+    expect(navigate).not.toHaveBeenCalled();
   }
 
   it('H1: unloaded cart and a server with lines => lets the user in (no redirect on reload)', () => {
@@ -55,18 +64,16 @@ describe('cartNotEmptyGuard (H1: the cart lives on the server)', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('empty server cart => redirects to explore and denies', () => {
+  it('empty server cart => returns a UrlTree to /mfe_explore', () => {
     const out = runGuard();
     http.expectOne({ method: 'GET', url: CART_URL }).flush(empty);
-    expect(out.result).toBe(false);
-    expect(navigate).toHaveBeenCalledWith(['/mfe_explore']);
+    expectRedirectToExplore(out.result);
   });
 
-  it('load error => treated as empty (redirects and denies)', () => {
+  it('load error => treated as empty (UrlTree to /mfe_explore)', () => {
     const out = runGuard();
     http.expectOne({ method: 'GET', url: CART_URL }).flush({ code: 'INTERNAL', message: 'x' }, { status: 500, statusText: 'x' });
-    expect(out.result).toBe(false);
-    expect(navigate).toHaveBeenCalledWith(['/mfe_explore']);
+    expectRedirectToExplore(out.result);
   });
 
   it('already loaded => decides without a GET', () => {
