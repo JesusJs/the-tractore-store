@@ -8,6 +8,7 @@
 - Hoy el carrito vive en `localStorage` y `CartService` recalcula precios con el catálogo (precio «desde»), de modo que 7 de 23 productos muestran un precio distinto del que cobra el backend. El backend ya guarda el carrito por sesión (`GET /cart`, `POST /cart/items`, `DELETE /cart/items/{sku}`) y calcula `price`, `subTotal`, `tax` y `total`.
 - `POST /orders` **no** lee ni vacía el carrito del servidor y no hay endpoint de vaciado (backend, `docs/api-contract.md`).
 - Los eventos tipados de `shared-catalog/src/events/catalog.events.ts` existen sin uso.
+- La Sesión 1, Fase 9 de la guía (Micro-Frontends y Module Federation, hito del Tractor Store; cita del autor, 2026-12-20) pide **Custom Events tipados en `shared-catalog` (`'checkout:cart-updated'`) como mecanismo cross-MFE**: «El AddToCart del decide dispara el evento; el MiniCart del checkout lo escucha y recarga». `CartService` compartido (opción A) **es la desviación ya registrada** respecto a ese mecanismo; esta ADR la mantiene condicionada al visto bueno del mentor.
 - Fronteras Nx: `mfe_explore`, `mfe_decide` y el shell solo pueden depender de `shared-catalog` y `ts-design-system`; ningún MFE puede importar a otro.
 - Los datos de esta ADR vienen de `specs/003-carrito-servidor-checkout/research.md §5`.
 

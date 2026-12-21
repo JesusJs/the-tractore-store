@@ -106,7 +106,7 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 ## Phase 5: User Story 3 - ~~Errores 404/409 al añadir desde la tarjeta de explore~~ (Priority: P2) — RETIRADA 2026-12-20 (T052)
 
-> **Retirada por decisión del autor (2026-12-20): no aplica según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 2, Fase 3, «El AddToCart del decide dispara el evento», y Sesión 1, Fase 6, `ts-product-card` con y sin precio.** Añadir al carrito vive en decide. T025/T026 se hicieron y después se revirtieron en T052; FR-009 de la 002 queda cerrado como «no aplica».
+> **Retirada por decisión del autor (2026-12-20): no aplica según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 1, Fase 9 (Micro-Frontends y Module Federation), hito del Tractor Store, «El AddToCart del decide dispara el evento; el MiniCart del checkout lo escucha y recarga», y Sesión 1, Fase 5 (Storybook y Chromatic), `ts-product-card` «con y sin precio».** Añadir al carrito vive en decide. T025/T026 se hicieron y después se revirtieron en T052; FR-009 de la 002 queda cerrado como «no aplica».
 
 **Goal**: la tarjeta de `mfe-explore` muestra 404 `VARIANT_NOT_FOUND` y 409 `OUT_OF_STOCK` con `traceId`, sin cambiar el contador (cierra FR-009 de la 002 en esa parte).
 

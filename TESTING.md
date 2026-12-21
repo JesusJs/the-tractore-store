@@ -35,11 +35,11 @@ Medida el 2026-12-20 con `pnpm nx run-many -t test --configuration=ci --skip-nx-
 |---|---|---|---|
 | shared-catalog | 89,3 % → **90,9 %** (181 de 199) | 74,2 % → **92,5 %** (87 de 94) | 99 → 133 |
 | shell | 91,3 % → **93,4 %** (43 de 46) | 100 % (0 ramas) | 9 → 15 |
-| ts-design-system | 72,7 % → **91,4 %** (64 de 70) | 58,3 % → **100 %** (11 de 11) | 19 → 22 |
+| ts-design-system | 72,7 % → **91,3 %** (63 de 69) | 58,3 % → **100 %** (11 de 11) | 19 → 22 |
 | mfe-explore | 78,7 % → **85,4 %** (88 de 103) | 50,0 % → 50,0 % (5 de 10) | 14 → 16 |
 | mfe-decide | 73,1 % → **81,7 %** (76 de 93) | 72,4 % → 72,4 % (21 de 29) | 13 → 17 |
 | mfe-checkout | 72,5 % → **95,4 %** (147 de 154) | 67,2 % → **78,5 %** (55 de 70) | 32 → 56 |
-| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **90,0 %** (599 de 665) | 70,5 % (170 de 241) → **83,6 %** (179 de 214) | 186 → **259** |
+| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **90,0 %** (598 de 664) | 70,5 % (170 de 241) → **83,6 %** (179 de 214) | 186 → **259** |
 
 Ningún proyecto baja respecto a la línea base y todos superan el 80 % de líneas. `ts-design-system` sube porque se retiró el output de añadir de `ds-product-card` (con sus tests, ver spec 003 T052) y se añadieron tests de la tarjeta y de `registerCustomElements`.
 **Cómo leer el salto:** una parte es mejora real (tests nuevos de `CartService`, guard, `thanks`, checkout, explore y decide) y otra es efecto de medida: se borró el checkout duplicado (poco cubierto) y los `main.spec.ts` ejecutan `bootstrap.ts`, `app.config.ts` y las rutas de cada app, que ahora cuentan como cubiertas. `shared-catalog` bajó a 88,9 % al reescribir `CartService` (se borró código que estaba cubierto) y se recuperó con tests de `CatalogService.getHome` y de la cabecera `X-Trace-Id`.
@@ -64,15 +64,14 @@ Chrome real con Playwright (`channel: 'chrome'`) contra el backend dev en `http:
 | T035-4 Modal con teclado | **PASS** | Foco dentro del diálogo, `aria-modal=true`, Escape cierra, el foco vuelve a «CHOOSE A STORE» |
 | T035-5 Enlace a explore | **PASS** | `/mfe_explore/machines` → `/mfe_checkout` (limitación aceptada) |
 
-## Plan para llegar al 80 % (objetivo propuesto: 2026-12-30, por confirmar)
+## Siguientes pasos de cobertura (propuesta, por confirmar)
 
 El agregado (90,0 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
 
 1. **mfe-explore** (ramas al 50 %): la entrada y el listado con productos.
 2. **mfe-decide** (ramas 72,4 %): recomendaciones con datos y carga del producto desde el resolver.
 3. Instalar **MSW** y escribir E2E reales con Playwright (listar → detalle → carrito → checkout, y el flujo 404/409).
-4. Fijar `coverageThreshold` en `jest.preset.js` (global 80 % líneas, por proyecto) y
-   enlazar SonarCloud con `lcov.info` (ver C2 en `docs/cumplimiento-guia.md`).
+4. ~~Fijar `coverageThreshold`~~ **Hecho (2026-12-20):** `jest.preset.js` fija `coverageThreshold: { global: { lines: 80 } }`; como cada proyecto ejecuta Jest por separado, es un suelo del 80 % de líneas **por proyecto** (se aplica al recoger cobertura, p. ej. `--configuration=ci`; verificado: con `--coverageThreshold` en 99 el test de `mfe_decide` falla). Queda enlazar SonarCloud con `lcov.info` (ver C2 en `docs/cumplimiento-guia.md`).
 
 ## Reglas
 
@@ -93,4 +92,3 @@ El agregado (90,0 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
 | URLs de los remotes en producción (hoy en `apps/shell/webpack.prod.config.ts`, no en `environment`) y valor de `apiBaseUrl` de producción (`environment.prod.ts` vacío hasta entonces; ADR 0004) | C6 | 2026-12-30 (por confirmar) |
 | Instalar MSW y escribir E2E reales con Playwright (paso 6 del plan) | — | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas; `nx migrate`; 6 peers sin cumplir) | — | 2026-12-30 |
-| Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |
