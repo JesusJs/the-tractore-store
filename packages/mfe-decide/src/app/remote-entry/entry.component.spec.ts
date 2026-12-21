@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { BehaviorSubject, NEVER, Observable, Subject, of, throwError } from 'rxjs';
-import { ApiError, CartService, ProductService } from '@the-tractor-store/shared-catalog';
+import { ApiError, CartService, ProductService, provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { RemoteEntryComponent } from './entry.component';
@@ -214,6 +216,40 @@ describe('mfe-decide RemoteEntryComponent', () => {
       getRecommendations.mockReturnValue(throwError(() => apiError(500, 'INTERNAL')));
       expect(() => (comp as unknown as { loadRecommendations(v: string[]): void }).loadRecommendations(['v1'])).not.toThrow();
       expect(comp.recommendations()).toEqual([]);
+    });
+  });
+
+  describe('quantity N with the real CartService (review 003 #1)', () => {
+    it('quantity 3 sends 3 POST /cart/items and ends with 3 units', async () => {
+      await TestBed.configureTestingModule({
+        imports: [RemoteEntryComponent],
+        providers: [
+          provideRouter([]),
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          provideTestApiBaseUrl(),
+          { provide: ActivatedRoute, useValue: { data: of({ resolvedProduct: product }) } },
+          { provide: ProductService, useValue: { getInventory: () => of({ sku: 'v1', stock: 5 }), getRecommendations: () => of([]) } },
+        ],
+      }).compileComponents();
+      const http = TestBed.inject(HttpTestingController);
+      const cart = TestBed.inject(CartService);
+      fixture = TestBed.createComponent(RemoteEntryComponent);
+      fixture.detectChanges();
+      fixture.componentInstance.quantity.set(3);
+      addButton().click();
+
+      for (const units of [1, 2, 3]) {
+        const r = http.expectOne((q) => q.method === 'POST' && q.url.endsWith('/cart/items'));
+        expect(r.request.body).toEqual({ sku: 'v1' });
+        r.flush({
+          items: [{ productId: 'p1', variantId: 'v1', productName: 'Tractor', variantName: 'v1', price: 100, quantity: units, image: '' }],
+          totalItems: units, subTotal: 100 * units, tax: 0, total: 100 * units,
+        });
+      }
+      http.expectNone((q) => q.url.endsWith('/cart/items'));
+      expect(cart.cartCount()).toBe(3);
+      http.verify();
     });
   });
 });

@@ -150,12 +150,19 @@ export class CartService {
     const pending = this.inFlight.get(key);
     if (pending) return pending;
 
-    const shared$ = defer(() => {
+    // Free the key before complete/error reach the subscribers: a chained call
+    // (`concatMap`) subscribes right on complete and must start a new request,
+    // not replay this finished one. `finalize` stays for unsubscribe.
+    const release = () => {
+      if (this.inFlight.get(key) === shared$) this.inFlight.delete(key);
+    };
+    const shared$: Observable<Cart> = defer(() => {
       const seq = ++this.seq;
       return request().pipe(tap((cart) => this.apply(cart, seq)));
     }).pipe(
+      tap({ complete: release, error: release }),
       catchError((err) => throwError(() => toApiError(err))),
-      finalize(() => this.inFlight.delete(key)),
+      finalize(release),
       shareReplay({ bufferSize: 1, refCount: false })
     );
     this.inFlight.set(key, shared$);

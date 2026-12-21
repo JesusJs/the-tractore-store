@@ -319,6 +319,32 @@ describe('CartService (server is the source of truth)', () => {
       expect(service.cartCount()).toBe(2);
     });
 
+    it('review #1: 3 chained addToCart of the same SKU send 3 POST and end with 3 units', () => {
+      let done = false;
+      from(['A', 'A', 'A'])
+        .pipe(concatMap((sku) => service.addToCart(sku)))
+        .subscribe({ complete: () => (done = true) });
+
+      for (const units of [1, 2, 3]) {
+        const r = req('POST', `${CART_URL}/items`);
+        expect(r.request.body).toEqual({ sku: 'A' });
+        r.flush(cartOf(line('A', 100, units)));
+      }
+
+      httpMock.expectNone(`${CART_URL}/items`);
+      expect(done).toBe(true);
+      expect(service.cartCount()).toBe(3);
+    });
+
+    it('review #1: a failed add frees the key so the SKU can be retried', () => {
+      service.addToCart('A').subscribe({ error: () => undefined });
+      req('POST', `${CART_URL}/items`).flush({}, { status: 500, statusText: 'Server Error' });
+
+      service.addToCart('A').subscribe();
+      req('POST', `${CART_URL}/items`).flush(cartOf(line('A', 100)));
+      expect(service.cartCount()).toBe(1);
+    });
+
     it('B1: an older GET answering after a newer POST does not overwrite the signal', () => {
       const fromPost = cartOf(line('A', 100), line('B', 200));
       service.loadCart().subscribe(); // seq 1
