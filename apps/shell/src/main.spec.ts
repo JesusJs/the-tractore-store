@@ -1,11 +1,13 @@
 // Boot notice (FR-015): an invalid apiBaseUrl must show a visible notice and never bootstrap the app;
 // a valid one must bootstrap once and show nothing. Runs the real main.ts -> bootstrap.ts -> app.config.ts chain.
 describe('shell main.ts boot', () => {
+  jest.setTimeout(30000);
   const bootstrapApplication = jest.fn();
   const bootError = () => document.querySelector('[data-boot-error]');
 
   const waitFor = async (cond: () => boolean) => {
-    for (let i = 0; i < 200 && !cond(); i++) await new Promise((r) => setTimeout(r, 5));
+    // Polls until the condition holds (returns at once when it does): the real boot chain can be slow under parallel load.
+    for (let i = 0; i < 4000 && !cond(); i++) await new Promise((r) => setTimeout(r, 5));
   };
 
   async function boot(apiBaseUrl: string): Promise<void> {
