@@ -50,7 +50,7 @@ Los errores llegan ya como `ApiError` (interceptor de la 002); el servicio solo 
 | `mfe_checkout` carrito | `loadCart`, `removeFromCart`, `cart()` | `ds-alert` no bloqueante. |
 | `mfe_checkout` checkout | `loadCart`, `placeOrder` | `ds-alert`; 409 `CART_EMPTY` refresca; tras el recibo navega a `thanks` con `state { clearIncomplete: true }` solo si `cartCount() > 0`. |
 | `mfe_checkout` thanks | `getOrder`, `loadCart`, `cartCount()` | `ds-alert`; aviso solo con `state.clearIncomplete` y líneas aún en el carrito. |
-| `mfe_checkout` guard | `ensureLoaded()` | Error de carga ⇒ trata el carrito como vacío (redirige a explore). |
+| `mfe_checkout` guard | `ensureLoaded()` | Error de carga ⇒ deja pasar (no prueba que esté vacío); la página vuelve a cargar y muestra el `ds-alert` (review 003). Carrito vacío ⇒ `UrlTree` a explore. |
 
 ## Compatibilidad
 
