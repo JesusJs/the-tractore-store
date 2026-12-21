@@ -70,10 +70,17 @@ describe('cartNotEmptyGuard (H1: the cart lives on the server)', () => {
     expectRedirectToExplore(out.result);
   });
 
-  it('load error => treated as empty (UrlTree to /mfe_explore)', () => {
+  it('review #10: load error => lets the user in (the page reloads the cart and shows the ds-alert)', () => {
     const out = runGuard();
     http.expectOne({ method: 'GET', url: CART_URL }).flush({ code: 'INTERNAL', message: 'x' }, { status: 500, statusText: 'x' });
-    expectRedirectToExplore(out.result);
+    expect(out.result).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('review #10: network failure => lets the user in as well', () => {
+    const out = runGuard();
+    http.expectOne({ method: 'GET', url: CART_URL }).error(new ProgressEvent('error'));
+    expect(out.result).toBe(true);
   });
 
   it('already loaded => decides without a GET', () => {

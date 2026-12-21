@@ -7,8 +7,10 @@ import { CheckoutPageComponent } from '../../page/checkout/checkout.component';
 /**
  * The cart lives on the server, so a reload or a direct link finds it unloaded:
  * load it (sharing any request already in flight) before deciding. A load
- * error is treated as an empty cart. With nothing to buy it returns a `UrlTree`
- * to explore, so the router itself redirects (no imperative `navigate`).
+ * error does not prove the cart is empty, so the guard lets the user in: the
+ * page loads the cart again and shows the error in a `ds-alert`. With an empty
+ * cart it returns a `UrlTree` to explore, so the router itself redirects (no
+ * imperative `navigate`).
  */
 export const cartNotEmptyGuard: CanActivateFn = (): Observable<boolean | UrlTree> => {
   const cartService = inject(CartService);
@@ -16,7 +18,7 @@ export const cartNotEmptyGuard: CanActivateFn = (): Observable<boolean | UrlTree
 
   return cartService.ensureLoaded().pipe(
     map((cart) => cart.totalItems > 0),
-    catchError(() => of(false)),
+    catchError(() => of(true)),
     map((notEmpty) => notEmpty || router.createUrlTree(['/mfe_explore']))
   );
 };
