@@ -1,4 +1,5 @@
 import { ApiBaseUrlConfigError } from './api-base-url';
+import { HttpErrorResponse } from '@angular/common/http';
 import { showBootError } from './boot-error';
 
 describe('showBootError', () => {
@@ -29,6 +30,13 @@ describe('showBootError', () => {
       expect(console.error).toHaveBeenCalledWith(err);
     }
   );
+
+  it('an HTTP error is logged with status, code and traceId only (no url, headers or body)', () => {
+    const err = new HttpErrorResponse({ status: 500, url: 'http://api.test/x?k=secret', error: { code: 'INTERNAL_ERROR', message: 'm', traceId: 't-2' } });
+    showBootError(err, doc);
+    expect(console.error).toHaveBeenCalledWith('[boot]', 500, 'INTERNAL_ERROR', 't-2');
+    expect(JSON.stringify((console.error as jest.Mock).mock.calls)).not.toContain('secret');
+  });
 
   it('does not create nodes from an HTML message', () => {
     showBootError(new ApiBaseUrlConfigError('<img src=x onerror=alert(1)>'), doc);

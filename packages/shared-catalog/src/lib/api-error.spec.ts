@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { ApiError, parseApiError, toApiError } from './api-error';
+import { ApiError, logHttpError, parseApiError, toApiError } from './api-error';
 
 const valid = { code: 'OUT_OF_STOCK', message: 'No stock', details: { sku: 'x' }, traceId: 'abc123' };
 
@@ -88,5 +88,29 @@ describe('toApiError', () => {
     expect(e).toBeInstanceOf(ApiError);
     expect(e.code).toBe('UNKNOWN');
     expect(toApiError(undefined)).toBeInstanceOf(ApiError);
+  });
+});
+
+describe('logHttpError (review 003: no raw HttpErrorResponse in the console)', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('logs only label, status, code and traceId', () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const err = new HttpErrorResponse({
+      status: 409,
+      url: 'http://api.test/cart?token=secret',
+      headers: new HttpHeaders({ Authorization: 'Bearer secret' }),
+      error: { code: 'OUT_OF_STOCK', message: 'No stock', traceId: 't-1' },
+    });
+    logHttpError('ctx', err);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith('ctx', 409, 'OUT_OF_STOCK', 't-1');
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('secret');
+  });
+
+  it('uses UNKNOWN and an empty traceId for foreign errors', () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    logHttpError('ctx', new Error('boom'));
+    expect(spy).toHaveBeenCalledWith('ctx', 0, 'UNKNOWN', '');
   });
 });

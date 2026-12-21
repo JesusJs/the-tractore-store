@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ProductService, Recommendation } from '@the-tractor-store/shared-catalog';
+import { ProductService, Recommendation, logHttpError } from '@the-tractor-store/shared-catalog';
 import { ButtonComponent } from '@the-tractor-store/ts-design-system';
 
 @Component({
@@ -24,7 +24,7 @@ export class RecommendationsComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        console.error('Error fetching recommendations:', err);
+        logHttpError('Error fetching recommendations:', err);
         this.isLoading.set(false);
       }
     });
