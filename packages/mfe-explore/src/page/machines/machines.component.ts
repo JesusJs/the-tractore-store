@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ApiError, CatalogService, CartService, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
+import { ApiError, CatalogService, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
 import { Tractor } from '@the-tractor-store/shared-catalog';
 import { AlertComponent, ProductCardComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
 
@@ -19,7 +19,6 @@ export class MachinesComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private catalogService = inject(CatalogService);
-  private cartService = inject(CartService);
   private destroyRef = inject(DestroyRef);
   private categoryRequest?: Subscription;
 
@@ -28,12 +27,9 @@ export class MachinesComponent implements OnInit {
   public selectedFilter = signal<string>('all');
   public isLoading = signal(true);
   public error = signal<ApiError | null>(null);
-  /** Set only while the shown error comes from adding to the basket (its 400 means "basket limits"). */
-  private errorFromCartAdd = signal(false);
   protected errorMessage = computed(() => {
     const err = this.error();
-    if (!err) return '';
-    return apiErrorMessage(err, this.errorFromCartAdd() ? { operation: 'cart-add' } : undefined);
+    return err ? apiErrorMessage(err) : '';
   });
 
   public readonly pageTitle = () => {
@@ -62,7 +58,6 @@ export class MachinesComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err: unknown) => {
-        this.errorFromCartAdd.set(false);
         this.error.set(toApiError(err));
         this.isLoading.set(false);
       },
@@ -74,16 +69,6 @@ export class MachinesComponent implements OnInit {
       relativeTo: this.route,
       queryParams: { filter },
       queryParamsHandling: 'merge',
-    });
-  }
-
-  public onAddToCart(event: { id: string; variant: string }): void {
-    this.cartService.addToCart(event.variant).subscribe({
-      next: () => this.error.set(null),
-      error: (err: unknown) => {
-        this.errorFromCartAdd.set(true);
-        this.error.set(toApiError(err));
-      },
     });
   }
 }
