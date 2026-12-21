@@ -198,8 +198,8 @@
 .ts-modal {
   position: relative;
   background: var(--color-surface-elevated);
-  border-radius: 16px;
-  padding: 2rem;
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
   max-width: 520px;
   width: 92%;
   max-height: 80vh;
