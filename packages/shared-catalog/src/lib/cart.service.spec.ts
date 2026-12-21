@@ -381,7 +381,7 @@ describe('CartService (server is the source of truth)', () => {
       req('GET', CART_URL).flush(cartOf(line('A', 100, 2), line('B', 250)));
     };
 
-    it('builds items from the server cart, untouched, typed as OrderRequestBody', () => {
+    it('review #4: items carry only variantId and quantity (the backend ignores the rest)', () => {
       loadTwoLines();
       service.placeOrder(payload).subscribe();
 
@@ -389,8 +389,8 @@ describe('CartService (server is the source of truth)', () => {
       expect(r.request.body).toEqual({
         ...payload,
         items: [
-          { productId: 'p-A', variantId: 'A', productName: 'Tractor A', variantName: 'A', price: 100, quantity: 2, image: 'A.png' },
-          { productId: 'p-B', variantId: 'B', productName: 'Tractor B', variantName: 'B', price: 250, quantity: 1, image: 'B.png' },
+          { variantId: 'A', quantity: 2 },
+          { variantId: 'B', quantity: 1 },
         ],
       });
       expect('extraPickups' in r.request.body).toBe(false);
@@ -492,6 +492,11 @@ describe('CartService (server is the source of truth)', () => {
       service.getOrder('o-1').subscribe((o) => (got = o));
       req('GET', `${ORDER_URL}/o-1`).flush(receipt);
       expect(got).toEqual(receipt);
+    });
+
+    it('review #3: getOrder encodes the id (no path traversal or query injection)', () => {
+      service.getOrder('../cart?x=1').subscribe();
+      req('GET', `${ORDER_URL}/..%2Fcart%3Fx%3D1`).flush(receipt);
     });
   });
 

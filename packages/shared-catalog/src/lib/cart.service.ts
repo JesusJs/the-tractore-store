@@ -94,8 +94,9 @@ export class CartService {
   }
 
   /**
-   * Place the order with the lines of the server cart (sent as received; the
-   * backend only uses `variantId` and `quantity`). The backend does not empty
+   * Place the order with the lines of the server cart. Only `variantId` and
+   * `quantity` are sent: the backend ignores the rest and takes price and
+   * names from its catalog (api-contract, ADR 0011). The backend does not empty
    * the basket on `POST /orders`, so after the 201 the lines are removed one by
    * one; a failing `DELETE` never hides the receipt (non-atomic, see ADR 0005).
    */
@@ -106,15 +107,7 @@ export class CartService {
       const body: OrderRequestBody = {
         ...rest,
         ...(extraPickups && extraPickups.length > 0 ? { extraPickups: extraPickups.join(', ') } : {}),
-        items: lines.map((item) => ({
-          productId: item.productId,
-          variantId: item.variantId,
-          productName: item.productName,
-          variantName: item.variantName,
-          price: item.price,
-          quantity: item.quantity,
-          image: item.image,
-        })),
+        items: lines.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
       };
       const skus = lines.map((item) => item.variantId);
 
@@ -134,7 +127,7 @@ export class CartService {
 
   /** Get a saved order by ID */
   getOrder(id: string): Observable<OrderReceipt> {
-    return this.http.get<OrderReceipt>(`${this.orderUrl}/${id}`, CREDS);
+    return this.http.get<OrderReceipt>(`${this.orderUrl}/${encodeURIComponent(id)}`, CREDS);
   }
 
   /** Sequential and tolerant: one failing `DELETE` does not stop the others. */

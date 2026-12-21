@@ -21,7 +21,7 @@ Los tipos de red ya existen en `packages/shared-catalog/src/models/catalog.model
 ```text
 OrderRequestBody = Omit<OrderPayload, 'extraPickups' | 'items'> & {
   extraPickups?: string            // "a, b" o ausente (el contrato lo recibe como texto)
-  items: OrderPayloadItem[]
+  items: OrderRequestItem[]       // Pick<OrderPayloadItem, 'variantId' | 'quantity'> (review 003 #4)
 }
 ```
 
