@@ -17,7 +17,7 @@
 ### Session 2026-12-20
 
 - Q: ¿Qué se hace con el carrito que versiones anteriores guardaron en el navegador? → A: Se descarta; el servidor es la única fuente de verdad.
-- Q: ¿Qué entrega esta spec de FR-009 de la 002? → A: Solo los errores 404/409 al añadir desde la tarjeta de explore. El deshabilitado previo "Out of stock" se difiere con fila fechada en `TESTING.md` (2026-12-30).
+- Q: ¿Qué entrega esta spec de FR-009 de la 002? → A: **Nada: FR-009 queda cerrado como «no aplica según la guía»** (decisión del autor, 2026-12-20). Añadir al carrito vive en decide (según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 2, Fase 3, «El AddToCart del decide dispara el evento», y Sesión 1, Fase 6, `ts-product-card` con y sin precio); la tarjeta de explore solo muestra el producto. Se retira de la US3 el manejador de añadir de explore (antes se pensaba entregar solo los errores 404/409 en la tarjeta y diferir el «Out of stock» al 2026-12-30).
 - Q: ¿Cómo se vacía el carrito del servidor tras el pedido, si `POST /orders` no lo hace? → A: El front quita las líneas una a una tras el 201. No es atómico y se documenta. Issue creado: [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20) («`POST /orders` debe vaciar el carrito en la misma transacción»); esta spec no toca el backend.
 - Q: ¿Qué recomienda la ADR sobre el dueño del estado del carrito? → A: `CartService` en `shared-catalog` como único dueño; `CartStore` en `mfe-checkout` con eventos tipados queda como alternativa descartada, con sus tradeoffs. Estado de la ADR: «Propuesta, pendiente del visto bueno del mentor en el PR» (principio IV).
 
@@ -58,7 +58,9 @@ El equipo deja decidido y documentado dónde vive el estado del carrito y cómo 
 
 ---
 
-### User Story 3 - Errores 404/409 al añadir desde la tarjeta de explore (Priority: P2)
+### User Story 3 - ~~Errores 404/409 al añadir desde la tarjeta de explore~~ (Priority: P2) — **RETIRADA el 2026-12-20: no aplica según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 2, Fase 3, «El AddToCart del decide dispara el evento», y Sesión 1, Fase 6, `ts-product-card` con y sin precio**
+
+> Los errores 404/409/400 de `POST /cart/items` siguen cubiertos donde sí se añade: la página de producto de decide (US1, T018/T024, y Q6 en el navegador). El texto siguiente se conserva como histórico.
 
 Desde el listado de `mfe-explore`, al pulsar añadir en una tarjeta, la persona ve un aviso claro si la variante no existe (404 `VARIANT_NOT_FOUND`) o no hay existencias (409 `OUT_OF_STOCK`).
 
@@ -130,7 +132,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **FR-006**: Tras un pedido con éxito (201), el sistema MUST quitar del carrito del servidor las líneas una a una (`DELETE /cart/items/{sku}`) y dejar vacío el mostrado, porque el backend no lo vacía en `POST /orders` y no hay endpoint de vaciado. El proceso no es atómico: un fallo en el vaciado se avisa sin ocultar el recibo, y la limitación se documenta con el enlace al issue del backend [#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20).
 - **FR-007**: El pedido MUST construirse a partir del carrito del servidor, con las líneas tal como las devuelve (el backend ignora precio y nombres y usa SKU y cantidad).
 - **FR-008**: El contador del encabezado MUST reflejar `totalItems` del servidor y actualizarse al añadir, quitar y hacer el pedido.
-- **FR-009**: La tarjeta de producto de `mfe-explore` MUST mostrar al usuario los errores 404 `VARIANT_NOT_FOUND` y 409 `OUT_OF_STOCK` del alta en carrito (cierra FR-009 de la 002 en esa parte). El deshabilitado previo «Out of stock» queda fuera de esta spec.
+- **FR-009** *(RETIRADO el 2026-12-20)*: ~~La tarjeta de producto de `mfe-explore` MUST mostrar los errores 404/409 del alta en carrito~~. No aplica según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 2, Fase 3, «El AddToCart del decide dispara el evento», y Sesión 1, Fase 6, `ts-product-card` con y sin precio: añadir al carrito vive en decide; el listado de explore no añade. Cierra también FR-009 de la 002 como «no aplica».
 - **FR-010**: El estado del carrito MUST tener un único dueño, decidido en una ADR con alternativas (`CartService` compartido en `shared-catalog` frente a `CartStore` en `mfe-checkout` con eventos tipados), tradeoffs, recomendación y decisión. La ADR recomienda `CartService` en `shared-catalog` como único dueño y recoge `CartStore` con eventos tipados como alternativa descartada con sus tradeoffs; nace con estado «Propuesta, pendiente del visto bueno del mentor en el PR» (principio IV).
 - **FR-011**: La decisión de FR-010 MUST registrarse en `docs/cumplimiento-guia.md` y, si cambia la constitución, proponer su enmienda versionada.
 - **FR-012**: El formulario de checkout y el modal de tiendas MUST existir una sola vez; `page/checkout` y `remote-entry/entry.component` comparten esa implementación (o una sustituye a la otra).
@@ -138,7 +140,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **FR-014**: El modal de tiendas MUST conservar `role="dialog"`, `aria-modal` y cierre con Escape.
 - **FR-015**: Las 4 apps y sus `main.ts` MUST tener tests que cubran el aviso de arranque con URL inválida y su ausencia con URL válida.
 - **FR-016**: Las fronteras de Nx MUST seguir verificándose con `nx lint` sin relajar `depConstraints`; los MFEs no dependen entre sí.
-- **FR-017**: Todo lo diferido MUST quedar con fila fechada en `TESTING.md` o `docs/cumplimiento-guia.md`, y se retiran las filas cerradas por esta spec (issue #1, errores de FR-009, checkout duplicado, #13, `console.log` del encabezado). La fila del deshabilitado «Out of stock» en la tarjeta de explore se conserva, acotada a ese punto, con fecha 2026-12-30.
+- **FR-017**: Todo lo diferido MUST quedar con fila fechada en `TESTING.md` o `docs/cumplimiento-guia.md`, y se retiran las filas cerradas por esta spec (issue #1, errores de FR-009, checkout duplicado, #13, `console.log` del encabezado). La fila del deshabilitado «Out of stock» en la tarjeta de explore **se retira**: FR-009 de la 002 queda cerrado como «no aplica según la guía» (2026-12-20).
 - **FR-018**: Cada comportamiento nuevo o modificado MUST llevar su test escrito antes del código (principio III), con `HttpTestingController` por endpoint (método, URL, `withCredentials`), y la cobertura de los proyectos tocados MUST NOT bajar.
 
 ### Key Entities *(include if feature involves data)*
@@ -165,7 +167,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 
 - **Backend**: ya entrega los 4 endpoints de carrito (spec 005 del backend, contrato del 2026-12-04); no hay cambios de backend en esta spec. No existe endpoint para cambiar cantidad ni restar: solo sumar una unidad y quitar la línea completa, y la interfaz actual ya ofrece solo esas dos acciones.
 - **Carrito local previo**: el carrito guardado en el navegador por versiones anteriores se descarta (la demo no tiene login ni datos a conservar); el servidor es la única fuente.
-- **FR-009 de la 002**: esta spec entrega los errores 404/409 al añadir desde la tarjeta. El deshabilitado «Out of stock» previo queda fuera: el listado no trae stock y exigiría una petición de inventario por producto (deuda fechada 2026-12-30 en `TESTING.md`).
+- **FR-009 de la 002**: cerrado como «no aplica» (según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 2, Fase 3, «El AddToCart del decide dispara el evento», y Sesión 1, Fase 6, `ts-product-card` con y sin precio); no hay deuda fechada por este punto.
 - **Vaciado tras pedido**: se hace quitando las líneas del carrito del servidor una a una tras el 201, porque no hay endpoint de vaciado y no es atómico. Issue creado: [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20) («`POST /orders` debe vaciar el carrito en la misma transacción»); esta spec no modifica el backend.
 - **ADR**: la ADR recomienda `CartService` en `shared-catalog`, queda «Propuesta, pendiente del visto bueno del mentor en el PR» y, como ajusta lo dicho en el principio IV de la constitución, se propone su enmienda versionada si se acepta.
 - **Mensajes**: en inglés, como la interfaz actual.

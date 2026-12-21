@@ -5,7 +5,7 @@ Guía de validación (no de implementación). Referencias: [contracts/cart-servi
 ## Prerrequisitos
 
 - Node de `.nvmrc` (22) y pnpm de `packageManager` (10): `pnpm install --frozen-lockfile`.
-- Para los escenarios manuales (Q3–Q6): backend del repo hermano `the-tractor-store-backend-java` en `http://localhost:5271` (arranque según su README; no se asume aquí). Los tests automáticos **no** necesitan backend.
+- Para los escenarios manuales (Q1–Q8, y el guion `evidencia/manual-checks.cjs`): backend del repo hermano `the-tractor-store-backend-java` en `http://localhost:5271` (arranque según su README; no se asume aquí). Los tests automáticos **no** necesitan backend.
 - `apiBaseUrl` local ya es `http://localhost:5271` (`src/environments/environment.ts`).
 
 ## A. Automático (sin backend)
@@ -46,10 +46,10 @@ Servir las cuatro apps: `pnpm nx run-many -t serve --projects="shell,mfe_explore
 | Q1 | Precio real (US1-1, SC-001) | Explore → producto con `AU-07-YE` → añadir → ver carrito | Línea con **5000** (no 4000); total coincide con el recibo del pedido |
 | Q2 | Persistencia (US1-2, SC-002) | Con líneas en el carrito: recargar y abrir otra pestaña (misma sesión) | Mismo contenido y contador, sin `localStorage` (DevTools → Application: sin `tractor_cart`, aunque se haya creado a mano antes de recargar: se borra al arrancar) |
 | Q3 | Quitar (US1-3) | Quitar una de varias líneas | Las demás intactas; totales del servidor |
-| Q4 | Sesión nueva | Borrar cookies del sitio, recargar | Carrito vacío sin error; una sola cookie `ts_session` y **un solo** `GET /api/v1/cart` al arrancar (Network; verifica H10/R3) |
+| Q4 | Sesión nueva | Borrar cookies del sitio, recargar | Carrito vacío sin error; **una sola sesión** (una cookie `ts_session` y un solo `Set-Cookie`). Los `GET /api/v1/cart` que coinciden en vuelo se comparten; la página de carrito refresca al entrar a propósito, así que en `/mfe_checkout…` se ven 2 `GET` (encabezado + página) y en explore/decide 1 (verifica H10/R3) |
 | Q5 | Pedido (US1-5) | Checkout completo con tienda válida | Recibo con el total visto; carrito y contador a 0; `GET /api/v1/cart` vacío |
-| Q6 | Errores en explore (US3) | Forzar 404/409 (p. ej. añadir una variante sin stock o con SKU inexistente vía red bloqueada/DevTools) | `ds-alert` con texto y `traceId`; el contador no cambia; se cierra con la ✕ y al añadir otro con éxito |
-| Q7 | Límite | Añadir una misma variante 100 veces (o 51 SKUs) | Aviso de límite comprensible, no el texto técnico |
+| Q6 | Errores al añadir (decide; explore no añade, según la guía) | En la página de producto, forzar 404/409 (variante sin stock como `CL-01-GY`, o SKU inexistente reescribiendo el cuerpo de `POST /cart/items` en DevTools) | `ds-alert` con texto y `traceId`; el contador no cambia; se cierra con la ✕ y al añadir otro con éxito |
+| Q7 | Límite | Añadir una misma variante 100 veces (o 51 SKUs) | Aviso de límite comprensible, no el texto técnico. **Limitación de los datos dev:** con stock máx. 10 (acumulado) y 47 variantes no es alcanzable; se verifica con el test unitario y con un 400 simulado en el navegador (Q7b del guion) |
 | Q8 | Servidor caído | Parar el backend y recargar `/mfe_checkout` | Carrito vacío con aviso no bloqueante, nunca pantalla en blanco; el contador del encabezado queda en 0 sin aviso |
 
 ## C. Arranque suelto de `mfe_checkout` (US4)
@@ -71,5 +71,5 @@ En `packages/mfe-checkout/src/environments/environment.ts` poner `apiBaseUrl: ''
 ## E. Documentación (FR-010, FR-011, FR-017)
 
 - Existe `docs/adr/0005-estado-del-carrito.md` con estado «Propuesta, pendiente del visto bueno del mentor en el PR», alternativas, tradeoffs y recomendación.
-- `docs/cumplimiento-guia.md` y `TESTING.md`: filas cerradas retiradas (issue #1, 404/409, checkout duplicado, #13, `console.log`); la fila del «Out of stock» previo conservada con fecha 2026-12-30; cifras de cobertura **medidas tras ejecutar** `test --configuration=ci`.
+- `docs/cumplimiento-guia.md` y `TESTING.md`: filas cerradas retiradas (issue #1, 404/409, checkout duplicado, #13, `console.log`); FR-009 de la 002 cerrado como «no aplica» (sin fila); cifras de cobertura **medidas tras ejecutar** `test --configuration=ci`.
 - El issue del backend es [JesusJs/the-tractor-store-backend-java#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20); está citado en la fila de deuda del vaciado no atómico (`TESTING.md` y `docs/cumplimiento-guia.md`).
