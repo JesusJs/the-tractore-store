@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
 import { ProductCardComponent } from './product-card.component';
 
-// The card only shows a product (with its price); adding to the basket lives in decide (guide, Session 1 Phase 6 /
-// Session 2 Phase 3), so the card has no add-to-basket output, method or button.
+// The card only shows a product (with its price); adding to the basket lives in decide (guide, Session 1 Phase 9, Tractor
+// Store milestone; ts-product-card "with and without price": Session 1 Phase 5), so the card has no add-to-basket API.
 describe('ProductCardComponent', () => {
   let component: ProductCardComponent;
   let fixture: ComponentFixture<ProductCardComponent>;
@@ -49,6 +49,7 @@ describe('ProductCardComponent', () => {
     const own = Object.getOwnPropertyNames(component);
     expect(own).not.toContain('addToCart');
     expect(own).not.toContain('selectedVariant');
+    expect(own).not.toContain('variants');
     expect(Object.getOwnPropertyNames(ProductCardComponent.prototype)).not.toContain('onAddToCartClick');
   });
 });

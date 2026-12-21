@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MachinesComponent } from './machines.component';
 import { provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
 
-// Adding to the basket lives in decide (guide, Session 2, Phase 3); explore only lists products.
+// Adding to the basket lives in decide (guide, Session 1, Phase 9, Tractor Store milestone); explore only lists products.
 describe('MachinesComponent', () => {
   let fixture: ComponentFixture<MachinesComponent>;
   let ctrl: HttpTestingController;

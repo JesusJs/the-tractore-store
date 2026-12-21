@@ -16,6 +16,5 @@ export class ProductCardComponent {
   brand = input<string>('Tractor Store');
   price = input.required<number>();
   image = input<string>('');
-  variants = input<string[]>([]);
   description = input<string>('');
 }
