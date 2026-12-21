@@ -64,6 +64,21 @@ Chrome real con Playwright (`channel: 'chrome'`) contra el backend dev en `http:
 | T035-4 Modal con teclado | **PASS** | Foco dentro del diálogo, `aria-modal=true`, Escape cierra, el foco vuelve a «CHOOSE A STORE» |
 | T035-5 Enlace a explore | **PASS** | `/mfe_explore/machines` → `/mfe_checkout` (limitación aceptada) |
 
+### Repetición tras la review 003 #4 (2026-12-20)
+
+El #4 cambió el cuerpo de `POST /orders` (solo `variantId` y `quantity` por línea), así que se repitieron contra el backend dev (`localhost:5271`, perfil dev) los casos que crean un pedido. Shell y remotes con `nx serve shell --devRemotes=…`; se pararon al terminar.
+
+| Caso | Resultado | Evidencia |
+|---|---|---|
+| Q5 Pedido (guion, shell) | **PASS** | Total visto `$6,050.00` = total del recibo; `POST /orders` → `DELETE /cart/items/AU-07-YE`; servidor con 0 líneas, contador 0, sin aviso de vaciado incompleto |
+| T035-2 Pedido suelto (guion, `:4203`) | **PASS** (con otro SKU) | `POST /orders` → recibo `$1,210.00`; `GET /orders/{id}` del backend: `total=1210`, `storeId=store-a`, mismo id |
+| Comprobación aparte del 201 y del cuerpo (shell, 2 unidades de `AU-01-SI`) | **PASS** | `POST /orders` → **201** con `Location: /api/v1/orders/{id}`; cuerpo enviado `{"firstName":"Test","lastName":"Playwright","storeId":"store-a","items":[{"variantId":"AU-01-SI","quantity":2}]}`; `GET /orders/{id}` → 200 con `total=2420` y precio 1000 por unidad (lo pone el backend); carrito del servidor vacío después |
+
+Notas:
+- El guion original no comprueba el código 201 ni el cuerpo de la petición; esas dos cosas salen de la comprobación aparte (script de un solo uso, no versionado).
+- La primera ejecución de T035-2 falló por datos, no por el cambio: `AU-07-YE` se quedó **sin stock** en el backend dev (Q5 consumió la última unidad; el stock es finito) y `POST /cart/items` daba 409 `OUT_OF_STOCK`. T035-2 se repitió con una copia del guion en la que el SKU es `AU-01-SI` (stock 10); el guion versionado sigue usando `AU-07-YE`, así que para volver a ejecutarlo hay que reponer el stock en el backend dev o cambiar el SKU.
+- Los pedidos de prueba (2 del guion, 1 de la comprobación aparte) quedaron en el backend dev.
+
 ## Siguientes pasos de cobertura (propuesta, por confirmar)
 
 El agregado (90,3 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
