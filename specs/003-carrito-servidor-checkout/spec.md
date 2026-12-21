@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "F3 del front: carrito contra el backend y limpieza del checkout. Alcance: (1) el carrito deja de ser solo local y usa la API de carrito del backend (cookie ts_session, withCredentials), con los errores mostrados por ApiError y ds-alert como en la F2; cierra el issue #1; (2) decidir CartService vs CartStore como fuente única del estado del carrito y registrarlo en un ADR con alternativas y tradeoffs; (3) FR-009 diferido de la 002: el botón de añadir en la tarjeta de explore muestra los errores 404/409 al usuario; (4) eliminar la duplicación del checkout (entry.component vs checkout.component: formulario y modal de tiendas), diferida de la 002 como T011/T025 y hallazgo #8, sin romper el arranque standalone del MFE; (5) hallazgo #13 diferido: tests de arranque. Fuera de alcance: MSW y Playwright (F4), migración de Angular y Nx, despliegue. La rama sale de 002-errores-url-lint porque depende de su código."
 
@@ -36,7 +36,7 @@ Una persona añade tractores al carrito, ve el precio real de cada variante, rec
 1. **Given** un carrito vacío, **When** la persona añade una variante, **Then** el carrito (página y contador del encabezado) muestra la línea con el precio real de la variante que devuelve el servidor.
 2. **Given** un carrito con líneas, **When** recarga la página o abre otra pestaña con la misma sesión, **Then** ve el mismo contenido sin depender del almacenamiento del navegador.
 3. **Given** un carrito con varias líneas, **When** quita una, **Then** las demás no cambian y el total se recalcula con lo que devuelve el servidor.
-4. **Given** una petición de carrito que falla (404, 409, 400, 500 o red), **When** la persona intenta añadir o quitar, o cargar el carrito en las pantallas de carrito y checkout, **Then** ve un `ds-alert` con el mensaje y el `traceId`, y el carrito mostrado no cambia. La carga inicial del contador del encabezado falla en silencio a propósito (el contador queda en 0).
+4. **Given** una petición de carrito que falla (404, 409, 400, 500 o red), **When** la persona intenta añadir o quitar, o cargar el carrito en las pantallas de carrito y checkout, o añadir desde la página de producto de decide, **Then** ve un `ds-alert` con el mensaje y el `traceId`, y el carrito mostrado no cambia. La carga inicial del contador del encabezado falla en silencio a propósito (el contador queda en 0).
 5. **Given** un carrito con líneas, **When** hace el pedido con éxito, **Then** el carrito (servidor y pantalla) queda vacío y el recibo coincide con el total que veía.
 6. **Given** que el backend omite líneas cuyo SKU ya no está en el catálogo, **When** se carga el carrito, **Then** esas líneas no aparecen ni cuentan en el contador.
 
@@ -127,7 +127,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **FR-001**: El sistema MUST obtener el contenido del carrito de `GET /cart`, añadir con `POST /cart/items` (una unidad por llamada) y quitar con `DELETE /cart/items/{sku}`, siempre con `withCredentials` y con la URL base de los tokens.
 - **FR-002**: El sistema MUST mostrar precio, cantidades, subtotal, impuesto y total tal como los devuelve el servidor, sin recalcularlos ni aplicar precios "desde".
 - **FR-003**: El sistema MUST NOT usar el almacenamiento del navegador como fuente de verdad del carrito; el contenido sobrevive a recargar y a abrir otra pestaña por la sesión del servidor.
-- **FR-004**: El sistema MUST convertir toda respuesta fallida de las operaciones de carrito en un `ApiError` y mostrarlo con `ds-alert` (mensaje y `traceId`) en cada pantalla que las dispare: al añadir en explore y decide; al quitar y al cargar en carrito y checkout. La carga inicial del contador del encabezado falla en silencio a propósito.
+- **FR-004**: El sistema MUST convertir toda respuesta fallida de las operaciones de carrito en un `ApiError` y mostrarlo con `ds-alert` (mensaje y `traceId`) en cada pantalla que las dispare: al añadir en decide; al quitar y al cargar en carrito y checkout. La carga inicial del contador del encabezado falla en silencio a propósito.
 - **FR-005**: Un error de cualquier operación de carrito MUST dejar el carrito mostrado sin cambios.
 - **FR-006**: Tras un pedido con éxito (201), el sistema MUST quitar del carrito del servidor las líneas una a una (`DELETE /cart/items/{sku}`) y dejar vacío el mostrado, porque el backend no lo vacía en `POST /orders` y no hay endpoint de vaciado. El proceso no es atómico: un fallo en el vaciado se avisa sin ocultar el recibo, y la limitación se documenta con el enlace al issue del backend [#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20).
 - **FR-007**: El pedido MUST construirse a partir del carrito del servidor, con las líneas tal como las devuelve (el backend ignora precio y nombres y usa SKU y cantidad).
@@ -158,7 +158,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 
 - **SC-001**: En los 23 productos, el precio por línea y el total del carrito coinciden con los del recibo del pedido (0 diferencias; hoy fallan 7 productos).
 - **SC-002**: Un carrito con líneas es idéntico tras recargar y en una segunda pestaña de la misma sesión (100 % de los casos de prueba).
-- **SC-003**: Todo fallo simulado (404, 409, 400, 500, red) en añadir (explore y decide), quitar, pedir y cargar (carrito y checkout) muestra un aviso con `traceId` cuando el servidor lo envía, y el carrito no cambia (100 % de los casos de prueba). La carga del contador del encabezado falla en silencio por diseño.
+- **SC-003**: Todo fallo simulado (404, 409, 400, 500, red) en añadir (decide), quitar, pedir y cargar (carrito y checkout) muestra un aviso con `traceId` cuando el servidor lo envía, y el carrito no cambia (100 % de los casos de prueba). La carga del contador del encabezado falla en silencio por diseño.
 - **SC-004**: Existe una sola implementación del formulario de checkout y del modal de tiendas, y el pedido funciona igual arrancando el MFE suelto y dentro del shell.
 - **SC-005**: Una ADR documenta la decisión del estado del carrito con al menos dos alternativas y sus tradeoffs.
 - **SC-006**: Los cuatro `main.ts` tienen test de arranque; `lint`, `test` y `build` en verde en todos los proyectos y cobertura agregada sin bajar del 79,8 % de líneas.

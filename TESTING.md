@@ -7,7 +7,7 @@ tras limitar la cobertura a código fuente (`collectCoverageFrom` en `jest.prese
 
 | Tipo | Herramienta | Dónde | Estado |
 |---|---|---|---|
-| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 259 tests en los 6 proyectos (medido 2026-12-20, spec 003) |
+| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 263 tests en los 6 proyectos (medido 2026-12-20, spec 003, tras la review) |
 | Visual / componentes aislados | Storybook 10 | `packages/ts-design-system` | 2 stories (`button`, `alert`); sin Chromatic |
 | E2E | Playwright | `packages/mfe-*-e2e` | Solo la plantilla de Nx; sin flujos reales |
 | Mock de API | MSW | — | No instalado (pendiente) |
@@ -33,15 +33,15 @@ Medida el 2026-12-20 con `pnpm nx run-many -t test --configuration=ci --skip-nx-
 
 | Proyecto | Líneas (antes → ahora) | Ramas (antes → ahora) | Tests (antes → ahora) |
 |---|---|---|---|
-| shared-catalog | 89,3 % → **90,9 %** (181 de 199) | 74,2 % → **92,5 %** (87 de 94) | 99 → 133 |
+| shared-catalog | 89,3 % → **91,1 %** (185 de 203) | 74,2 % → **92,9 %** (92 de 99) | 99 → 139 |
 | shell | 91,3 % → **93,4 %** (43 de 46) | 100 % (0 ramas) | 9 → 15 |
-| ts-design-system | 72,7 % → **91,3 %** (63 de 69) | 58,3 % → **100 %** (11 de 11) | 19 → 22 |
-| mfe-explore | 78,7 % → **85,4 %** (88 de 103) | 50,0 % → 50,0 % (5 de 10) | 14 → 16 |
-| mfe-decide | 73,1 % → **81,7 %** (76 de 93) | 72,4 % → 72,4 % (21 de 29) | 13 → 17 |
-| mfe-checkout | 72,5 % → **95,4 %** (147 de 154) | 67,2 % → **78,5 %** (55 de 70) | 32 → 56 |
-| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **90,0 %** (598 de 664) | 70,5 % (170 de 241) → **83,6 %** (179 de 214) | 186 → **259** |
+| ts-design-system | 72,7 % → **90,5 %** (57 de 63) | 58,3 % → **100 %** (11 de 11) | 19 → 17 |
+| mfe-explore | 78,7 % → **87,4 %** (90 de 103) | 50,0 % → 50,0 % (5 de 10) | 14 → 17 |
+| mfe-decide | 73,1 % → **81,7 %** (76 de 93) | 72,4 % → 72,4 % (21 de 29) | 13 → 18 |
+| mfe-checkout | 72,5 % → **95,4 %** (147 de 154) | 67,2 % → **78,6 %** (55 de 70) | 32 → 57 |
+| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **90,3 %** (598 de 662) | 70,5 % (170 de 241) → **84,0 %** (184 de 219) | 186 → **263** |
 
-Ningún proyecto baja respecto a la línea base y todos superan el 80 % de líneas. `ts-design-system` sube porque se retiró el output de añadir de `ds-product-card` (con sus tests, ver spec 003 T052) y se añadieron tests de la tarjeta y de `registerCustomElements`.
+Ningún proyecto baja respecto a la línea base y todos superan el 80 % de líneas. `ts-design-system` sube porque se retiró el output de añadir de `ds-product-card` (con sus tests, ver spec 003 T052) y se añadieron tests de la tarjeta y de `registerCustomElements`; sus tests bajan de 22 a 17 porque la review 003 #9 eliminó `ds-checkout-store` (sin consumidores) con sus 5 tests.
 **Cómo leer el salto:** una parte es mejora real (tests nuevos de `CartService`, guard, `thanks`, checkout, explore y decide) y otra es efecto de medida: se borró el checkout duplicado (poco cubierto) y los `main.spec.ts` ejecutan `bootstrap.ts`, `app.config.ts` y las rutas de cada app, que ahora cuentan como cubiertas. `shared-catalog` bajó a 88,9 % al reescribir `CartService` (se borró código que estaba cubierto) y se recuperó con tests de `CatalogService.getHome` y de la cabecera `X-Trace-Id`.
 
 ## Pruebas manuales de la spec 003 (2026-12-20)
@@ -66,7 +66,7 @@ Chrome real con Playwright (`channel: 'chrome'`) contra el backend dev en `http:
 
 ## Siguientes pasos de cobertura (propuesta, por confirmar)
 
-El agregado (90,0 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
+El agregado (90,3 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
 
 1. **mfe-explore** (ramas al 50 %): la entrada y el listado con productos.
 2. **mfe-decide** (ramas 72,4 %): recomendaciones con datos y carga del producto desde el resolver.
@@ -91,4 +91,7 @@ El agregado (90,0 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
 | **Aviso intermitente de Jest «A worker process has failed to exit gracefully»** con `run-many -t test --configuration=ci`: no es de la spec 003, ya ocurría en `main` (50f84d7; 2 de 4 ejecuciones de `run-many` lo emitieron, 0 de 12 ejecuciones de un solo proyecto; en esta rama apareció en 1 de 6 ejecuciones de `run-many` sin caché), no aparece al ejecutar un proyecto solo y `--detectOpenHandles` no detectó nada en `shell`, `mfe_decide` ni `mfe_checkout`. Causa sin identificar; los tests pasan | — | 2026-12-30 |
 | URLs de los remotes en producción (hoy en `apps/shell/webpack.prod.config.ts`, no en `environment`) y valor de `apiBaseUrl` de producción (`environment.prod.ts` vacío hasta entonces; ADR 0004) | C6 | 2026-12-30 (por confirmar) |
 | Instalar MSW y escribir E2E reales con Playwright (paso 6 del plan) | — | 2026-12-30 |
+| **CSRF / cookie de sesión (review 003 #5):** el front envía `POST`/`DELETE` con `withCredentials` y sin token anti-CSRF. Pedir al backend (repo `the-tractor-store-backend-java`) confirmar y documentar en `api-contract.md` `SameSite` (el contrato ya dice `Lax`), `Secure` en prod y una lista de orígenes CORS sin `*` con credenciales. Sin cambios en el front | F3 / backend | 2026-12-30 |
+| **Valores fijos en vez de tokens de diseño (review 003 #8):** `cart.component.scss` (17 hex), `checkout.component.scss` (23), `thanks.component.scss` (15) y 4 `style=` inline en `mfe-decide/.../entry.component.html`, más `#c00` en `boot-error.ts`; casi todo es anterior a la 003. En esta spec solo se migró lo nuevo y lo barato (`font-size`, `font-weight`, radio y padding del diálogo). Faltan tokens para `opacity` y para varios colores usados | F5 | 2026-12-30 |
+| Aviso de `build` del shell `NG8113` («ButtonComponent is not used within the template of RecommendationsComponent», `apps/shell/src/components/recommendations/recommendations.component.ts:10`): quitar el import no usado. No es de la 003 y no bloquea | F3 | 2026-12-30 |
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas; `nx migrate`; 6 peers sin cumplir) | — | 2026-12-30 |

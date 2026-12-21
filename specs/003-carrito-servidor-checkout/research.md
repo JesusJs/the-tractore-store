@@ -46,7 +46,7 @@ Fallo de esa carga inicial: **silencioso en el encabezado** (contador en 0); las
 **Hechos**: `POST /orders` no vacía el carrito; no hay endpoint de vaciado; solo `DELETE /cart/items/{sku}` por línea. El 201 ya ocurrió cuando empieza el vaciado.
 
 **Decisión**: `placeOrder(payload)`:
-1. Construye `items` desde `_cart().items` con `{ productId, variantId, productName, variantName, price, quantity, image }` tal como los entregó el servidor (FR-007; el backend solo usa `variantId` y `quantity`). Ya no existe la rama «variantName vacío → variantId vacío».
+1. Construye `items` desde `_cart().items` con solo `{ variantId, quantity }` (FR-007; el backend ignora el resto: api-contract, ADR 0011; cambio de la review #4, antes se enviaban todos los campos). Ya no existe la rama «variantName vacío → variantId vacío».
 2. `POST /orders` (`withCredentials`). Si falla: `ApiError`, carrito intacto. Si el error es 409 `CART_EMPTY`, además se llama `loadCart()` (resultado ignorado) para refrescar y se relanza el error.
 3. Tras 201: `from(skus).pipe(concatMap(sku => remove(sku).pipe(catchError(() => EMPTY))))` — secuencial, tolerante a fallos individuales; el signal queda con lo que el último `DELETE` exitoso devolvió. Se emite el `OrderReceipt` al terminar.
 4. El recibo **nunca se oculta** por un fallo de vaciado (spec, edge case).

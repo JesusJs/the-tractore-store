@@ -112,8 +112,8 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 **Independent Test**: simular a nivel HTTP un 404 y un 409 en `POST /cart/items` y ver texto y `traceId` en el listado con el contador intacto.
 
-- [X] T025 [US3] Test primero en `packages/mfe-explore/src/page/machines/machines.component.spec.ts`: 409 ⇒ `ds-alert` «out of stock» con `traceId` y `cartCount()` igual; 404 ⇒ aviso de variante inexistente; 400 sin `details` ⇒ texto de límites (`{ operation: 'cart-add' }`); cerrar con ✕ lo quita; añadir otro producto con éxito lo quita; el componente **no** llama `loadCart()` (H2); clics repetidos del mismo SKU no duplican peticiones; no hay aviso de carga en explore (la carga del contador es del encabezado y silenciosa, C1). Ver: falla.
-- [X] T026 [US3] `packages/mfe-explore/src/page/machines/machines.component.{ts,html}`: limpiar el aviso al volver a añadir con éxito y al cerrar; pasar `{ operation: 'cart-add' }`; **quitar** la llamada a `loadCart()` («so the guard works»). Ver: T025 pasa y `pnpm nx test mfe_explore`.
+- [X] ~~T025 [US3] Test primero en `packages/mfe-explore/src/page/machines/machines.component.spec.ts`: 409 ⇒ `ds-alert` «out of stock» con `traceId` y `cartCount()` igual; 404 ⇒ aviso de variante inexistente; 400 sin `details` ⇒ texto de límites (`{ operation: 'cart-add' }`); cerrar con ✕ lo quita; añadir otro producto con éxito lo quita; el componente **no** llama `loadCart()` (H2); clics repetidos del mismo SKU no duplican peticiones; no hay aviso de carga en explore (la carga del contador es del encabezado y silenciosa, C1). Ver: falla.~~ **Retirada: su código y tests se revirtieron en T052 (2026-12-20); no está entregada.**
+- [X] ~~T026 [US3] `packages/mfe-explore/src/page/machines/machines.component.{ts,html}`: limpiar el aviso al volver a añadir con éxito y al cerrar; pasar `{ operation: 'cart-add' }`; **quitar** la llamada a `loadCart()` («so the guard works»). Ver: T025 pasa y `pnpm nx test mfe_explore`.~~ **Retirada: su código y tests se revirtieron en T052 (2026-12-20); no está entregada.**
 
 **Checkpoint**: US3 verificable aunque el checkout siga igual.
 
@@ -248,6 +248,15 @@ Task: "T018 casos 404/409/400 en packages/mfe-decide/src/app/remote-entry/entry.
 - **R4** cobertura: medirla en T042 antes de dar por cerrado SC-006.
 
 ## Notes
+
+## Review 003 (2026-12-20) — correcciones
+
+- [X] T055 `CartService.mutate`: libera la clave de `inFlight` en `tap({ complete, error })` antes de que el `complete` llegue a los suscriptores (`finalize` solo para unsubscribe); tests: 3 `addToCart` del mismo SKU encadenados con `concatMap` = 3 `POST` y 3 unidades, reintento tras error, y decide con cantidad 3 y `CartService` real (review #1).
+- [X] T056 `getOrder` con `encodeURIComponent` y `placeOrder` con solo `variantId` y `quantity` (`OrderRequestItem`), con tests (review #3, #4).
+- [X] T057 El guard del checkout deja pasar si la carga falla (la página muestra el `ds-alert`), con tests; `logHttpError` (solo status, code y traceId) en recomendaciones y `boot-error`; comentario obsoleto de `cart.component.ts` (review BAJA).
+- [X] T058 Eliminado `ds-checkout-store` (sin consumidores) con su spec; tokens en lo nuevo y barato de los SCSS; T025/T026 marcadas como retiradas; spec en `Implemented` y sin «explore» en US1-AC4/FR-004/SC-003 (review #6–#9).
+- [X] T059 `TESTING.md`: filas fechadas de CSRF/CORS (2026-12-30, backend) y de valores fijos en SCSS; cifras al día (263 tests, 90,3 % de líneas).
+
 
 - Flujo posterior (lo lanza el usuario, no es una tarea): `/speckit-analyze`, aprobación, `/clear`, `/speckit-implement`; después `/review-spec` (agentes `architecture-reviewer`, `spec-reviewer`, `security-reviewer`), `/pr` y `/log-practica`.
 - `[P]` = archivos distintos y sin dependencia sin terminar. Commit por tarea o grupo lógico.
