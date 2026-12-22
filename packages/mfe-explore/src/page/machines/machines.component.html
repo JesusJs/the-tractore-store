@@ -25,8 +25,8 @@
   <div class="e_CategoryPage__grid">
     @for (product of products(); track product.id) {
     <ds-product-card [id]="product.id" [title]="product.name" [brand]="product.brand" [price]="product.price"
-      [image]="product.image" [variants]="product.variants" [description]="product.description"
-      (addToCart)="onAddToCart($event)" [routerLink]="['/mfe_decide']" [queryParams]="{ id: product.id }" />
+      [image]="product.image" [description]="product.description"
+      [routerLink]="['/mfe_decide']" [queryParams]="{ id: product.id }" />
     }
   </div>
 

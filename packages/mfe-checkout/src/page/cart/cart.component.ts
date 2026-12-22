@@ -23,7 +23,7 @@ export class CartPageComponent implements OnInit {
     this.cartService.loadCart().subscribe({
       next: () => this.isLoading.set(false),
       error: (err: unknown) => {
-        // Non-blocking: the local cart stays visible under the alert.
+        // Non-blocking: the last server cart stays visible under the alert.
         this.error.set(toApiError(err));
         this.isLoading.set(false);
       },

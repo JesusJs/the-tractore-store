@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RecommendationsComponent } from './recommendations.component';
@@ -44,7 +44,8 @@ describe('RecommendationsComponent', () => {
   });
 
   it('should handle error when fetching recommendations', () => {
-    mockProductService.getRecommendations.mockReturnValue(throwError(() => new Error('API Error')));
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockProductService.getRecommendations.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500, url: 'http://x/?k=secret', error: { code: 'INTERNAL_ERROR', message: 'm', traceId: 't-3' } })));
     // recreate component to trigger ngOnInit with new mock return value
     fixture = TestBed.createComponent(RecommendationsComponent);
     component = fixture.componentInstance;
@@ -52,6 +53,9 @@ describe('RecommendationsComponent', () => {
     
     expect(component.recommendations().length).toBe(0);
     expect(component.isLoading()).toBe(false);
+    expect(spy).toHaveBeenCalledWith('Error fetching recommendations:', 500, 'INTERNAL_ERROR', 't-3');
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('secret');
+    spy.mockRestore();
   });
 
   it('should format price correctly', () => {

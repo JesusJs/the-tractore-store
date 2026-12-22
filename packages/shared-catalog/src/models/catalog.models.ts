@@ -71,6 +71,15 @@ export interface OrderPayload {
   items: OrderPayloadItem[];
 }
 
+/** Line actually sent to `POST /orders`: the backend only uses these two fields. */
+export type OrderRequestItem = Pick<OrderPayloadItem, 'variantId' | 'quantity'>;
+
+/** Body actually sent to `POST /orders`: the contract receives `extraPickups` as text ("a, b") or absent. */
+export type OrderRequestBody = Omit<OrderPayload, 'extraPickups' | 'items'> & {
+  extraPickups?: string;
+  items: OrderRequestItem[];
+};
+
 export interface OrderReceiptItem {
   productId: string;
   variantId: string;

@@ -27,7 +27,10 @@
               <p class="e_Cart__itemQty">Qty: {{ item.quantity }}</p>
             </div>
             <div class="e_Cart__itemActions">
-              <span class="e_Cart__itemPrice">{{ formatPrice(item.price * item.quantity) }}</span>
+              <span class="e_Cart__itemPrice">
+                <span class="e_Cart__itemPriceLabel">Unit price</span>
+                {{ formatPrice(item.price) }}
+              </span>
               <ds-button
                 variant="accent"
                 [disabled]="isRemoving(item.variantId)"

@@ -45,6 +45,20 @@ describe('CatalogService', () => {
     req.flush(mockTeasers);
   });
 
+  it('home: renames classic/autonomous teasers and lists Classic Tractors first', () => {
+    const teasers: CategoryTeaser[] = [
+      { id: '1', title: 'x', image: '', filter: 'Autonomous-ones' },
+      { id: '2', title: 'y', image: '', filter: 'Other' },
+      { id: '3', title: 'z', image: '', filter: 'CLASSIC' },
+    ];
+    let got: CategoryTeaser[] = [];
+    service.getHome().subscribe(data => (got = data.teasers));
+    httpMock.expectOne(`${mockCatalogUrl}/home`).flush(teasers);
+
+    expect(got.map(t => t.filter)).toEqual(['classics', 'autonomous', 'Other']);
+    expect(got.map(t => t.title)).toEqual(['Classic Tractors', 'Autonomous Tractors', 'y']);
+  });
+
   it('should get category data and map filters correctly', () => {
     const mockProducts: Tractor[] = [];
     const mockBackendResponse = {

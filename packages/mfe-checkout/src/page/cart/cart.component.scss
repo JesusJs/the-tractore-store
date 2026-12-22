@@ -198,3 +198,10 @@
     position: static;
   }
 }
+
+.e_Cart__itemPriceLabel {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  opacity: 0.7; // no opacity token yet (debt row in TESTING.md)
+}

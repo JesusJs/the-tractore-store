@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CartService } from '@the-tractor-store/shared-catalog';
@@ -16,7 +16,7 @@ interface NavItem {
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
   private cartService = inject(CartService);
 
   public navItems: NavItem[] = [
@@ -28,7 +28,8 @@ export class HeaderComponent {
     return this.cartService.cartCount();
   }
 
-  public toggleCart(): void {
-    console.log('[Header] Cart toggled');
+  ngOnInit(): void {
+    // Silent on purpose (C1): the pages that load the cart show their own alert.
+    this.cartService.loadCart().subscribe({ error: () => undefined });
   }
 }

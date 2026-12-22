@@ -6,7 +6,7 @@
 
 **Status**: Implemented
 
-**Deferred**: T011/T025 and FR-009 to F3 (2026-12-30)
+**Deferred**: T011/T025 to F3 (2026-12-30). **FR-009 closed as «no aplica según la guía» on 2026-12-20 (spec 003)**: adding to the basket lives in decide (según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 1, Fase 9 (Micro-Frontends y Module Federation), hito del Tractor Store, «El AddToCart del decide dispara el evento; el MiniCart del checkout lo escucha y recarga», y Sesión 1, Fase 5 (Storybook y Chromatic), `ts-product-card` «con y sin precio»).
 
 **Input**: User description: "F2 del front (ciclo completo): P1 errores visibles (ApiError tipado, aviso reutilizable, mensajes 404 VARIANT_NOT_FOUND y 409 OUT_OF_STOCK, botón deshabilitado 'Out of stock'), P2 URL de la API por entorno, P3 vaciar eslint.debt.mjs. Fuera de alcance: audit bloqueante, subida de Angular, carrito del servidor (F3), MSW/E2E (F4)."
 
@@ -107,7 +107,7 @@ El equipo quiere que la verificación de estilo y accesibilidad valga lo mismo p
 - **FR-006**: El sistema MUST mantener el estado del carrito sin cambios cuando la operación de añadir o confirmar falla.
 - **FR-007**: El sistema MUST mostrar el `traceId` en el aviso cuando exista, de forma que pueda copiarse o leerse.
 - **FR-008**: El sistema MUST deshabilitar "Add to basket" y mostrar "Out of stock" en la página de producto de `mfe-decide` cuando el inventario indique que no hay existencias, y mantenerlo deshabilitado mientras el inventario carga o si su carga falla, mostrando en el fallo el texto "Availability unavailable" (escenarios 7 y 8).
-- **FR-009** *(APLAZADO a F3, 2026-12-30; fila en `TESTING.md`)*: El sistema MUST deshabilitar "Add to basket" y mostrar "Out of stock" en la tarjeta de producto (`ds-product-card`) de `mfe-explore` cuando el producto esté agotado.
+- **FR-009** *(CERRADO el 2026-12-20 por la spec 003: no aplica según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 1, Fase 9 (Micro-Frontends y Module Federation), hito del Tractor Store, «El AddToCart del decide dispara el evento; el MiniCart del checkout lo escucha y recarga», y Sesión 1, Fase 5 (Storybook y Chromatic), `ts-product-card` «con y sin precio»; ya no hay fila en `TESTING.md`)*: El sistema MUST deshabilitar "Add to basket" y mostrar "Out of stock" en la tarjeta de producto (`ds-product-card`) de `mfe-explore` cuando el producto esté agotado.
 - **FR-010**: Los textos de usuario MUST estar en el mismo idioma que el resto de la interfaz actual (hoy en inglés, p. ej. "Add to basket"; ver Assumptions).
 
 **P2 — URL por entorno**

@@ -3,86 +3,64 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MachinesComponent } from './machines.component';
-import { Observable, of, throwError } from 'rxjs';
-import { ApiError, CartService, provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
+import { provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
 
+// Adding to the basket lives in decide (guide, Session 1, Phase 9, Tractor Store milestone); explore only lists products.
 describe('MachinesComponent', () => {
-  let component: MachinesComponent;
   let fixture: ComponentFixture<MachinesComponent>;
+  let ctrl: HttpTestingController;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const categories = () => ctrl.match((r) => r.url.includes('/categories/'));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MachinesComponent],
-      providers: [
-        provideTestApiBaseUrl(),
-        provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ],
+      providers: [provideTestApiBaseUrl(), provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
-
     fixture = TestBed.createComponent(MachinesComponent);
-    component = fixture.componentInstance;
+    ctrl = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('shows an alert when the cart cannot be loaded', () => {
-    const ctrl = TestBed.inject(HttpTestingController);
-    ctrl.match((r) => r.url.endsWith('/cart')).forEach((r) =>
-      r.flush({ code: 'INTERNAL', message: 'm', traceId: 't-2' }, { status: 500, statusText: 'x' }));
+  it('does not touch the basket: no cart request, no add handler, no add button in the cards', () => {
+    const products = [{ id: 'p1', name: 'T1', brand: 'B', price: 10, image: '', variants: ['v1'], description: 'd' }];
+    categories().forEach((r) => r.flush({ products, availableFilters: ['all'] }));
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('ds-alert')?.textContent).toContain('Something went wrong on our side');
-  });
-});
-
-describe('MachinesComponent errors (review 002 #1, #2)', () => {
-  let fixture: ComponentFixture<MachinesComponent>;
-  let ctrl: HttpTestingController;
-  const el = () => fixture.nativeElement as HTMLElement;
-
-  function setup(addToCart: () => Observable<unknown>) {
-    TestBed.configureTestingModule({
-      imports: [MachinesComponent],
-      providers: [
-        provideTestApiBaseUrl(),
-        provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: CartService, useValue: { loadCart: () => of({}), addToCart } },
-      ],
-    });
-    fixture = TestBed.createComponent(MachinesComponent);
-    ctrl = TestBed.inject(HttpTestingController);
-    fixture.detectChanges();
-  }
-
-  it.each([
-    [404, 'VARIANT_NOT_FOUND', 'This product or variant no longer exists.'],
-    [409, 'OUT_OF_STOCK', 'Not enough stock for this item.'],
-  ])('add to cart failing with %s %s shows the alert with the traceId', (status, code, text) => {
-    setup(() => throwError(() => new ApiError({ status, code, message: 'x', traceId: 't-add' })));
-    ctrl.match((r) => r.url.includes('/categories/')).forEach((r) => r.flush({ products: [], availableFilters: [] }));
-    fixture.detectChanges();
-    fixture.componentInstance.onAddToCart({ id: 'p1', variant: 'v1' });
-    fixture.detectChanges();
-    const alert = el().querySelector('ds-alert');
-    expect(alert?.textContent).toContain(text);
-    expect(alert?.textContent).toContain('t-add');
+    ctrl.expectNone((r) => r.url.endsWith('/cart') || r.url.includes('/cart/'));
+    expect(el().querySelectorAll('ds-product-card')).toHaveLength(1);
+    expect(el().querySelectorAll('ds-product-card button')).toHaveLength(0);
+    expect(Object.getOwnPropertyNames(MachinesComponent.prototype)).not.toContain('onAddToCart');
   });
 
   it('shows an alert (not an empty grid) when the category list fails', () => {
-    setup(() => of({}));
-    ctrl.match((r) => r.url.includes('/categories/')).forEach((r) =>
+    categories().forEach((r) =>
       r.flush({ code: 'INTERNAL', message: 'm', traceId: 't-cat' }, { status: 500, statusText: 'x' }));
     fixture.detectChanges();
     const alert = el().querySelector('ds-alert');
     expect(alert?.textContent).toContain('Something went wrong on our side');
     expect(alert?.textContent).toContain('t-cat');
     expect(el().querySelector('.e_CategoryPage__spinner')).toBeNull();
+  });
+
+  it('a 400 VALIDATION_ERROR while loading the catalog shows the generic text (never the basket-limit one)', () => {
+    categories().forEach((r) =>
+      r.flush({ code: 'VALIDATION_ERROR', message: 'm', traceId: 't-v' }, { status: 400, statusText: 'x' }));
+    fixture.detectChanges();
+    const text = el().querySelector('ds-alert')?.textContent ?? '';
+    expect(text).toContain('The request could not be processed.');
+    expect(text).not.toContain('basket');
+  });
+
+  it('dismissing the alert clears it', () => {
+    categories().forEach((r) => r.flush({ code: 'INTERNAL', message: 'm' }, { status: 500, statusText: 'x' }));
+    fixture.detectChanges();
+    (el().querySelector('ds-alert button[aria-label="Dismiss"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el().querySelector('ds-alert')).toBeNull();
   });
 });
 
@@ -105,7 +83,6 @@ describe('MachinesComponent when the filter changes', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: CartService, useValue: { loadCart: () => of({}) } },
       ],
     });
     fixture = TestBed.createComponent(MachinesComponent);

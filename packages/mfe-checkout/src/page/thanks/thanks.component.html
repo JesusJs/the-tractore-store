@@ -1,4 +1,7 @@
 <section class="e_Thanks">
+  @if (showClearIncomplete()) {
+    <ds-alert severity="warning" message="Your order was placed, but some items are still in your basket." />
+  }
   @if (isLoading()) {
     <div class="e_Thanks__loading">
       <div class="e_Thanks__spinner"></div>

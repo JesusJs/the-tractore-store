@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -16,24 +16,5 @@ export class ProductCardComponent {
   brand = input<string>('Tractor Store');
   price = input.required<number>();
   image = input<string>('');
-  variants = input<string[]>([]);
   description = input<string>('');
-
-  // Signal de doble vía para sincronizar de inmediato la variante seleccionada
-  selectedVariant = model<string>('');
-  
-  // Output moderno con el nuevo generador output() de Angular 17.1+
-  addToCart = output<{ id: string, variant: string }>();
-
-  onAddToCartClick(event: MouseEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    const currentVariant = this.selectedVariant();
-    if (currentVariant) {
-      this.addToCart.emit({
-        id: this.id(),
-        variant: currentVariant
-      });
-    }
-  }
 }

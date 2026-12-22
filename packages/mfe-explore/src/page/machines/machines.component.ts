@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ApiError, CatalogService, CartService, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
+import { ApiError, CatalogService, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
 import { Tractor } from '@the-tractor-store/shared-catalog';
 import { AlertComponent, ProductCardComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
 
@@ -19,7 +19,6 @@ export class MachinesComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private catalogService = inject(CatalogService);
-  private cartService = inject(CartService);
   private destroyRef = inject(DestroyRef);
   private categoryRequest?: Subscription;
 
@@ -46,11 +45,6 @@ export class MachinesComponent implements OnInit {
       this.selectedFilter.set(filter);
       this.loadCategory(filter);
     });
-
-    // Also load the cart so the guard works
-    this.cartService.loadCart().subscribe({
-      error: (err: unknown) => this.error.set(toApiError(err)),
-    });
   }
 
   private loadCategory(filter: string): void {
@@ -75,12 +69,6 @@ export class MachinesComponent implements OnInit {
       relativeTo: this.route,
       queryParams: { filter },
       queryParamsHandling: 'merge',
-    });
-  }
-
-  public onAddToCart(event: { id: string; variant: string }): void {
-    this.cartService.addToCart(event.variant).subscribe({
-      error: (err: unknown) => this.error.set(toApiError(err)),
     });
   }
 }

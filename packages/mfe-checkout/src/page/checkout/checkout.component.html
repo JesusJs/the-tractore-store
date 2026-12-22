@@ -44,19 +44,9 @@
         <ds-button variant="secondary" type="button" (btnClick)="openModal()">CHOOSE A STORE</ds-button>
       </div>
 
-      <div class="e_Checkout__field">
-        <label class="e_Checkout__label" for="checkout-store-id">Store ID</label>
-        <input id="checkout-store-id" type="text" formControlName="storeId" class="e_Checkout__input" placeholder="Select a store above" />
-        @if (checkoutForm.get('storeId')?.pending) {
-          <span class="e_Checkout__hint">Verifying store…</span>
-        }
-        @if (checkoutForm.get('storeId')?.invalid && (checkoutForm.get('storeId')?.dirty || checkoutForm.get('storeId')?.touched) && !checkoutForm.get('storeId')?.pending) {
-          <span class="e_Checkout__error">
-            @if (checkoutForm.get('storeId')?.errors?.['required']) { A valid store is required. }
-            @if (checkoutForm.get('storeId')?.errors?.['invalidStore']) { Unknown store ID. Please choose from the list. }
-          </span>
-        }
-      </div>
+      @if (checkoutForm.get('storeId')?.invalid && (checkoutForm.get('storeId')?.dirty || checkoutForm.get('storeId')?.touched)) {
+        <span class="e_Checkout__error">Choose a store.</span>
+      }
     </div>
 
     <hr class="e_Checkout__divider" />
@@ -105,7 +95,7 @@
 @if (isModalOpen()) {
   <div class="ts-modal-overlay">
     <button type="button" class="ts-modal-backdrop" aria-label="Close dialog" tabindex="-1" (click)="closeModal()"></button>
-    <div class="ts-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-store-dialog-title">
+    <div #storeDialog class="ts-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-store-dialog-title" tabindex="-1">
       <h3 class="ts-modal__title" id="checkout-store-dialog-title">Choose a Store</h3>
       <div class="ts-modal__list">
         @for (store of stores(); track store.id) {

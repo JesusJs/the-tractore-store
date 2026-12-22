@@ -2,7 +2,7 @@ import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, Subscription, from } from 'rxjs';
-import { concatMap, takeUntil, toArray } from 'rxjs/operators';
+import { concatMap, takeUntil, tap, toArray } from 'rxjs/operators';
 import {
   CartService,
   ProductService,
@@ -42,6 +42,8 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
   public selectedVariant = signal<string>('');
   public inventory = signal<Availability>({ kind: 'loading' });
   public error = signal<ApiError | null>(null);
+  /** A 409 OUT_OF_STOCK part-way through the units: how many went in and how many did not. */
+  public stockNotice = signal<{ added: number; requested: number; error: ApiError } | null>(null);
   public recommendations = signal<Recommendation[]>([]);
   public isAddingToCart = signal(false);
   public addedToCart = signal(false);
@@ -53,7 +55,7 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
       .subscribe(({ resolvedProduct }) => {
         if (resolvedProduct) {
           this.product.set(resolvedProduct);
-          this.error.set(null);
+          this.clearNotices();
           // Pre-select first variant or use product ID as SKU
           const firstVariant = resolvedProduct.variants?.[0] ?? resolvedProduct.id;
           this.selectedVariant.set(firstVariant);
@@ -75,14 +77,16 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
 
   public onVariantSelected(sku: string): void {
     this.selectedVariant.set(sku);
-    this.error.set(null);
+    this.clearNotices();
     this.loadInventory(sku);
     this.addedToCart.set(false);
     this.quantity.set(1);
   }
 
   public increaseQuantity(): void {
-    this.quantity.update(q => q + 1);
+    if (this.quantity() < this.available) {
+      this.quantity.update(q => q + 1);
+    }
   }
 
   public decreaseQuantity(): void {
@@ -91,9 +95,9 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadInventory(sku: string): void {
+  private loadInventory(sku: string, keepCurrent = false): void {
     this.inventoryRequest?.unsubscribe(); // only the selected variant counts
-    this.inventory.set({ kind: 'loading' });
+    if (!keepCurrent) this.inventory.set({ kind: 'loading' }); // a refresh keeps the last stock until the new one arrives
     this.inventoryRequest = this.productService.getInventory(sku)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -115,14 +119,15 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
   public addToCart(): void {
     const sku = this.selectedVariant();
     const qty = this.quantity();
-    if (!sku || qty < 1) return;
+    if (!sku || qty < 1 || qty > this.available) return; // never ask for more than is available
     this.isAddingToCart.set(true);
-    this.error.set(null);
+    this.clearNotices();
+    let added = 0;
 
     from(Array.from({ length: qty }, () => sku)).pipe(
-      concatMap(s => this.cartService.addToCart(s)),
-      toArray(),
-      takeUntil(this.destroy$)
+      concatMap(s => this.cartService.addToCart(s).pipe(tap(() => added++))),
+      toArray()
+      // No takeUntil: leaving the page must not drop the units still to be added.
     ).subscribe({
       next: () => {
         this.isAddingToCart.set(false);
@@ -132,19 +137,52 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
       },
       error: (err: unknown) => {
         this.isAddingToCart.set(false);
-        this.error.set(toApiError(err));
+        const apiError = toApiError(err);
+        if (apiError.status === 409 && apiError.code === 'OUT_OF_STOCK') {
+          // Stale stock: some units may have gone in. Say so and resync basket and stock.
+          this.stockNotice.set({ added, requested: qty, error: apiError });
+          this.quantity.set(1);
+          this.cartService.loadCart().subscribe({ error: () => undefined });
+          this.loadInventory(sku, true);
+        } else {
+          this.error.set(apiError);
+        }
       },
     });
   }
 
+  private clearNotices(): void {
+    this.error.set(null);
+    this.stockNotice.set(null);
+  }
+
+  /** Units of the selected variant that can still be added: its stock minus the ones already in the basket. */
+  public get available(): number {
+    const inv = this.inventory();
+    if (inv.kind !== 'ready') return 0;
+    const inCart = this.cartService.cart().items.find((i) => i.variantId === this.selectedVariant())?.quantity ?? 0;
+    return Math.max(0, inv.stock - inCart);
+  }
+
+  public get limitLabel(): string {
+    const inv = this.inventory();
+    const available = this.available;
+    if (inv.kind !== 'ready' || inv.stock === 0 || this.quantity() < available) return '';
+    return available === 0 ? 'All available units are already in your basket' : `Only ${available} available`;
+  }
+
+  public get stockNoticeMessage(): string {
+    const n = this.stockNotice();
+    return n ? apiErrorMessage(n.error, { operation: 'cart-add', added: n.added, requested: n.requested, available: this.available }) : '';
+  }
+
   public get errorMessage(): string {
     const err = this.error();
-    return err ? apiErrorMessage(err) : '';
+    return err ? apiErrorMessage(err, { operation: 'cart-add' }) : '';
   }
 
   public get canAdd(): boolean {
-    const inv = this.inventory();
-    return inv.kind === 'ready' && inv.stock > 0 && !!this.selectedVariant() && !this.isAddingToCart();
+    return this.available > 0 && !!this.selectedVariant() && !this.isAddingToCart();
   }
 
   public get stockLabel(): string {

@@ -1,20 +1,10 @@
-import { Component, HostListener, signal, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import {
-  ReactiveFormsModule,
-  FormGroup,
-  FormControl,
-  FormArray,
-  Validators,
-  AbstractControl,
-  ValidationErrors,
-  AsyncValidatorFn,
-} from '@angular/forms';
+import { ReactiveFormsModule, FormGroup, FormControl, FormArray, Validators } from '@angular/forms';
 import { ApiError, CartService, CatalogService, StoreLocation, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
 import { AlertComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
-import { Observable, of } from 'rxjs';
-import { delay, map, finalize } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-checkout',
@@ -27,6 +17,10 @@ export class CheckoutPageComponent implements OnInit {
   private router = inject(Router);
   private cartService = inject(CartService);
   private catalogService = inject(CatalogService);
+  private injector = inject(Injector);
+  private storeDialog = viewChild<ElementRef<HTMLElement>>('storeDialog');
+  /** Element that opened the store dialog, to give the focus back on close (FR-014). */
+  private modalTrigger: HTMLElement | null = null;
 
   public isModalOpen = signal(false);
   public isPlacingOrder = signal(false);
@@ -36,11 +30,8 @@ export class CheckoutPageComponent implements OnInit {
   public checkoutForm = new FormGroup({
     firstName: new FormControl('', [Validators.required, Validators.minLength(2)]),
     lastName: new FormControl('', [Validators.required, Validators.minLength(2)]),
-    storeId: new FormControl('', {
-      validators: [Validators.required],
-      asyncValidators: [this.storeIdAsyncValidator()],
-      updateOn: 'change',
-    }),
+    // Only set from the store dialog (selectStore): there is no input for it in the view.
+    storeId: new FormControl('', [Validators.required]),
     extraPickups: new FormArray<FormControl>([]),
   });
 
@@ -78,11 +69,17 @@ export class CheckoutPageComponent implements OnInit {
   }
 
   public openModal(): void {
+    this.modalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.isModalOpen.set(true);
+    afterNextRender(() => this.storeDialog()?.nativeElement.focus(), { injector: this.injector });
   }
 
   public closeModal(): void {
+    this.checkoutForm.get('storeId')?.markAsTouched(); // closing without choosing shows "Choose a store"
     this.isModalOpen.set(false);
+    const trigger = this.modalTrigger;
+    this.modalTrigger = null;
+    afterNextRender(() => trigger?.focus(), { injector: this.injector });
   }
 
   @HostListener('document:keydown.escape')
@@ -105,19 +102,6 @@ export class CheckoutPageComponent implements OnInit {
     return this.stores().find((s) => s.id === id)?.name ?? '';
   }
 
-  private storeIdAsyncValidator(): AsyncValidatorFn {
-    return (control: AbstractControl): Observable<ValidationErrors | null> => {
-      if (!control.value) return of(null);
-      return of(control.value).pipe(
-        delay(400),
-        map((val) => {
-          const isValid = this.stores().some((s) => s.id === val);
-          return isValid ? null : { invalidStore: true };
-        })
-      );
-    };
-  }
-
   public placeOrder(): void {
     if (this.checkoutForm.invalid || this.isPlacingOrder()) return;
     this.isPlacingOrder.set(true);
@@ -138,8 +122,11 @@ export class CheckoutPageComponent implements OnInit {
       .subscribe({
         next: (receipt) => {
           this.checkoutForm.markAsPristine();
+          // Lines left in the basket mean the clearing after the order failed: tell `thanks`.
+          const clearIncomplete = this.cartService.cartCount() > 0;
           this.router.navigate(['/mfe_checkout/thanks'], {
             queryParams: { orderId: receipt.id },
+            ...(clearIncomplete ? { state: { clearIncomplete: true } } : {}),
           });
         },
         error: (err: unknown) => {

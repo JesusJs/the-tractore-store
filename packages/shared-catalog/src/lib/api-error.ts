@@ -67,6 +67,15 @@ export function parseApiError(body: unknown, headers?: HttpHeaders, status = 0):
   return new ApiError({ status, code: 'UNKNOWN', message: GENERIC_MESSAGE, traceId: trace });
 }
 
+/**
+ * Logs an HTTP failure with only non-sensitive fields (status, code, traceId):
+ * never the `HttpErrorResponse` itself, which carries URL, headers and body.
+ */
+export function logHttpError(label: string, err: unknown): void {
+  const e = toApiError(err);
+  console.error(label, e.status, e.code, e.traceId ?? '');
+}
+
 /** Normalises anything thrown by the HTTP layer into an `ApiError`. */
 export function toApiError(err: unknown): ApiError {
   if (err instanceof ApiError) return err;
