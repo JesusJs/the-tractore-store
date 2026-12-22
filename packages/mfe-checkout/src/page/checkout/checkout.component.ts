@@ -1,20 +1,10 @@
 import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import {
-  ReactiveFormsModule,
-  FormGroup,
-  FormControl,
-  FormArray,
-  Validators,
-  AbstractControl,
-  ValidationErrors,
-  AsyncValidatorFn,
-} from '@angular/forms';
+import { ReactiveFormsModule, FormGroup, FormControl, FormArray, Validators } from '@angular/forms';
 import { ApiError, CartService, CatalogService, StoreLocation, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
 import { AlertComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
-import { Observable, of } from 'rxjs';
-import { delay, map, finalize } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-checkout',
@@ -40,11 +30,8 @@ export class CheckoutPageComponent implements OnInit {
   public checkoutForm = new FormGroup({
     firstName: new FormControl('', [Validators.required, Validators.minLength(2)]),
     lastName: new FormControl('', [Validators.required, Validators.minLength(2)]),
-    storeId: new FormControl('', {
-      validators: [Validators.required],
-      asyncValidators: [this.storeIdAsyncValidator()],
-      updateOn: 'change',
-    }),
+    // Only set from the store dialog (selectStore): there is no input for it in the view.
+    storeId: new FormControl('', [Validators.required]),
     extraPickups: new FormArray<FormControl>([]),
   });
 
@@ -88,6 +75,7 @@ export class CheckoutPageComponent implements OnInit {
   }
 
   public closeModal(): void {
+    this.checkoutForm.get('storeId')?.markAsTouched(); // closing without choosing shows "Choose a store"
     this.isModalOpen.set(false);
     const trigger = this.modalTrigger;
     this.modalTrigger = null;
@@ -112,19 +100,6 @@ export class CheckoutPageComponent implements OnInit {
   public getSelectedStoreName(): string {
     const id = this.checkoutForm.get('storeId')?.value;
     return this.stores().find((s) => s.id === id)?.name ?? '';
-  }
-
-  private storeIdAsyncValidator(): AsyncValidatorFn {
-    return (control: AbstractControl): Observable<ValidationErrors | null> => {
-      if (!control.value) return of(null);
-      return of(control.value).pipe(
-        delay(400),
-        map((val) => {
-          const isValid = this.stores().some((s) => s.id === val);
-          return isValid ? null : { invalidStore: true };
-        })
-      );
-    };
   }
 
   public placeOrder(): void {

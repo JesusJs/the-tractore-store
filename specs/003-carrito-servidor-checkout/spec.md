@@ -135,6 +135,12 @@ Dos fallos encontrados probando a mano la versión implementada. Cada uno se cor
 3. Si aun así llega un 409 `OUT_OF_STOCK` (stock desactualizado), se muestra un aviso con tono de advertencia (no «Error») que dice cuántas unidades se añadieron y cuántas no, con la referencia en pequeño; después se recarga el carrito y el stock.
 4. Los textos están en inglés, salen de la tabla de `apiErrorMessage`, nunca del texto del backend. `ds-alert` ya tiene la variante `warning` (con test y story), no hace falta tocar `ts-design-system`.
 
+### H-M2 — `mfe-checkout`: aparece un campo «Store ID» editable tras elegir tienda
+
+**Síntoma**: al elegir una tienda en el modal aparecía debajo un campo de texto «Store ID» con el identificador, editable a mano (y con una validación asíncrona de 400 ms para detectar ids inventados).
+
+**Comportamiento esperado**: la vista no muestra ese campo. El valor vive solo en el `FormControl` `storeId` (obligatorio), se fija únicamente desde el modal de tiendas, y la tienda elegida se muestra con su nombre. Sin tienda (por ejemplo, al cerrar el modal sin elegir), se muestra el error «Choose a store.». Como el valor solo puede venir de la lista, la validación asíncrona deja de tener sentido y se elimina. El guion `evidencia/manual-checks.cjs` no dependía del campo (usa el modal), así que no cambia por este hallazgo.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -157,6 +163,7 @@ Dos fallos encontrados probando a mano la versión implementada. Cada uno se cor
 - **FR-016**: Las fronteras de Nx MUST seguir verificándose con `nx lint` sin relajar `depConstraints`; los MFEs no dependen entre sí.
 - **FR-017**: Todo lo diferido MUST quedar con fila fechada en `TESTING.md` o `docs/cumplimiento-guia.md`, y se retiran las filas cerradas por esta spec (issue #1, errores de FR-009, checkout duplicado, #13, `console.log` del encabezado). La fila del deshabilitado «Out of stock» en la tarjeta de explore **se retira**: FR-009 de la 002 queda cerrado como «no aplica según la guía» (2026-12-20).
 - **FR-018**: Cada comportamiento nuevo o modificado MUST llevar su test escrito antes del código (principio III), con `HttpTestingController` por endpoint (método, URL, `withCredentials`), y la cobertura de los proyectos tocados MUST NOT bajar.
+- **FR-021** (H-M2): El checkout MUST NOT mostrar un campo editable para el identificador de la tienda; el valor MUST vivir solo en el `FormControl` `storeId` (obligatorio), fijarse únicamente desde el modal de tiendas, mostrarse con el nombre de la tienda y, si falta, mostrar «Choose a store».
 - **FR-019** (H-M1): En la página de producto de decide, la cantidad MUST NOT superar el stock de la variante menos las unidades que ya están en el carrito para ese SKU; el botón `+` MUST desactivarse mostrando «Only N available», y una cantidad mayor que lo disponible MUST NOT enviar ninguna petición.
 - **FR-020** (H-M1): Ante un 409 `OUT_OF_STOCK` al añadir varias unidades, el sistema MUST mostrar un `ds-alert` con severidad `warning` (no «Error») que diga cuántas unidades se añadieron y cuántas no, con la referencia (`traceId`) en pequeño, y MUST recargar el carrito y el stock. El texto sale de `apiErrorMessage`, nunca del backend.
 
