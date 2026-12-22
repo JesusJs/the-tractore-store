@@ -1,4 +1,4 @@
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -83,5 +83,62 @@ describe('MachinesComponent errors (review 002 #1, #2)', () => {
     expect(alert?.textContent).toContain('Something went wrong on our side');
     expect(alert?.textContent).toContain('t-cat');
     expect(el().querySelector('.e_CategoryPage__spinner')).toBeNull();
+  });
+});
+
+describe('MachinesComponent when the filter changes', () => {
+  let fixture: ComponentFixture<MachinesComponent>;
+  let ctrl: HttpTestingController;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const request = (filter: string) => ctrl.expectOne((r) => r.url.endsWith(`/categories/${filter}`));
+  const goTo = (filter: string) => TestBed.inject(Router).navigate([], { queryParams: { filter } });
+  const listing = (id: string) => ({
+    products: [{ id, name: id, brand: 'B', price: 10, image: '', variants: ['v1'], description: 'd' }],
+    availableFilters: ['all', 'classics'],
+  });
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [MachinesComponent],
+      providers: [
+        provideTestApiBaseUrl(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: CartService, useValue: { loadCart: () => of({}) } },
+      ],
+    });
+    fixture = TestBed.createComponent(MachinesComponent);
+    ctrl = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => ctrl.verify());
+
+  it('a listing that loads clears the alert of the previous one', async () => {
+    request('all').flush({ code: 'INTERNAL', message: 'm' }, { status: 500, statusText: 'x' });
+    fixture.detectChanges();
+    expect(el().querySelector('ds-alert')).not.toBeNull();
+
+    await goTo('classics');
+    request('classic').flush(listing('c1'));
+    fixture.detectChanges();
+
+    expect(el().querySelectorAll('ds-product-card')).toHaveLength(1);
+    expect(el().querySelector('ds-alert')).toBeNull();
+  });
+
+  it('only the last filter counts: the previous request is cancelled', async () => {
+    const previous = request('all');
+    await goTo('classics');
+    expect(previous.cancelled).toBe(true);
+    request('classic').flush(listing('c1'));
+    expect(fixture.componentInstance.products()[0].id).toBe('c1');
+  });
+
+  it('leaving the page cancels the request in flight', () => {
+    const pending = request('all');
+    fixture.destroy();
+    expect(pending.cancelled).toBe(true);
   });
 });

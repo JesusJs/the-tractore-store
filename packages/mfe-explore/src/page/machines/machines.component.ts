@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, signal, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ApiError, CatalogService, CartService, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
 import { Tractor } from '@the-tractor-store/shared-catalog';
 import { AlertComponent, ProductCardComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
@@ -18,6 +20,8 @@ export class MachinesComponent implements OnInit {
   private router = inject(Router);
   private catalogService = inject(CatalogService);
   private cartService = inject(CartService);
+  private destroyRef = inject(DestroyRef);
+  private categoryRequest?: Subscription;
 
   public products = signal<Tractor[]>([]);
   public availableFilters = signal<string[]>(['all', 'classics', 'autonomous']);
@@ -50,8 +54,10 @@ export class MachinesComponent implements OnInit {
   }
 
   private loadCategory(filter: string): void {
+    this.categoryRequest?.unsubscribe(); // only the last filter counts
     this.isLoading.set(true);
-    this.catalogService.getCategory(filter).subscribe({
+    this.error.set(null);
+    this.categoryRequest = this.catalogService.getCategory(filter).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.products.set(data.products);
         this.availableFilters.set(data.availableFilters);
