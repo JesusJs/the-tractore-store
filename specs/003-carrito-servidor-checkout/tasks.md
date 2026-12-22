@@ -57,9 +57,9 @@ description: "Lista de tareas de la F3: carrito contra el backend y checkout ún
 
 **Goal**: ADR con alternativas y tradeoffs; `CartService` como único dueño. Va **antes** que el código de US1 porque `CLAUDE.md` exige ADR antes de tocar arquitectura.
 
-**Independent Test**: existe `docs/adr/0005-estado-del-carrito.md` con estado «Propuesta, pendiente del visto bueno del mentor en el PR», dos alternativas con tradeoffs, recomendación y decisión; `nx lint` y la revisión de arquitectura confirman que el código la cumple (T049).
+**Independent Test**: existe `docs/adr/0005-estado-del-carrito.md` con estado «aceptada (2026-12-22, por el autor)», dos alternativas con tradeoffs, recomendación y decisión; `nx lint` y la revisión de arquitectura confirman que el código la cumple (T049).
 
-- [X] T006 [US2] Redactar `docs/adr/0005-estado-del-carrito.md` a partir de `docs/adr/0000-plantilla.md` (en español): estado **«Propuesta, pendiente del visto bueno del mentor en el PR»**; contexto (principio IV, «desviación temporal», issue #1); alternativas A `CartService` en `shared-catalog` y B `CartStore` en `mfe-checkout` + CustomEvents tipados con la tabla de tradeoffs de `research.md §5`; **recomendación A** y decisión; consecuencias y limitaciones (vaciado no atómico tras `POST /orders` con enlace a [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20); sin sincronización entre pestañas hasta recargar; `GET /cart/mini` no consumido por diseño; el aviso de vaciado incompleto pierde el `traceId` del `DELETE`); propuesta de **enmienda MINOR** de la constitución sobre la versión vigente en `main` (número exacto al rebasar; **no** se edita `constitution.md` en esta feature, H9); mitigación si el mentor elige B (reubicación, API pública estable); y la **decisión del autor de implementar A antes del visto bueno del mentor** (A1). Ver: el archivo existe y no contiene el texto de la plantilla sin rellenar.
+- [X] T006 [US2] Redactar `docs/adr/0005-estado-del-carrito.md` a partir de `docs/adr/0000-plantilla.md` (en español): estado **«Propuesta»** al redactarla y **«aceptada (2026-12-22, por el autor)»** tras la review del PR #10; contexto (principio IV, «desviación temporal», issue #1); alternativas A `CartService` en `shared-catalog` y B `CartStore` en `mfe-checkout` + CustomEvents tipados con la tabla de tradeoffs de `research.md §5`; **recomendación A** y decisión; consecuencias y limitaciones (vaciado no atómico tras `POST /orders` con enlace a [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20); sin sincronización entre pestañas hasta recargar; `GET /cart/mini` no consumido por diseño; el aviso de vaciado incompleto pierde el `traceId` del `DELETE`); propuesta de **enmienda MINOR** de la constitución sobre la versión vigente en `main` (número exacto al rebasar; **no** se edita `constitution.md` en esta feature, H9); mitigación si se pasa a B (reubicación, API pública estable); y la **decisión del autor de implementar A** (A1). Ver: el archivo existe y no contiene el texto de la plantilla sin rellenar.
 - [X] T007 [US2] Registrar la decisión en `docs/cumplimiento-guia.md` (FR-011): fila/nota que enlaza la ADR 0005, su estado «Propuesta» y la enmienda propuesta. Ver: `grep -n "0005" docs/cumplimiento-guia.md`.
 
 **Checkpoint**: decisión registrada antes de reescribir `CartService`.
@@ -243,7 +243,7 @@ Task: "T018 casos 404/409/400 en packages/mfe-decide/src/app/remote-entry/entry.
 
 ### Riesgos a vigilar
 
-- **R1** el mentor elige `CartStore`: reubicación, no reescritura (API pública estable).
+- **R1** se pasa a `CartStore`: reubicación, no reescritura (API pública estable).
 - **R3** sesiones duplicadas con cookie ausente: cubierto por T008 (un solo `GET`) y Q4.
 - **R4** cobertura: medirla en T042 antes de dar por cerrado SC-006.
 

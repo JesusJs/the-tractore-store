@@ -70,6 +70,6 @@ En `packages/mfe-checkout/src/environments/environment.ts` poner `apiBaseUrl: ''
 
 ## E. Documentación (FR-010, FR-011, FR-017)
 
-- Existe `docs/adr/0005-estado-del-carrito.md` con estado «Propuesta, pendiente del visto bueno del mentor en el PR», alternativas, tradeoffs y recomendación.
+- Existe `docs/adr/0005-estado-del-carrito.md` con estado «aceptada (2026-12-22, por el autor)», alternativas, tradeoffs y recomendación.
 - `docs/cumplimiento-guia.md` y `TESTING.md`: filas cerradas retiradas (issue #1, 404/409, checkout duplicado, #13, `console.log`); FR-009 de la 002 cerrado como «no aplica» (sin fila); cifras de cobertura **medidas tras ejecutar** `test --configuration=ci`.
 - El issue del backend es [JesusJs/the-tractor-store-backend-java#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20); está citado en la fila de deuda del vaciado no atómico (`TESTING.md` y `docs/cumplimiento-guia.md`).

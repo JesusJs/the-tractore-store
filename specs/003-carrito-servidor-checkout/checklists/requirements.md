@@ -32,5 +32,5 @@
 ## Notes
 
 - Clarificaciones de la sesión 2026-12-20 integradas en la spec (sección `Clarifications`): carrito local descartado, FR-009 acotado a los errores 404/409, vaciado línea a línea tras el pedido (no atómico) y ADR que recomienda `CartService`.
-- La ADR (FR-010) nace como «Propuesta, pendiente del visto bueno del mentor en el PR».
+- La ADR (FR-010) queda «aceptada» (2026-12-22, por el autor); la decisión es del autor y no depende de nadie más.
 - Hallazgo de contrato: `POST /orders` no lee ni vacía el carrito del servidor (de ahí FR-006).

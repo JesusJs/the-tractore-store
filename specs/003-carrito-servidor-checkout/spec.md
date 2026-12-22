@@ -19,7 +19,7 @@
 - Q: ¿Qué se hace con el carrito que versiones anteriores guardaron en el navegador? → A: Se descarta; el servidor es la única fuente de verdad.
 - Q: ¿Qué entrega esta spec de FR-009 de la 002? → A: **Nada: FR-009 queda cerrado como «no aplica según la guía»** (decisión del autor, 2026-12-20). Añadir al carrito vive en decide (según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 1, Fase 9 (Micro-Frontends y Module Federation), hito del Tractor Store, «El AddToCart del decide dispara el evento; el MiniCart del checkout lo escucha y recarga», y Sesión 1, Fase 5 (Storybook y Chromatic), `ts-product-card` «con y sin precio»); la tarjeta de explore solo muestra el producto. Se retira de la US3 el manejador de añadir de explore (antes se pensaba entregar solo los errores 404/409 en la tarjeta y diferir el «Out of stock» al 2026-12-30).
 - Q: ¿Cómo se vacía el carrito del servidor tras el pedido, si `POST /orders` no lo hace? → A: El front quita las líneas una a una tras el 201. No es atómico y se documenta. Issue creado: [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20) («`POST /orders` debe vaciar el carrito en la misma transacción»); esta spec no toca el backend.
-- Q: ¿Qué recomienda la ADR sobre el dueño del estado del carrito? → A: `CartService` en `shared-catalog` como único dueño; `CartStore` en `mfe-checkout` con eventos tipados queda como alternativa descartada, con sus tradeoffs. Estado de la ADR: «Propuesta, pendiente del visto bueno del mentor en el PR» (principio IV).
+- Q: ¿Qué recomienda la ADR sobre el dueño del estado del carrito? → A: `CartService` en `shared-catalog` como único dueño; `CartStore` en `mfe-checkout` con eventos tipados queda como alternativa descartada, con sus tradeoffs. Estado de la ADR: «aceptada (2026-12-22, por el autor)»; la decisión es del autor (principio IV).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -48,13 +48,13 @@ El equipo deja decidido y documentado dónde vive el estado del carrito y cómo 
 
 **Why this priority**: la constitución (principio IV) pide esta decisión en F3 y condiciona el diseño de la historia 1; sin ella no se amplía el uso de `CartService`.
 
-**Independent Test**: existe una ADR (estado «Propuesta, pendiente del visto bueno del mentor en el PR») con alternativas y tradeoffs, y `nx lint` y la revisión de arquitectura confirman que el código la cumple.
+**Independent Test**: existe una ADR (estado «aceptada (2026-12-22, por el autor)») con alternativas y tradeoffs, y `nx lint` y la revisión de arquitectura confirman que el código la cumple.
 
 **Acceptance Scenarios**:
 
 1. **Given** las alternativas `CartService` compartido en `shared-catalog` y `CartStore` en `mfe-checkout` con eventos tipados, **When** se redacta la ADR, **Then** recoge ambas con ventajas, costes, la recomendación y la decisión.
 2. **Given** la decisión recomendada en la ADR, **When** se revisa el código, **Then** hay un único dueño del estado del carrito y el navegador ya no guarda el carrito como fuente de verdad.
-3. **Given** que la decisión cambia lo dicho en la constitución (principio IV), **When** el mentor da su visto bueno a la ADR, **Then** se registra en `docs/cumplimiento-guia.md` y se propone la enmienda de la constitución con su versión.
+3. **Given** que la decisión cambia lo dicho en la constitución (principio IV), **When** el autor acepta la ADR, **Then** se registra en `docs/cumplimiento-guia.md` y se propone la enmienda de la constitución con su versión.
 
 ---
 
@@ -133,7 +133,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **FR-007**: El pedido MUST construirse a partir del carrito del servidor, con las líneas tal como las devuelve (el backend ignora precio y nombres y usa SKU y cantidad).
 - **FR-008**: El contador del encabezado MUST reflejar `totalItems` del servidor y actualizarse al añadir, quitar y hacer el pedido.
 - **FR-009** *(RETIRADO el 2026-12-20)*: ~~La tarjeta de producto de `mfe-explore` MUST mostrar los errores 404/409 del alta en carrito~~. No aplica según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 1, Fase 9 (Micro-Frontends y Module Federation), hito del Tractor Store, «El AddToCart del decide dispara el evento; el MiniCart del checkout lo escucha y recarga», y Sesión 1, Fase 5 (Storybook y Chromatic), `ts-product-card` «con y sin precio»: añadir al carrito vive en decide; el listado de explore no añade. Cierra también FR-009 de la 002 como «no aplica».
-- **FR-010**: El estado del carrito MUST tener un único dueño, decidido en una ADR con alternativas (`CartService` compartido en `shared-catalog` frente a `CartStore` en `mfe-checkout` con eventos tipados), tradeoffs, recomendación y decisión. La ADR recomienda `CartService` en `shared-catalog` como único dueño y recoge `CartStore` con eventos tipados como alternativa descartada con sus tradeoffs; nace con estado «Propuesta, pendiente del visto bueno del mentor en el PR» (principio IV).
+- **FR-010**: El estado del carrito MUST tener un único dueño, decidido en una ADR con alternativas (`CartService` compartido en `shared-catalog` frente a `CartStore` en `mfe-checkout` con eventos tipados), tradeoffs, recomendación y decisión. La ADR recomienda `CartService` en `shared-catalog` como único dueño y recoge `CartStore` con eventos tipados como alternativa descartada con sus tradeoffs; queda con estado «aceptada (2026-12-22, por el autor)» (principio IV).
 - **FR-011**: La decisión de FR-010 MUST registrarse en `docs/cumplimiento-guia.md` y, si cambia la constitución, proponer su enmienda versionada.
 - **FR-012**: El formulario de checkout y el modal de tiendas MUST existir una sola vez; `page/checkout` y `remote-entry/entry.component` comparten esa implementación (o una sustituye a la otra).
 - **FR-013**: El arranque suelto de `mfe_checkout` MUST seguir funcionando (`bootstrap.ts`, `index.html`, rutas) y hacer el pedido contra el backend como en el shell, con los mismos errores y validaciones.
@@ -169,7 +169,7 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **Carrito local previo**: el carrito guardado en el navegador por versiones anteriores se descarta (la demo no tiene login ni datos a conservar); el servidor es la única fuente.
 - **FR-009 de la 002**: cerrado como «no aplica» (según la guía (cita del autor, 2026-12-20; la guía no está en el repo): Sesión 1, Fase 9 (Micro-Frontends y Module Federation), hito del Tractor Store, «El AddToCart del decide dispara el evento; el MiniCart del checkout lo escucha y recarga», y Sesión 1, Fase 5 (Storybook y Chromatic), `ts-product-card` «con y sin precio»); no hay deuda fechada por este punto.
 - **Vaciado tras pedido**: se hace quitando las líneas del carrito del servidor una a una tras el 201, porque no hay endpoint de vaciado y no es atómico. Issue creado: [backend#20](https://github.com/JesusJs/the-tractor-store-backend-java/issues/20) («`POST /orders` debe vaciar el carrito en la misma transacción»); esta spec no modifica el backend.
-- **ADR**: la ADR recomienda `CartService` en `shared-catalog`, queda «Propuesta, pendiente del visto bueno del mentor en el PR» y, como ajusta lo dicho en el principio IV de la constitución, se propone su enmienda versionada si se acepta.
+- **ADR**: la ADR recomienda `CartService` en `shared-catalog`, queda «aceptada (2026-12-22, por el autor)» y, como ajusta lo dicho en el principio IV de la constitución, se propone su enmienda versionada si se acepta.
 - **Mensajes**: en inglés, como la interfaz actual.
 - **Fuera de alcance**: MSW y Playwright (F4), migración de Angular y Nx, despliegue (C6), cambios de contrato en el backend, edición de cantidades.
 - **Dependencias**: spec 002 y el contrato del backend; el issue del backend #19 (CORS de `X-Trace-Id`) no bloquea: el `traceId` se toma del cuerpo.

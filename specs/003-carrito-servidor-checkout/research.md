@@ -76,15 +76,15 @@ Fallo de esa carga inicial: **silencioso en el encabezado** (contador en 0); las
 
 | Criterio | A. `CartService` en `shared-catalog` (recomendada) | B. `CartStore` en `mfe-checkout` + CustomEvents tipados |
 |---|---|---|
-| Alineación con la guía (F8/F9) | ❌ se aparta; requiere visto bueno del mentor | ✅ literal |
-| Fronteras Nx | ✅ explore/decide/shell ya importan `shared-catalog` | ⚠️ explore y decide **no pueden** importar `mfe-checkout`: hablarían solo por eventos; el shell (contador) también |
+| Alineación con la guía (F8/F9) | ❌ se aparta; la ADR lo justifica | ✅ literal |
+| Fronteras Nx | ✅ decide y shell, los que usan el carrito fuera del checkout, ya importan `shared-catalog` | ⚠️ decide **no puede** importar `mfe-checkout`: hablaría solo por eventos; el shell (contador) también |
 | Fuente única de verdad | ✅ un signal, una instancia (singleton de Module Federation) | ✅ pero la copia en cada MFE que escuche eventos es de facto otra caché |
-| Arranque suelto de cada MFE | ✅ funciona sin el checkout | ❌ `mfe_explore` suelto no tendría dueño del carrito → los `POST` no actualizarían nada |
-| Errores (404/409) en explore/decide | ✅ la propia llamada devuelve el `ApiError` | ⚠️ el error debe viajar por un evento de vuelta o la llamada HTTP vive en el checkout |
+| Arranque suelto de cada MFE | ✅ funciona sin el checkout | ❌ `mfe_decide` suelto no tendría dueño del carrito → los `POST` no actualizarían nada |
+| Errores (404/409) al añadir en decide | ✅ la propia llamada devuelve el `ApiError` | ⚠️ el error debe viajar por un evento de vuelta o la llamada HTTP vive en el checkout |
 | Coste | bajo (ya existe) | alto: tipos de evento, dispatch/listen, ciclo de vida, tests de contrato |
 | Riesgo | singleton depende de `shared` de Module Federation (ya requerido por hoy) | desincronización si un remote no carga |
 
-**Recomendación**: A. **Decisión**: el autor decidió implementar la opción A antes del visto bueno del mentor (pasar a B sería una reubicación); la ADR nace «Propuesta, pendiente del visto bueno del mentor en el PR». Si el mentor elige B, el plan lo absorbe como reubicación (API pública de `CartService` estable) y la ADR pasa a «Rechazada/Reemplazada».
+**Recomendación**: A. **Decisión**: el autor decidió la opción A (2026-12-22) y la ADR queda «aceptada (2026-12-22, por el autor)»; la decisión es del autor y no depende de nadie más. Las filas de la tabla que antes se apoyaban en que explore añadía al carrito se corrigieron: ese botón se retiró en esta misma feature (FR-009), y fuera del checkout `CartService` lo usan decide y el encabezado del shell. Si más adelante se pasa a B, el plan lo absorbe como reubicación (API pública de `CartService` estable) y la ADR pasa a «Reemplazada».
 
 **Efecto sobre la constitución**: reescribir la «Desviación temporal» del principio IV como regla confirmada (`CartService` único dueño; `localStorage` ya no es fuente) + «Estado actual» de I y IV. Es una enmienda **MINOR** (se amplía/redefine sin eliminar el principio). La ADR la propone sobre la versión vigente en `main`; el número exacto se fija al rebasar la rama (H9 cerrado). No se aplica en esta feature.
 
@@ -135,7 +135,7 @@ Fallo de esa carga inicial: **silencioso en el encabezado** (contador en 0); las
 
 ## 9. Riesgos
 
-- **R1** Si el mentor elige `CartStore`: reubicación, no reescritura (API pública estable).
+- **R1** Si más adelante se pasa a `CartStore`: reubicación, no reescritura (API pública estable).
 - **R2** CORS/cookies entre `localhost:4200` y `:5271` con `withCredentials`: ya es así hoy para `GET /cart`; el backend la acepta (verificar en el quickstart con el backend real). El issue de backend #19 (`X-Trace-Id` no expuesto por CORS) no bloquea: el `traceId` sale del cuerpo.
 - **R3** Con la cookie ausente en la primera petición, el servidor crea la sesión; dos `GET /cart` concurrentes (encabezado + guard + página) podrían crear dos sesiones. **Mitigado por diseño (H10)**: `loadCart()` y `ensureLoaded()` comparten la petición que está en vuelo, así que los `GET` coincidentes no crean dos sesiones. Se comprueba con test y, contra el backend real, en Q4 (un solo `Set-Cookie`; no se exige un único `GET`, la página de carrito refresca a propósito).
 - **R4** Cobertura: se borra un componente de 116 líneas con tests y se reescribe `CartService`; se mide al final y se compara con 79,8 % antes de dar por cerrado SC-006.

@@ -54,4 +54,4 @@ Los errores llegan ya como `ApiError` (interceptor de la 002); el servicio solo 
 
 ## Compatibilidad
 
-La API pública conserva los nombres usados por los MFEs actuales (`cart`, `cartCount`, `loadCart`, `addToCart`, `removeFromCart`, `placeOrder`, `getOrder`). Si el mentor decide `CartStore` (ADR 0005), esta superficie se conserva y cambia el dueño.
+La API pública conserva los nombres usados por los MFEs actuales (`cart`, `cartCount`, `loadCart`, `addToCart`, `removeFromCart`, `placeOrder`, `getOrder`). Si se pasa a `CartStore` (ADR 0005), esta superficie se conserva y cambia el dueño.
