@@ -45,7 +45,6 @@ Los errores llegan ya como `ApiError` (interceptor de la 002); el servicio solo 
 | Consumidor | Usa | Manejo de error |
 |---|---|---|
 | `shell` `HeaderComponent` | `loadCart()` al iniciar, `cartCount()` | Silencioso (las páginas muestran su aviso). |
-| `mfe_explore` `MachinesComponent` | `addToCart` | `ds-alert` con mensaje + `traceId`; se limpia al cerrar o al añadir con éxito. |
 | `mfe_decide` `RemoteEntryComponent` | `addToCart` ×N (`concatMap`) | `ds-alert`; el carrito refleja lo que el servidor aceptó antes del fallo. |
 | `mfe_checkout` carrito | `loadCart`, `removeFromCart`, `cart()` | `ds-alert` no bloqueante. |
 | `mfe_checkout` checkout | `loadCart`, `placeOrder` | `ds-alert`; 409 `CART_EMPTY` refresca; tras el recibo navega a `thanks` con `state { clearIncomplete: true }` solo si `cartCount() > 0`. |
