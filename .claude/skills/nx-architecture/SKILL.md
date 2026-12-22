@@ -8,7 +8,7 @@ description: Estructura del monorepo Nx, tags y fronteras entre shell, MFEs y li
 |---|---|---|---|
 | `shell` | `apps/shell` | `type:app` | MFEs, `shared-catalog`, `ts-design-system` |
 | `mfe_explore`, `mfe_decide`, `mfe_checkout` | `packages/mfe-*` | `type:mfe` | solo `shared-catalog` y `ts-design-system` |
-| `ts-design-system` | `packages/ts-design-system` | `type:lib-ui` | `shared-catalog` |
+| `ts-design-system` | `packages/ts-design-system` | `type:lib-ui` | nadie |
 | `shared-catalog` | `packages/shared-catalog` | `type:lib-shared` | nadie |
 | `mfe_*-e2e` | `packages/mfe-*-e2e` | `type:e2e` | shell, MFEs |
 

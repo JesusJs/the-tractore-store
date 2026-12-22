@@ -6,9 +6,8 @@ Sync Impact Report (1.1.0)
 - Cambios: «25 avisos» de lint en el principio V; la decisión sobre el estado compartido del
   carrito (principio IV) se toma con una ADR, sin depender del mentor; la gobernanza pide una ADR
   para desviarse de la guía.
-- Principio II: enlaza la desviación `lib-ui` → `lib-shared` de la ADR 0001. Principio VIII:
-  «Estado actual» anota que el Quality Gate de Sonar bloquea desde el job `main` y que forks y
-  Dependabot pasan sin gate.
+- Principio VIII: «Estado actual» anota que el Quality Gate de Sonar bloquea desde el job `main`
+  y que forks y Dependabot pasan sin gate.
 - Plantillas dependientes: no se modifican.
 -->
 <!--
@@ -65,8 +64,6 @@ UI, interceptor y URL por entorno en F2 (2026-12-23, sujeta a confirmación del 
 - Los MFEs MUST depender solo de `shared-catalog` (`type:lib-shared`) y `ts-design-system`
   (`type:lib-ui`), nunca entre ellos. `shared-catalog` MUST NOT depender de ningún otro
   paquete del workspace. El shell puede depender de todos.
-- Excepción registrada: `ts-design-system` puede depender de `shared-catalog` (desviación de la guía,
-  ADR 0001, 2026-12-18); `shared-catalog` sigue sin depender de nadie.
 - Todo proyecto nuevo MUST llevar tag y target `lint` desde su primer commit.
 - Los `depConstraints` MUST NOT relajarse para que algo compile: se mueve el código.
 

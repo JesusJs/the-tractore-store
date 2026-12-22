@@ -23,5 +23,5 @@ Se alinean `docs/cumplimiento-guia.md` (decisión pendiente del carrito) y la AD
 
 ## Consecuencias
 - Positivas: toda desviación de la guía queda con su razón escrita y enlazada; las cifras coinciden con el lint real.
-- Negativas / deuda aceptada: las desviaciones que hoy solo están anotadas en `cumplimiento-guia.md` pasan a necesitar su ADR. La de `type:lib-ui` → `type:lib-shared` ya está registrada en la ADR 0001; la del carrito se escribe en F3 (2026-12-30).
+- Negativas / deuda aceptada: las desviaciones que hoy solo están anotadas en `cumplimiento-guia.md` pasan a necesitar su ADR. La del carrito se escribe en F3 (2026-12-30).
 - Cómo se verifica: `grep -n "1.1.0" .specify/memory/constitution.md`; `grep -rn "decisión del mentor" .specify docs --exclude=0003-*` no devuelve nada; `git diff --check`.

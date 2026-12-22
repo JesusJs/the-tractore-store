@@ -10,7 +10,7 @@
 
 > **Naturaleza de la spec**: es una spec técnica de infraestructura/CI pedida explícitamente así; por eso los requisitos nombran herramientas (SonarCloud, GitHub Actions, ruleset). El ciclo es ligero: sin `/speckit-clarify` ni `/speckit-analyze`.
 
-> **Alcance ampliado (decisión del autor, 2026-12-18)**: este PR incluye también la enmienda 1.1.0 de la constitución, las ADR 0001 (desviación `lib-ui` → `lib-shared`) y 0003, y el ajuste de cifras de lint, cobertura y fechas en `TESTING.md` y `docs/cumplimiento-guia.md`. No son requisitos de F1: se aceptan en este PR porque Oscar propuso incluirlas aquí tras fusionar el PR #2 (revisión 001, hallazgo 8).
+> **Alcance ampliado (decisión del autor, 2026-12-18)**: este PR incluye también la enmienda 1.1.0 de la constitución con su ADR 0003, y el ajuste de cifras de lint, cobertura y fechas en `TESTING.md` y `docs/cumplimiento-guia.md`. No son requisitos de F1: se aceptan en este PR porque Oscar propuso incluirlas aquí tras fusionar el PR #2 (revisión 001, hallazgo 8).
 
 ## User Scenarios & Testing *(mandatory)*
 
