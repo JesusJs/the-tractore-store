@@ -9,8 +9,8 @@ Fuente de verdad externa: [`docs/api-contract.md` del backend](https://github.co
 | `cart` | `Signal<Cart>` (solo lectura) | Último `Cart` aceptado del servidor; vacío si nunca cargó. |
 | `cartCount` | `Signal<number>` | `cart().totalItems`. |
 | `loaded` | `Signal<boolean>` | `true` tras un `GET /cart` exitoso. |
-| `loadCart()` | `Observable<Cart>` | `GET CART_API_URL`; éxito → fija `cart` y `loaded`; error → `ApiError`, `cart` sin cambios. Si ya hay un `GET /cart` en vuelo **lo comparte** (una sola petición). Participa en la secuencia (regla 6). |
-| `ensureLoaded()` | `Observable<Cart>` | Si `loaded()` emite `cart()` sin petición; si no, devuelve `loadCart()` (por tanto comparte la misma y única petición en vuelo). |
+| `loadCart()` | `Observable<Cart>` | `GET CART_API_URL`; éxito → fija `cart` y `loaded`; error → `ApiError`, `cart` sin cambios. Si ya hay un `GET /cart` en vuelo **lo comparte** (una sola petición). Espera su turno en la cola (regla 6). |
+| `ensureLoaded()` | `Observable<Cart>` | Si `loaded()` emite `cart()` sin petición, cuando terminan las operaciones en cola; si no, devuelve `loadCart()` (por tanto comparte la misma y única petición en vuelo). |
 | `addToCart(sku)` | `Observable<Cart>` | `POST CART_API_URL/items` `{ sku }`; éxito → reemplaza `cart`; error → `ApiError`, `cart` sin cambios. Mismo SKU en vuelo ⇒ comparte la petición. |
 | `removeFromCart(sku)` | `Observable<Cart>` | `DELETE CART_API_URL/items/{encodeURIComponent(sku)}`; misma semántica de errores. |
 | `placeOrder(payload)` | `Observable<OrderReceipt>` | `POST ORDER_API_URL` con las líneas del carrito del servidor; tras 201 quita las líneas una a una; emite el recibo al terminar; ver abajo. |
@@ -34,10 +34,10 @@ Los errores llegan ya como `ApiError` (interceptor de la 002); el servicio solo 
 1. El cliente **no** calcula precios, impuestos ni totales; usa lo recibido (FR-002).
 2. Nada se persiste en el navegador (FR-003, principio VI).
 3. Ningún componente construye URLs: solo los tokens (principio I).
-4. `placeOrder`: `items` = `cart().items` reducidos a `{ variantId, quantity }` (el backend ignora el resto: api-contract, ADR 0011; review #4); `getOrder` codifica el id con `encodeURIComponent` (review #3); `extraPickups` vacío ⇒ omitido; con valores ⇒ `join(', ')`.
-5. Tras el 201, vaciado **secuencial y tolerante**: un `DELETE` fallido no cancela los siguientes ni oculta el recibo. El signal refleja lo que el último `DELETE` exitoso devolvió. No es atómico (FR-006).
-6. Orden de respuestas: `loadCart()` y las mutaciones comparten el contador de secuencia; solo se aplica la respuesta de mayor secuencia (H3 del plan), así que un `GET` antiguo no pisa un `POST` posterior ni al revés.
-7. Mensajes visibles: `apiErrorMessage(err, ctx?)` (tabla fija; nunca el `message` ni `details` del backend). Solo con `ctx = { operation: 'cart-add' }` (lo pasan `machines` y `decide`) y `400` + `VALIDATION_ERROR` + sin `details` → «Your basket has reached its limit (50 different items, 99 units each).» Sin `ctx`, o en `DELETE`/`POST /orders`, rige el texto genérico de siempre.
+4. `placeOrder`: si el carrito no está cargado, lo carga antes (`ensureLoaded()`); si esa carga falla, no se envía el pedido. `items` = `cart().items` reducidos a `{ variantId, quantity }` (el backend ignora el resto: api-contract, ADR 0011; review #4); `getOrder` codifica el id con `encodeURIComponent` (review #3); `extraPickups` vacío ⇒ omitido; con valores ⇒ `join(', ')`.
+5. Tras el 201, vaciado **secuencial y tolerante**: un `DELETE` fallido no cancela los siguientes ni oculta el recibo. El recibo no espera más de 5 s: el `DELETE` que siga sin respuesta se cancela y `thanks` vuelve a cargar el carrito. El signal refleja lo que el último `DELETE` exitoso devolvió. No es atómico (FR-006).
+6. Orden de respuestas: `loadCart()` y las mutaciones pasan por una cola y van de una en una (H3 del plan), así que las respuestas llegan en el orden en que el servidor aplicó las operaciones y la última es siempre el carrito actual. Una operación sin respuesta falla a los 10 s y libera la cola.
+7. Mensajes visibles: `apiErrorMessage(err, ctx?)` (tabla fija; nunca el `message` ni `details` del backend). Solo con `ctx = { operation: 'cart-add' }` (lo pasa `decide`) y `400` + `VALIDATION_ERROR` + sin `details` → «Your basket has reached its limit (50 different items, 99 units each).» Sin `ctx`, o en `DELETE`/`POST /orders`, rige el texto genérico de siempre.
 8. Al construirse, el servicio borra `localStorage['tractor_cart']` (`try/catch`, sin leerla) y no vuelve a tocar el almacenamiento.
 
 ## Consumidores y qué esperan

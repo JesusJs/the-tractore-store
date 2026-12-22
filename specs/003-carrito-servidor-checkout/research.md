@@ -28,10 +28,19 @@ Se elige A: la demo no justifica optimismo (YAGNI, principio VII).
 **Decisión**:
 0. **Carga**: `loadCart()` y `ensureLoaded()` comparten **una única petición `GET /cart` en vuelo** (`shareReplay({ bufferSize: 1, refCount: false })` sobre un `Observable` guardado y liberado en `finalize`). Los `GET` que coinciden en vuelo se comparten y, con cookie ausente, hay una sola sesión (R3). Un `loadCart()` posterior, ya sin petición en vuelo, sí refresca: la página de carrito lo hace al entrar a propósito, así que en `/mfe_checkout…` se observan 2 `GET` no simultáneos (encabezado + página). Criterio aceptado de Q4 (2026-12-20): una sola sesión (un `Set-Cookie`); los `GET /cart` que coinciden en vuelo se comparten; la página de carrito refresca al entrar a propósito.
 1. **Por SKU**: `addToCart(sku)` con ese SKU ya en vuelo no emite otra petición: devuelve el mismo `Observable` en vuelo (compartido con `shareReplay({ bufferSize: 1, refCount: false })` y liberado en `finalize`). Así `decide` (que llama `addToCart` N veces con `concatMap`, secuencial) sigue funcionando: cada llamada empieza cuando la anterior terminó.
-2. **Orden de respuestas**: contador `seq` incrementado al enviar; `apply(cart, seq)` solo escribe el signal si `seq > lastApplied`. El contador lo comparten `loadCart()` y las mutaciones: un `GET` lento y antiguo no pisa la respuesta de un `POST` posterior.
-3. El botón de la tarjeta de explore no se deshabilita (el `ds-product-card` no expone estado `disabled` por tarjeta; cambiarlo es F-posterior). La protección contra duplicados está en el servicio.
+2. **Orden de respuestas**: `loadCart()` y las mutaciones pasan por una cola (`concatMap`) y van de una en una, así que el orden de las respuestas es el orden en que el servidor aplicó las operaciones. Una operación sin respuesta falla a los 10 s y libera la cola.
+3. La protección contra duplicados está en el servicio. (La tarjeta de explore ya no añade: FR-009 retirado el 2026-12-20.)
 
-**Alternativa descartada**: cola global `concatMap` de todas las mutaciones — correcta pero serializa también cargas y complica el reporte de errores por operación; sin beneficio medible aquí.
+**Revisión del 2026-12-22 (review del PR #10, hilo del orden de respuestas)**: el contador `seq` (que aplica solo la respuesta de la petición más nueva) supone que el servidor procesa en el orden de envío, y no siempre es así: un `GET` enviado después de un `POST` lento puede leer el carrito anterior y hacer que se descarte la respuesta buena (reproducido en Chrome con latencia por petición; con la misma latencia para todas no apareció). Opciones valoradas y elección del autor:
+
+| Opción | Resultado |
+|---|---|
+| **(a) Cola: una operación cada vez** | **Elegida.** El orden de las respuestas es el del servidor y desaparecen `seq`, `lastApplied` y `apply`. Es la única que se probó en Chrome (los dos casos reproducidos quedan bien). Coste aceptado: una operación lenta retrasa las siguientes, también la entrada al checkout; por eso cada operación falla a los 10 s y libera la cola. |
+| (b) Mantener `seq` y recargar si hubo solape | Descartada: una petición más y un momento con el dato antiguo en pantalla. |
+| (c) Número de versión en el `Cart` del backend | Descartada: cambia el contrato y necesita al backend; fuera del alcance de esta feature. |
+| (d) Dejarlo y documentarlo | Descartada: el caso sigue ahí con red lenta, y el arreglo es pequeño. |
+
+Con la cola, el test «B1: a newer GET wins over an older mutation» ya no tiene sentido y se sustituye: un `GET` pedido con un `POST` en vuelo espera a que termine. El vaciado tras `POST /orders` también pasa por la cola, pero con un límite propio de 5 s (el pedido ya existe y el recibo no debe esperar a un `DELETE` sin respuesta; la página de gracias recarga el carrito y avisa si quedan líneas), y `placeOrder` carga antes el carrito si no estaba cargado (si la carga falla, no se envía nada). Por eso no se aplican por separado los parches del recibo ni del pedido vacío: la cola ya los incluye. Esta decisión sustituye a la alternativa que antes se descartó («cola global `concatMap`… sin beneficio medible aquí»): el dato que faltaba es el caso reproducido arriba.
 
 **Limitación documentada**: dos pestañas del mismo navegador convergen al recargar (el servidor serializa; no hay sondeo ni `storage` event; fuera de alcance).
 

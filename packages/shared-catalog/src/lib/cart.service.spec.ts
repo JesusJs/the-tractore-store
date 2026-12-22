@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { concatMap, from } from 'rxjs';
@@ -287,25 +287,26 @@ describe('CartService (server is the source of truth)', () => {
       expect(service.cartCount()).toBe(2);
     });
 
-    it('different SKUs: one request each', () => {
+    it('different SKUs: one request each, one at a time', () => {
       service.addToCart('A').subscribe();
       service.addToCart('B').subscribe();
-      const reqs = httpMock.match({ method: 'POST', url: `${CART_URL}/items` });
-      expect(reqs.map((r) => r.request.body)).toEqual([{ sku: 'A' }, { sku: 'B' }]);
-      reqs.forEach((r) => r.flush(EMPTY));
+
+      const ra = req('POST', `${CART_URL}/items`); // expectOne: B waits for its turn
+      expect(ra.request.body).toEqual({ sku: 'A' });
+      ra.flush(cartOf(line('A', 100)));
+
+      const rb = req('POST', `${CART_URL}/items`);
+      expect(rb.request.body).toEqual({ sku: 'B' });
+      rb.flush(cartOf(line('A', 100), line('B', 200)));
+      expect(service.cartCount()).toBe(2);
     });
 
-    it('out-of-order mutation responses: only the newest applies', () => {
-      const first = cartOf(line('A', 100));
-      const second = cartOf(line('A', 100), line('B', 200));
-      service.addToCart('A').subscribe();
+    it('a failed operation does not stop the next one', () => {
+      service.addToCart('A').subscribe({ error: () => undefined });
       service.addToCart('B').subscribe();
-      const [ra, rb] = httpMock.match({ method: 'POST', url: `${CART_URL}/items` });
-
-      rb.flush(second);
-      ra.flush(first); // older, arrives late
-
-      expect(service.cart()).toEqual(second);
+      fail500(req('POST', `${CART_URL}/items`));
+      req('POST', `${CART_URL}/items`).flush(cartOf(line('B', 200)));
+      expect(service.cartCount()).toBe(1);
     });
 
     it('concatMap chaining (as decide does) keeps working', () => {
@@ -345,31 +346,54 @@ describe('CartService (server is the source of truth)', () => {
       expect(service.cartCount()).toBe(1);
     });
 
-    it('B1: an older GET answering after a newer POST does not overwrite the signal', () => {
-      const fromPost = cartOf(line('A', 100), line('B', 200));
-      service.loadCart().subscribe(); // seq 1
-      service.addToCart('B').subscribe(); // seq 2
-      const get = req('GET', CART_URL);
-      const post = req('POST', `${CART_URL}/items`);
+    it('B1: a GET requested while a POST is in flight waits for it, so it cannot return the cart from before the POST', () => {
+      service.addToCart('B').subscribe();
+      service.loadCart().subscribe();
 
-      post.flush(fromPost);
-      get.flush(cartOf(line('A', 100))); // stale
+      httpMock.expectNone({ method: 'GET', url: CART_URL });
+      req('POST', `${CART_URL}/items`).flush(cartOf(line('B', 200)));
+      req('GET', CART_URL).flush(cartOf(line('B', 200)));
 
-      expect(service.cart()).toEqual(fromPost);
+      expect(service.cartCount()).toBe(1);
       expect(service.loaded()).toBe(true);
     });
 
-    it('B1: a newer GET wins over an older mutation', () => {
-      const fromGet = cartOf(line('C', 300));
-      service.addToCart('B').subscribe(); // seq 1
-      service.loadCart().subscribe(); // seq 2
-      const post = req('POST', `${CART_URL}/items`);
-      const get = req('GET', CART_URL);
+    it('B1: a POST requested while a GET is in flight waits for it', () => {
+      service.loadCart().subscribe();
+      service.addToCart('B').subscribe();
 
-      get.flush(fromGet);
-      post.flush(cartOf(line('B', 200))); // stale
+      httpMock.expectNone({ method: 'POST', url: `${CART_URL}/items` });
+      req('GET', CART_URL).flush(EMPTY);
+      req('POST', `${CART_URL}/items`).flush(cartOf(line('B', 200)));
 
-      expect(service.cart()).toEqual(fromGet);
+      expect(service.cartCount()).toBe(1);
+    });
+
+    it('an operation without an answer fails after 10 s and frees the queue', fakeAsync(() => {
+      let error: unknown;
+      service.addToCart('A').subscribe({ error: (e) => (error = e) });
+      service.addToCart('B').subscribe();
+      const unanswered = req('POST', `${CART_URL}/items`);
+
+      tick(10_000);
+
+      expect(unanswered.cancelled).toBe(true);
+      expect(error).toBeInstanceOf(ApiError);
+      expect((error as ApiError).status).toBe(0);
+      req('POST', `${CART_URL}/items`).flush(cartOf(line('B', 200)));
+      expect(service.cartCount()).toBe(1);
+    }));
+
+    it('ensureLoaded waits for the operations in the queue, so the guard does not see an old cart', () => {
+      service.loadCart().subscribe();
+      req('GET', CART_URL).flush(EMPTY);
+      service.addToCart('A').subscribe();
+      let seen: number | undefined;
+      service.ensureLoaded().subscribe((cart) => (seen = cart.totalItems));
+
+      expect(seen).toBeUndefined();
+      req('POST', `${CART_URL}/items`).flush(cartOf(line('A', 100)));
+      expect(seen).toBe(1);
     });
   });
 
@@ -380,6 +404,25 @@ describe('CartService (server is the source of truth)', () => {
       service.loadCart().subscribe();
       req('GET', CART_URL).flush(cartOf(line('A', 100, 2), line('B', 250)));
     };
+
+    it('cart not loaded: loads it first and sends its lines', () => {
+      service.placeOrder(payload).subscribe();
+      httpMock.expectNone(ORDER_URL);
+      req('GET', CART_URL).flush(cartOf(line('A', 100, 2)));
+
+      const r = req('POST', ORDER_URL);
+      expect(r.request.body.items).toEqual([{ variantId: 'A', quantity: 2 }]);
+      r.flush(receipt, { status: 201, statusText: 'Created' });
+      req('DELETE', `${CART_URL}/items/A`).flush(EMPTY);
+    });
+
+    it('cart not loaded and the load fails: ApiError and no order is sent', () => {
+      let error: unknown;
+      service.placeOrder(payload).subscribe({ error: (e) => (error = e) });
+      fail500(req('GET', CART_URL));
+      expect(error).toMatchObject({ status: 500, code: 'INTERNAL' });
+      httpMock.expectNone(ORDER_URL);
+    });
 
     it('review #4: items carry only variantId and quantity (the backend ignores the rest)', () => {
       loadTwoLines();
@@ -451,6 +494,23 @@ describe('CartService (server is the source of truth)', () => {
       expect(got).toEqual(receipt);
       expect(service.cart()).toEqual(afterB);
     });
+    it('a DELETE without an answer is cancelled after 5 s: the receipt arrives and the line can be removed again', fakeAsync(() => {
+      loadTwoLines();
+      let got: OrderReceipt | undefined;
+      service.placeOrder(payload).subscribe((o) => (got = o));
+      req('POST', ORDER_URL).flush(receipt, { status: 201, statusText: 'Created' });
+      const unanswered = req('DELETE', `${CART_URL}/items/A`);
+
+      tick(5_000);
+
+      expect(got).toEqual(receipt);
+      expect(unanswered.cancelled).toBe(true);
+      expect(service.cartCount()).toBe(3); // the page uses it to tell that the basket was not emptied
+      service.removeFromCart('A').subscribe();
+      req('DELETE', `${CART_URL}/items/A`).flush(cartOf(line('B', 200))); // sent at once, not held
+      expect(service.cartCount()).toBe(1);
+    }));
+
 
     const orderErrors: [string, (r: TestRequest) => void, number, string][] = [
       ['400', (r) => r.flush({ code: 'VALIDATION_ERROR', message: 'm', details: { firstName: 'x' } }, { status: 400, statusText: 'x' }), 400, 'VALIDATION_ERROR'],
