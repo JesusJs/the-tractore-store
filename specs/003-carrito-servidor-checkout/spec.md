@@ -172,4 +172,4 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **ADR**: la ADR recomienda `CartService` en `shared-catalog`, queda «aceptada (2026-12-22, por el autor)» y, como ajusta lo dicho en el principio IV de la constitución, se propone su enmienda versionada si se acepta.
 - **Mensajes**: en inglés, como la interfaz actual.
 - **Fuera de alcance**: MSW y Playwright (F4), migración de Angular y Nx, despliegue (C6), cambios de contrato en el backend, edición de cantidades.
-- **Dependencias**: spec 002 y el contrato del backend; el issue del backend #19 (CORS de `X-Trace-Id`) no bloquea: el `traceId` se toma del cuerpo.
+- **Dependencias**: spec 002 y el contrato del backend; el backend ya expone `X-Trace-Id` en CORS desde el 20-nov, así que no hay dependencia pendiente por ese motivo: el `traceId` se toma del cuerpo y la cabecera es el respaldo.

@@ -136,6 +136,6 @@ Fallo de esa carga inicial: **silencioso en el encabezado** (contador en 0); las
 ## 9. Riesgos
 
 - **R1** Si más adelante se pasa a `CartStore`: reubicación, no reescritura (API pública estable).
-- **R2** CORS/cookies entre `localhost:4200` y `:5271` con `withCredentials`: ya es así hoy para `GET /cart`; el backend la acepta (verificar en el quickstart con el backend real). El issue de backend #19 (`X-Trace-Id` no expuesto por CORS) no bloquea: el `traceId` sale del cuerpo.
+- **R2** CORS/cookies entre `localhost:4200` y `:5271` con `withCredentials`: ya es así hoy para `GET /cart`; el backend la acepta (verificar en el quickstart con el backend real). El backend ya expone `X-Trace-Id` en CORS desde el 20-nov (comprobado en la review del PR #10), así que no queda deuda de backend por ese motivo (issue #19 cerrado); el `traceId` sigue saliendo primero del cuerpo y la cabecera es el respaldo.
 - **R3** Con la cookie ausente en la primera petición, el servidor crea la sesión; dos `GET /cart` concurrentes (encabezado + guard + página) podrían crear dos sesiones. **Mitigado por diseño (H10)**: `loadCart()` y `ensureLoaded()` comparten la petición que está en vuelo, así que los `GET` coincidentes no crean dos sesiones. Se comprueba con test y, contra el backend real, en Q4 (un solo `Set-Cookie`; no se exige un único `GET`, la página de carrito refresca a propósito).
 - **R4** Cobertura: se borra un componente de 116 líneas con tests y se reescribe `CartService`; se mide al final y se compara con 79,8 % antes de dar por cerrado SC-006.
