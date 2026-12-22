@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CatalogService, CartService } from '@the-tractor-store/shared-catalog';
+import { Subscription } from 'rxjs';
+import { ApiError, CatalogService, CartService, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
 import { Tractor } from '@the-tractor-store/shared-catalog';
-import { ProductCardComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
+import { AlertComponent, ProductCardComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
 
 @Component({
   selector: 'app-machines',
   standalone: true,
-  imports: [CommonModule, RouterLink, ProductCardComponent, ButtonComponent],
+  imports: [CommonModule, RouterLink, AlertComponent, ProductCardComponent, ButtonComponent],
   templateUrl: './machines.component.html',
   styleUrl: './machines.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,11 +20,18 @@ export class MachinesComponent implements OnInit {
   private router = inject(Router);
   private catalogService = inject(CatalogService);
   private cartService = inject(CartService);
+  private destroyRef = inject(DestroyRef);
+  private categoryRequest?: Subscription;
 
   public products = signal<Tractor[]>([]);
   public availableFilters = signal<string[]>(['all', 'classics', 'autonomous']);
   public selectedFilter = signal<string>('all');
   public isLoading = signal(true);
+  public error = signal<ApiError | null>(null);
+  protected errorMessage = computed(() => {
+    const err = this.error();
+    return err ? apiErrorMessage(err) : '';
+  });
 
   public readonly pageTitle = () => {
     const f = this.selectedFilter();
@@ -39,18 +48,25 @@ export class MachinesComponent implements OnInit {
     });
 
     // Also load the cart so the guard works
-    this.cartService.loadCart().subscribe();
+    this.cartService.loadCart().subscribe({
+      error: (err: unknown) => this.error.set(toApiError(err)),
+    });
   }
 
   private loadCategory(filter: string): void {
+    this.categoryRequest?.unsubscribe(); // only the last filter counts
     this.isLoading.set(true);
-    this.catalogService.getCategory(filter).subscribe({
+    this.error.set(null);
+    this.categoryRequest = this.catalogService.getCategory(filter).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.products.set(data.products);
         this.availableFilters.set(data.availableFilters);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false),
+      error: (err: unknown) => {
+        this.error.set(toApiError(err));
+        this.isLoading.set(false);
+      },
     });
   }
 
@@ -64,7 +80,7 @@ export class MachinesComponent implements OnInit {
 
   public onAddToCart(event: { id: string; variant: string }): void {
     this.cartService.addToCart(event.variant).subscribe({
-      error: (err) => console.error('Failed to add to cart', err),
+      error: (err: unknown) => this.error.set(toApiError(err)),
     });
   }
 }

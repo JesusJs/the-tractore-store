@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, HostListener, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { 
@@ -19,7 +19,7 @@ import { delay, map } from 'rxjs/operators';
 @Component({
   standalone: true,
   imports: [CommonModule, RouterLink, ReactiveFormsModule, ButtonComponent],
-  selector: 'app-mfe_checkout-entry',
+  selector: 'app-mfe-checkout-entry',
   templateUrl: 'entry.component.html',
   styleUrl: 'entry.component.scss'
 })
@@ -70,6 +70,11 @@ export class RemoteEntryComponent implements OnInit {
 
   public closeModal(): void {
     this.isModalOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  public onEscape(): void {
+    if (this.isModalOpen()) this.closeModal();
   }
 
   public selectStore(storeId: string): void {

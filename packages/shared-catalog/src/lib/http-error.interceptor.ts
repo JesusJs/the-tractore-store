@@ -1,20 +1,15 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpInterceptorFn } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
+import { toApiError } from './api-error';
 
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
-    catchError((error: HttpErrorResponse) => {
-      let errorMessage = 'An unknown error occurred!';
-      if (error.error instanceof ErrorEvent) {
-        // Client-side or network error
-        errorMessage = `Client-side error: ${error.error.message}`;
-      } else {
-        // Backend returned an unsuccessful response code
-        errorMessage = `Server error code ${error.status}: ${error.message}`;
-      }
-      console.error('[HTTP Global Error Interceptor]:', errorMessage, error);
-      return throwError(() => new Error(errorMessage));
+    catchError((error: unknown) => {
+      const apiError = toApiError(error);
+      // Log only non-sensitive fields (no body, no headers).
+      console.error('[HTTP Global Error Interceptor]:', apiError.status, apiError.code, apiError.traceId ?? '');
+      return throwError(() => apiError);
     })
   );
 };

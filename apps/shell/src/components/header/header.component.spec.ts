@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideTestApiBaseUrl } from '@the-tractor-store/shared-catalog';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
@@ -13,6 +14,7 @@ describe('HeaderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HeaderComponent],
       providers: [
+        provideTestApiBaseUrl(),
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),

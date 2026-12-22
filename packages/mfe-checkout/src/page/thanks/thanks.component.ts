@@ -1,13 +1,13 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CartService, OrderReceipt } from '@the-tractor-store/shared-catalog';
-import { ButtonComponent } from '@the-tractor-store/ts-design-system';
+import { ApiError, CartService, OrderReceipt, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
+import { AlertComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
 
 @Component({
   selector: 'app-thanks',
   standalone: true,
-  imports: [CommonModule, ButtonComponent],
+  imports: [CommonModule, AlertComponent, ButtonComponent],
   templateUrl: './thanks.component.html',
   styleUrl: './thanks.component.scss',
 })
@@ -18,7 +18,11 @@ export class ThanksPageComponent implements OnInit {
 
   public order = signal<OrderReceipt | null>(null);
   public isLoading = signal(true);
-  public error = signal<string | null>(null);
+  public error = signal<ApiError | null>(null);
+  protected errorMessage = computed(() => {
+    const err = this.error();
+    return err ? apiErrorMessage(err) : '';
+  });
 
   ngOnInit(): void {
     const orderId = this.route.snapshot.queryParams['orderId'];
@@ -28,8 +32,8 @@ export class ThanksPageComponent implements OnInit {
           this.order.set(data);
           this.isLoading.set(false);
         },
-        error: () => {
-          this.error.set('Could not load order details.');
+        error: (err: unknown) => {
+          this.error.set(toApiError(err));
           this.isLoading.set(false);
         },
       });

@@ -1,7 +1,7 @@
-<div class="e_StorePicker_dialog">
+<div class="e_StorePicker_dialog" role="dialog" aria-modal="true" aria-labelledby="store-picker-title">
   <div class="e_StorePicker_dialog__header">
-    <h3 class="e_StorePicker_dialog__title">Choose a store</h3>
-    <button class="e_StorePicker_dialog__close" (click)="close.emit()">×</button>
+    <h3 class="e_StorePicker_dialog__title" id="store-picker-title">Choose a store</h3>
+    <button type="button" class="e_StorePicker_dialog__close" aria-label="Close" (click)="dismissed.emit()">×</button>
   </div>
 
   <div class="e_StorePicker_dialog__list">
@@ -12,10 +12,10 @@
           <span class="e_StorePicker_dialog__name">{{ store.name }}</span>
           <span class="e_StorePicker_dialog__addr">{{ store.address }}, {{ store.city }}</span>
         </div>
-        <button class="e_StorePicker_dialog__select" (click)="select.emit(store.id)">SELECT</button>
+        <button type="button" class="e_StorePicker_dialog__select" (click)="storeSelected.emit(store.id)">SELECT</button>
       </div>
     } @empty {
       <div class="e_StorePicker_dialog__empty">No stores available.</div>
     }
   </div>
-</div>
+</div>

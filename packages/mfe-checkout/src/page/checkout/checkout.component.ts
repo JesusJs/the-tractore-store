@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, HostListener, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -11,15 +11,15 @@ import {
   ValidationErrors,
   AsyncValidatorFn,
 } from '@angular/forms';
-import { CartService, CatalogService, StoreLocation } from '@the-tractor-store/shared-catalog';
-import { ButtonComponent } from '@the-tractor-store/ts-design-system';
+import { ApiError, CartService, CatalogService, StoreLocation, apiErrorMessage, toApiError } from '@the-tractor-store/shared-catalog';
+import { AlertComponent, ButtonComponent } from '@the-tractor-store/ts-design-system';
 import { Observable, of } from 'rxjs';
 import { delay, map, finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, ButtonComponent],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, AlertComponent, ButtonComponent],
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.scss',
 })
@@ -31,6 +31,7 @@ export class CheckoutPageComponent implements OnInit {
   public isModalOpen = signal(false);
   public isPlacingOrder = signal(false);
   public stores = signal<StoreLocation[]>([]);
+  public error = signal<ApiError | null>(null);
 
   public checkoutForm = new FormGroup({
     firstName: new FormControl('', [Validators.required, Validators.minLength(2)]),
@@ -44,10 +45,22 @@ export class CheckoutPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.cartService.loadCart().subscribe();
+    this.cartService.loadCart().subscribe({
+      error: (err: unknown) => this.keepFirstError(err),
+    });
     this.catalogService.getStores().subscribe({
       next: (data) => this.stores.set(data),
+      error: (err: unknown) => this.keepFirstError(err),
     });
+  }
+
+  /** Several load failures in a row: keep the first one so its traceId is not lost. */
+  private keepFirstError(err: unknown): void {
+    this.error.update((current) => current ?? toApiError(err));
+  }
+
+  protected message(err: ApiError): string {
+    return apiErrorMessage(err);
   }
 
   get extraPickups(): FormArray {
@@ -70,6 +83,11 @@ export class CheckoutPageComponent implements OnInit {
 
   public closeModal(): void {
     this.isModalOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  public onEscape(): void {
+    if (this.isModalOpen()) this.closeModal();
   }
 
   public selectStore(storeId: string): void {
@@ -103,21 +121,19 @@ export class CheckoutPageComponent implements OnInit {
   public placeOrder(): void {
     if (this.checkoutForm.invalid || this.isPlacingOrder()) return;
     this.isPlacingOrder.set(true);
+    this.error.set(null);
 
-    const { firstName, lastName, storeId, extraPickups } = this.checkoutForm.value;
+    const { firstName = '', lastName = '', storeId = '', extraPickups } = this.checkoutForm.getRawValue();
 
     this.cartService
       .placeOrder({
-        firstName: firstName!,
-        lastName: lastName!,
-        storeId: storeId!,
+        firstName: firstName ?? '',
+        lastName: lastName ?? '',
+        storeId: storeId ?? '',
         extraPickups: (extraPickups as string[]) ?? [],
       })
       .pipe(
-        finalize(() => {
-          this.isPlacingOrder.set(false);
-          console.log('Order flow finished');
-        })
+        finalize(() => this.isPlacingOrder.set(false))
       )
       .subscribe({
         next: (receipt) => {
@@ -126,8 +142,8 @@ export class CheckoutPageComponent implements OnInit {
             queryParams: { orderId: receipt.id },
           });
         },
-        error: (err) => {
-          console.error('Error placing order:', err);
+        error: (err: unknown) => {
+          this.error.set(toApiError(err));
         },
       });
   }

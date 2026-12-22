@@ -18,7 +18,7 @@ export interface StoreListItem {
 })
 export class CheckoutStoreComponent {
   stores = input<StoreListItem[]>([]);
-  select = output<string>();
-  close = output<void>();
+  storeSelected = output<string>();
+  dismissed = output<void>();
 }
 

@@ -34,6 +34,12 @@
       },
       "configurations": {
         "production": {
+          "fileReplacements": [
+            {
+              "replace": "packages/mfe-explore/src/environments/environment.ts",
+              "with": "packages/mfe-explore/src/environments/environment.prod.ts"
+            }
+          ],
           "budgets": [
             {
               "type": "initial",

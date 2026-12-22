@@ -11,6 +11,10 @@
     </div>
   </header>
 
+  @if (error()) {
+  <ds-alert [message]="errorMessage()" [traceId]="error()?.traceId" (dismissed)="error.set(null)" />
+  }
+
   <!-- Loading -->
   @if (isLoading()) {
   <div class="e_CategoryPage__loading">

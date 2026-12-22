@@ -25,7 +25,7 @@ Front del Tractor Store (reto de micro-frontends). El backend (Spring Boot) vive
 - Tags Nx: `type:app` (shell), `type:mfe`, `type:lib-shared` (`shared-catalog`), `type:lib-ui` (`ts-design-system`), `type:e2e`.
 - Los MFEs solo dependen de `shared-catalog` y `ts-design-system`, **nunca entre ellos**; `shared-catalog` no depende de nadie. Lo impone `nx lint`.
 - Estado del carrito: `CartService` (signals) en `shared-catalog`, persistido en `localStorage`; el backend ya guarda carrito por sesión, el front aún no lo consume.
-- URL del backend: tokens de `packages/shared-catalog/src/lib/tokens.ts` (hoy `http://localhost:5271` fija).
+- URL del backend: `apiBaseUrl` de `src/environments/environment*.ts` de cada app (build-time, `fileReplacements` en `build:production`; ADR 0004) → `provideApiBaseUrl()` → token `API_BASE_URL`, del que derivan los de `packages/shared-catalog/src/lib/tokens.ts`. Producción vacía hasta C6 (la app muestra un error de arranque).
 
 ## Flujo de trabajo con IA (obligatorio)
 Una funcionalidad = una spec = una rama `NNN-nombre` = un PR.

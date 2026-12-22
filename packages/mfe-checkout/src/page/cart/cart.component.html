@@ -1,6 +1,10 @@
 <section class="e_Cart">
   <h1 class="e_Cart__title">Your Basket</h1>
 
+  @if (error(); as err) {
+    <ds-alert [message]="message(err)" [traceId]="err.traceId" (dismissed)="error.set(null)" />
+  }
+
   @if (isLoading()) {
     <div class="e_Cart__loading">
       <div class="e_Cart__spinner"></div>

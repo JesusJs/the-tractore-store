@@ -65,6 +65,11 @@ describe('CatalogService', () => {
     req.flush(mockBackendResponse);
   });
 
+  it('encodes an unknown filter before building the URL (review 002 #6)', () => {
+    service.getCategory('../x?y=1').subscribe();
+    httpMock.expectOne(`${mockCatalogUrl}/categories/..%2Fx%3Fy%3D1`).flush({ products: [] });
+  });
+
   it('should get stores', () => {
     const mockStores: StoreLocation[] = [
       { id: '1', name: 'Store 1', address: '123 Main', city: 'City', image: '' }

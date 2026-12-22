@@ -64,6 +64,17 @@ describe('ProductService', () => {
     req.flush(mockBackendItems);
   });
 
+  it('encodes id, sku and skus before building the URL (review 002 #5)', () => {
+    service.getProduct('../x?y=1').subscribe();
+    httpMock.expectOne(`${mockCatalogUrl}/products/..%2Fx%3Fy%3D1`).flush({});
+
+    service.getInventory('a/b').subscribe();
+    httpMock.expectOne(`${mockInventoryUrl}/a%2Fb`).flush({});
+
+    service.getRecommendations(['a&b', 'c d']).subscribe();
+    httpMock.expectOne(`${mockCatalogUrl}/recommendations?skus=a%26b,c%20d`).flush([]);
+  });
+
   it('should get inventory status', () => {
     const mockInventory: InventoryStatus = { sku: 'v1', stock: 5 };
 

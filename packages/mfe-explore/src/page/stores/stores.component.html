@@ -8,6 +8,8 @@
     <div class="e_OurStores__loading">
       <div class="e_OurStores__spinner"></div>
     </div>
+  } @else if (error()) {
+    <ds-alert [message]="errorMessage()" [traceId]="error()?.traceId" (dismissed)="error.set(null)" />
   } @else {
     <div class="e_OurStores__grid">
       @for (store of stores(); track store.id) {
