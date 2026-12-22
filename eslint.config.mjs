@@ -30,10 +30,10 @@ export default [
               sourceTag: 'type:mfe',
               onlyDependOnLibsWithTags: ['type:lib-shared', 'type:lib-ui'],
             },
-            // ts-design-system: a lo sumo los modelos compartidos
+            // ts-design-system: de nadie
             {
               sourceTag: 'type:lib-ui',
-              onlyDependOnLibsWithTags: ['type:lib-shared'],
+              onlyDependOnLibsWithTags: [],
             },
             // shared-catalog: de nadie
             {
