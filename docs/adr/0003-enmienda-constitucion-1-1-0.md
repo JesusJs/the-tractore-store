@@ -13,6 +13,7 @@ Enmienda **MINOR 1.1.0** (2026-12-18), porque amplía una regla de gobernanza y 
 1. Principio V (calidad): «25 avisos» en vez de «30».
 2. Principio IV (estado): la decisión de F3 (2026-12-30) deja de depender del mentor y se toma **con una ADR**: (a) `CartStore` + CustomEvents tipados, o (b) mantener el servicio compartido justificando la desviación.
 3. Gobernanza: «Desviarse de la guía exige una ADR que justifique la decisión, enlazada desde `docs/cumplimiento-guia.md`». Vale para toda desviación de la guía, no solo para el carrito.
+4. Principio VIII («Estado actual»): el Quality Gate de Sonar bloquea desde el job `main`, y los PR de forks y de Dependabot pasan sin gate (hallazgo 13 de la misma revisión).
 
 Se alinean `docs/cumplimiento-guia.md` (decisión pendiente del carrito) y la ADR 0001 (la frase sobre el mentor). Las fechas de F2/F3 siguen siendo una propuesta sujeta a confirmación.
 
