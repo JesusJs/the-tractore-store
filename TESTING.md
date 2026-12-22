@@ -66,7 +66,7 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 
 - Se envía todo el proyecto salvo lo que excluye `sonar.exclusions` (también los ficheros de la raíz, como `jest.preset.js`) y el lcov (`coverage/**/lcov.info`) con `sonar-project.properties`; las rutas `SF:` son relativas a la raíz del workspace.
 - Los pasos `Check Sonar token` y `SonarCloud scan` están en el job `main` de `ci.yml`, tras los tests y antes de `Build (all)` (en PR quedan tras `Build (affected)`). Corren con `!cancelled()`: un test fallido no impide enviar el análisis, y el lcov puede ser parcial.
-- **PR**: corre `affected`, así que la cobertura es parcial; el Quality Gate mide código nuevo, por lo que es coherente. **`main`**: corre `run-many`; su cobertura es la de referencia (45,3 % de líneas, 277 de 612, con `mfe-checkout` incluido).
+- **PR**: corre `affected`, así que la cobertura es parcial; el Quality Gate mide código nuevo, por lo que es coherente. **`main`**: corre `run-many`; su cobertura es la de referencia (45,3 % de líneas, 277 de 612, con `mfe-checkout` incluido). En SonarCloud compárala con «Line coverage», no con «Coverage», que combina líneas y ramas.
 - `SONAR_TOKEN` es un secreto de Actions y se expone solo a esos dos pasos. No debe existir como secreto de Dependabot.
 
 ### Qué se excluye y por qué
@@ -74,7 +74,7 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 `sonar-project.properties` no define `sonar.sources`: el alcance es todo el proyecto y se acota con exclusiones. Además fija `sonar.qualitygate.wait=true` y `sonar.qualitygate.timeout=300` (ver «Quality Gate»).
 
 - **`sonar.exclusions`** (no se analizan): `node_modules`, `dist`, `coverage`, `.specify/**`, `.claude/**`, `.github/**`, `specs/**`, `docs/**` (herramientas, CI y documentación, no código de la aplicación), además de `*.spec.ts`, `*.stories.ts`, `main.ts`, `bootstrap.ts` y `test-setup.ts`.
-- **`sonar.coverage.exclusions`** (se analizan, pero no cuentan para la cobertura): ficheros de configuración sin lógica de aplicación (`jest.preset.js`, `jest.config.ts`, `*.config.ts|js|mjs`, `webpack.config.*`, `module-federation.config.*`, `tailwind.config.*`, `test-setup.ts`), además de specs, stories, `main.ts` y `bootstrap.ts`. Motivo: el primer análisis del PR #3 dejó el Quality Gate en error solo por `new_coverage` (50 %), porque la única línea nueva sin cubrir era `jest.preset.js`, que es configuración.
+- **`sonar.coverage.exclusions`** (se analizan, pero no cuentan para la cobertura): ficheros de configuración de herramientas (`jest.preset.js`, `jest.config.ts`, `playwright.config.ts`, `webpack.config.*`, `webpack.prod.config.*`, `module-federation.config.*`, `tailwind.config.*`, `postcss.config.*`, `eslint.config.*`, `test-setup.ts`), además de specs, stories, `main.ts` y `bootstrap.ts`. Los `src/app/app.config.ts` sí cuentan, como en Jest, porque registran *providers* de la aplicación (en la shell, el router y el interceptor HTTP). Motivo: el primer análisis del PR #3 dejó el Quality Gate en error solo por `new_coverage` (50 %), porque la única línea nueva sin cubrir era `jest.preset.js`, que es configuración.
 
 ### Reproducirlo en local
 

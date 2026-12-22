@@ -96,7 +96,7 @@ Como persona que revisa el estado del proyecto, quiero ver el badge del Quality 
 ### Measurable Outcomes
 
 - **SC-001** *(verificado en el PR #3: run 50330591748, `QUALITY GATE STATUS: PASSED`, job `main` en 1 min 20 s)*: El 100 % de los PR y pushes a `main` ejecutados en CI producen un análisis visible en SonarCloud en menos de 10 minutos desde el inicio del job.
-- **SC-002** *(se verifica con el primer run en `main` tras el merge)*: La cobertura mostrada en SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (45,3 % de líneas, 277 de 612; la cifra de 58,4 % era optimista, ver `TESTING.md`).
+- **SC-002** *(se verifica con el primer run en `main` tras el merge)*: La cobertura de líneas («Line coverage») de SonarCloud para `main` coincide (±1 punto) con el agregado de lcov reportado en `TESTING.md` (45,3 % de líneas, 277 de 612; la cifra de 58,4 % era optimista, ver `TESTING.md`).
 - **SC-003** *(caso positivo verificado en el PR #3, run 50330591748: gate en `PASSED`; caso negativo —un gate en rojo tumba el job `main`— pendiente, 2026-12-30, fila en `TESTING.md`)*: Un PR con `SONAR_TOKEN` disponible y Quality Gate fallido hace fallar el job `main` (log sin `QUALITY GATE STATUS: PASSED`). Excepción aceptada: los PR de forks y de Dependabot no reciben el secreto, el scan se omite y `main` pasa sin gate hasta resolver la issue #15 del backend.
 - **SC-004**: 0 apariciones del valor del token en repo, logs y documentación (revisión por búsqueda).
 - **SC-005** *(se verifica con el primer run en `main` tras el merge)*: El badge del README resuelve con estado válido (no "not found") en la primera ejecución en `main`.
