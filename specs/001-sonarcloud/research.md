@@ -25,8 +25,9 @@ Sin `NEEDS CLARIFICATION` técnicos abiertos; los dos de gobierno (R-007) quedar
 - **Alternativas**: `env` a nivel de job (más simple, expone el token a scripts de instalación: rechazada); `if: github.actor != 'dependabot[bot]'` (no cubre forks).
 
 ## R-005 Cobertura con `affected` y caché de Nx
-- **Decisión**: sin cambios en los targets; los 6 `project.json` ya declaran `outputs: coverage/{projectRoot}`, por lo que un cache hit de Nx restaura el lcov.
-- **Razón**: verificado con `grep`. En PR el gate de Sonar mide código nuevo, coherente con cobertura parcial.
+- **Decisión**: los 6 `project.json` ya declaran `outputs: coverage/{projectRoot}`, por lo que un cache hit de Nx restaura el lcov. Desde la revisión del PR #3 (2026-12-22), `{workspaceRoot}/sonar-project.properties` es además un *input* de `test` (en `targetDefaults.test` y en `@nx/jest:jest` de `nx.json`), como ya lo es `jest.preset.js`, para que un PR que cambie esa configuración ejecute los tests y Sonar reciba el lcov.
+- **Razón**: verificado con `grep`. En PR el gate de Sonar mide código nuevo, coherente con cobertura parcial. Sin el input, un PR que solo cambia `sonar-project.properties` no ejecuta ningún test y Sonar no recibe lcov (0 % de cobertura en ese análisis).
+- **Contra**: los tests pasan a depender de un fichero que no usan, y un PR que lo cambie ejecuta también los 9 lint y los 4 builds (medido por la revisión con `nx affected`).
 
 ## R-006 Ruleset (reemplazado por R-008 el 2026-12-17)
 - **Decisión**: entregar `GET` + `PUT` documentados en `contracts/ruleset-put.md` y actualizar el borrador `docs/github/ruleset-main.json`; no ejecutar nada.
