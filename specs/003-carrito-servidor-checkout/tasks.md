@@ -257,6 +257,12 @@ Task: "T018 casos 404/409/400 en packages/mfe-decide/src/app/remote-entry/entry.
 - [X] T058 Eliminado `ds-checkout-store` (sin consumidores) con su spec; tokens en lo nuevo y barato de los SCSS; T025/T026 marcadas como retiradas; spec en `Implemented` y sin «explore» en US1-AC4/FR-004/SC-003 (review #6–#9).
 - [X] T059 `TESTING.md`: filas fechadas de CSRF/CORS (2026-12-30, backend) y de valores fijos en SCSS; cifras al día (263 tests, 90,3 % de líneas).
 
+## Hallazgos de prueba manual (2026-12-22)
+
+- [X] T060 [H-M1] Tests primero (rojo confirmado: 9 fallos en `mfe_decide` y suite de `shared-catalog` sin compilar): `api-error-message.spec.ts` (texto «Added X of N units…» con `added`/`requested`, singular, sin conteos, otros errores, sin texto del backend) y `entry.component.spec.ts` (`+` se detiene en el stock, descuenta lo que ya está en el carrito solo para ese SKU, 0 disponibles, cantidad mayor no envía nada, el límite sigue a la variante, 409 a medias = aviso `warning` con conteos, referencia en `<small>` y recarga del carrito, 409 en la primera unidad, recarga fallida sin ocultar el aviso, cerrar/cambiar de variante lo limpia, y con `CartService` real: 7 `POST`, 409 y un `GET /cart`).
+- [X] T061 [H-M1] `apiErrorMessage` acepta `added` y `requested` en el contexto `cart-add` (FR-020); `entry.component` limita la cantidad con `available` = stock − unidades en el carrito de ese SKU (FR-019), cuenta las unidades aceptadas, muestra el aviso `warning`, recarga carrito y stock.
+- [X] T062 [H-M1] Guion `evidencia/manual-checks.cjs` (Q6): el 409 ahora se espera como aviso «Added 0 of 1 unit…» con etiqueta «Warning»; `TESTING.md` con las cifras medidas.
+
 
 - Flujo posterior (lo lanza el usuario, no es una tarea): `/speckit-analyze`, aprobación, `/clear`, `/speckit-implement`; después `/review-spec` (agentes `architecture-reviewer`, `spec-reviewer`, `security-reviewer`), `/pr` y `/log-practica`.
 - `[P]` = archivos distintos y sin dependencia sin terminar. Commit por tarea o grupo lógico.

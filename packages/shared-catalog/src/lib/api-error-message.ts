@@ -4,11 +4,19 @@ import { ApiError } from './api-error';
 export interface ApiErrorContext {
   /** `POST /cart/items`: a 400 without `details` means the basket limits (50 lines / 99 units). */
   operation: 'cart-add';
+  /** Units the server accepted before the failure and units asked for, to word a partial `OUT_OF_STOCK`. */
+  added?: number;
+  requested?: number;
 }
+
+const units = (n: number) => `${n} ${n === 1 ? 'unit' : 'units'}`;
 
 export function apiErrorMessage(err: ApiError, ctx?: ApiErrorContext): string {
   if (ctx?.operation === 'cart-add' && err.status === 400 && err.code === 'VALIDATION_ERROR' && !err.details) {
     return 'Your basket has reached its limit (50 different items, 99 units each).';
+  }
+  if (ctx?.operation === 'cart-add' && err.code === 'OUT_OF_STOCK' && ctx.added !== undefined && ctx.requested !== undefined) {
+    return `Added ${ctx.added} of ${units(ctx.requested)}. ${ctx.requested - ctx.added} could not be added because there is not enough stock.`;
   }
   if (err.code === 'VARIANT_NOT_FOUND') return 'This product or variant no longer exists.';
   if (err.code === 'OUT_OF_STOCK') return 'Not enough stock for this item.';

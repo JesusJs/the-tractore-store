@@ -120,6 +120,21 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - Clics repetidos en añadir: no deben duplicar peticiones en vuelo ni dejar el botón inconsistente.
 - Quien tenía productos en el carrito local antes de esta versión: ese carrito se descarta y se ve el del servidor (vacío si la sesión es nueva).
 
+## Hallazgos de prueba manual (2026-12-22)
+
+Dos fallos encontrados probando a mano la versión implementada. Cada uno se corrigió con el test primero (rojo → verde) y en un commit propio.
+
+### H-M1 — `mfe-decide`: pedir más unidades que el stock deja el carrito a medias y muestra «Error»
+
+**Síntoma**: con 9 unidades pedidas y 7 disponibles, la página añadía de una en una hasta que la octava recibía 409; el carrito quedaba con 7 y salía un `ds-alert` titulado «Error», sin decir cuántas unidades entraron.
+
+**Comportamiento esperado**:
+
+1. El selector de cantidad no supera las unidades disponibles de la variante elegida (stock menos las que ya están en el carrito para ese SKU); el botón `+` se desactiva y se muestra «Only N available».
+2. Si la cantidad supera lo disponible, no se envía ninguna petición.
+3. Si aun así llega un 409 `OUT_OF_STOCK` (stock desactualizado), se muestra un aviso con tono de advertencia (no «Error») que dice cuántas unidades se añadieron y cuántas no, con la referencia en pequeño; después se recarga el carrito y el stock.
+4. Los textos están en inglés, salen de la tabla de `apiErrorMessage`, nunca del texto del backend. `ds-alert` ya tiene la variante `warning` (con test y story), no hace falta tocar `ts-design-system`.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -142,6 +157,8 @@ Los fallos de arranque (URL de API inválida) quedan cubiertos por tests en las 
 - **FR-016**: Las fronteras de Nx MUST seguir verificándose con `nx lint` sin relajar `depConstraints`; los MFEs no dependen entre sí.
 - **FR-017**: Todo lo diferido MUST quedar con fila fechada en `TESTING.md` o `docs/cumplimiento-guia.md`, y se retiran las filas cerradas por esta spec (issue #1, errores de FR-009, checkout duplicado, #13, `console.log` del encabezado). La fila del deshabilitado «Out of stock» en la tarjeta de explore **se retira**: FR-009 de la 002 queda cerrado como «no aplica según la guía» (2026-12-20).
 - **FR-018**: Cada comportamiento nuevo o modificado MUST llevar su test escrito antes del código (principio III), con `HttpTestingController` por endpoint (método, URL, `withCredentials`), y la cobertura de los proyectos tocados MUST NOT bajar.
+- **FR-019** (H-M1): En la página de producto de decide, la cantidad MUST NOT superar el stock de la variante menos las unidades que ya están en el carrito para ese SKU; el botón `+` MUST desactivarse mostrando «Only N available», y una cantidad mayor que lo disponible MUST NOT enviar ninguna petición.
+- **FR-020** (H-M1): Ante un 409 `OUT_OF_STOCK` al añadir varias unidades, el sistema MUST mostrar un `ds-alert` con severidad `warning` (no «Error») que diga cuántas unidades se añadieron y cuántas no, con la referencia (`traceId`) en pequeño, y MUST recargar el carrito y el stock. El texto sale de `apiErrorMessage`, nunca del backend.
 
 ### Key Entities *(include if feature involves data)*
 

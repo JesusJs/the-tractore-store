@@ -54,6 +54,33 @@ describe('apiErrorMessage', () => {
     });
   });
 
+  describe('cart-add partial result on OUT_OF_STOCK (manual finding H-M1)', () => {
+    const oos = new ApiError({ status: 409, code: 'OUT_OF_STOCK', message: 'BACKEND SECRET TEXT' });
+
+    it.each([
+      [2, 9, 'Added 2 of 9 units. 7 could not be added because there is not enough stock.'],
+      [0, 1, 'Added 0 of 1 unit. 1 could not be added because there is not enough stock.'],
+      [6, 7, 'Added 6 of 7 units. 1 could not be added because there is not enough stock.'],
+    ])('added %i of %i', (added, requested, text) => {
+      expect(apiErrorMessage(oos, { operation: 'cart-add', added, requested })).toBe(text);
+    });
+
+    it('without counts keeps the usual 409 text', () => {
+      expect(apiErrorMessage(oos, { operation: 'cart-add' })).toBe('Not enough stock for this item.');
+    });
+
+    it('other errors ignore the counts', () => {
+      const err500 = new ApiError({ status: 500, code: 'INTERNAL', message: 'x' });
+      expect(apiErrorMessage(err500, { operation: 'cart-add', added: 1, requested: 3 })).toBe(
+        'Something went wrong on our side. Please try again later.'
+      );
+    });
+
+    it('never returns the backend message', () => {
+      expect(apiErrorMessage(oos, { operation: 'cart-add', added: 1, requested: 3 })).not.toContain('BACKEND SECRET');
+    });
+  });
+
   it('never exposes the backend message or details', () => {
     for (const [, err] of cases) {
       expect(apiErrorMessage(err)).not.toContain('BACKEND SECRET');

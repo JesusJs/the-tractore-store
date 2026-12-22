@@ -51,12 +51,18 @@
           <div class="d_ProductPage__quantitySelector" style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
             <button 
               style="padding: 5px 15px; border: 1px solid #ccc; background: #fff; cursor: pointer;"
+              aria-label="Decrease quantity"
               (click)="decreaseQuantity()" 
               [disabled]="quantity() <= 1">-</button>
             <span style="font-weight: bold; min-width: 30px; text-align: center;">{{ quantity() }}</span>
             <button 
               style="padding: 5px 15px; border: 1px solid #ccc; background: #fff; cursor: pointer;"
-              (click)="increaseQuantity()">+</button>
+              aria-label="Increase quantity"
+              (click)="increaseQuantity()"
+              [disabled]="quantity() >= available">+</button>
+            @if (limitLabel) {
+              <span class="d_ProductPage__stock d_ProductPage__stock--out">{{ limitLabel }}</span>
+            }
           </div>
 
           <ds-button
@@ -67,6 +73,9 @@
           </ds-button>
           @if (error(); as err) {
             <ds-alert [message]="errorMessage" [traceId]="err.traceId" (dismissed)="error.set(null)" />
+          }
+          @if (stockNotice(); as n) {
+            <ds-alert severity="warning" [message]="stockNoticeMessage" [traceId]="n.error.traceId" (dismissed)="stockNotice.set(null)" />
           }
           <a class="d_ProductPage__cartLink" [routerLink]="['/mfe_checkout']">
             View Cart ({{ cartService.cartCount() }})

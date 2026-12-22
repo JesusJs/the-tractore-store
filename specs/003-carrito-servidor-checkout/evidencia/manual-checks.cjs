@@ -197,7 +197,7 @@ async function fillCheckout(page) {
     const t409 = await alertText();
     ev.push(`409 real (sku CL-01-GY, stock 0): HTTP ${s409}; alerta: ${t409.slice(0, 110)}`);
     await page.screenshot({ path: `${OUT}/q6-409.png` });
-    const ok409 = s409 === 409 && /Not enough stock/.test(t409) && /Reference: [0-9a-f]{8,}/.test(t409);
+    const ok409 = s409 === 409 && /Warning/.test(t409) && !/Error/.test(t409) && /Added 0 of 1 unit\. 1 could not be added because there is not enough stock/.test(t409) && /Reference: [0-9a-f]{8,}/.test(t409);
     const after409 = await badge(page);
     await page.locator('ds-alert button[aria-label="Dismiss"]').click();
     const closed = await page.locator('ds-alert').waitFor({ state: 'detached', timeout: 3000 }).then(() => true, () => false);
