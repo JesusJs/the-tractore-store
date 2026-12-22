@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { NEVER, of, throwError, Observable } from 'rxjs';
+import { BehaviorSubject, NEVER, Observable, Subject, of, throwError } from 'rxjs';
 import { ApiError, CartService, ProductService } from '@the-tractor-store/shared-catalog';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
@@ -23,7 +23,7 @@ describe('mfe-decide RemoteEntryComponent', () => {
   const addButton = () =>
     Array.from(el().querySelectorAll('ds-button button')).find((b) => /basket|adding/i.test(b.textContent ?? '')) as HTMLButtonElement;
 
-  async function setup(opts: { inventory: Observable<{ sku: string; stock: number }>; add?: jest.Mock }) {
+  async function setup(opts: { inventory: Observable<{ sku: string; stock: number }>; add?: jest.Mock; data?: Observable<unknown> }) {
     inventory$ = opts.inventory;
     getRecommendations = jest.fn(() => of([]));
     addToCart = opts.add ?? jest.fn(() => of({ items: [], totalItems: 1, subTotal: 0, tax: 0, total: 0 }));
@@ -31,7 +31,7 @@ describe('mfe-decide RemoteEntryComponent', () => {
       imports: [RemoteEntryComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { data: of({ resolvedProduct: product }) } },
+        { provide: ActivatedRoute, useValue: { data: opts.data ?? of({ resolvedProduct: product }) } },
         { provide: ProductService, useValue: { getInventory: () => inventory$, getRecommendations } },
         { provide: CartService, useValue: { addToCart, cartCount: () => 0 } },
       ],
@@ -64,6 +64,17 @@ describe('mfe-decide RemoteEntryComponent', () => {
       await setup({ inventory: of({ sku: 'v1', stock: 5 }) });
       fixture.detectChanges();
       expect(addButton().disabled).toBe(false);
+    });
+
+    it('a late answer for another variant does not change the stock shown', async () => {
+      const first = new Subject<{ sku: string; stock: number }>();
+      await setup({ inventory: first });
+      inventory$ = of({ sku: 'v2', stock: 0 });
+      fixture.componentInstance.onVariantSelected('v2');
+      first.next({ sku: 'v1', stock: 7 });
+      fixture.detectChanges();
+      expect(el().textContent).toContain('Out of stock');
+      expect(addButton().disabled).toBe(true);
     });
   });
 
@@ -111,6 +122,22 @@ describe('mfe-decide RemoteEntryComponent', () => {
       fixture.detectChanges();
       expect(el().querySelector('ds-alert')).not.toBeNull();
       fixture.componentInstance.onVariantSelected('v2');
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')).toBeNull();
+    });
+
+    it('clears a previous alert when another product is opened in the same page', async () => {
+      const data$ = new BehaviorSubject({ resolvedProduct: product });
+      await setup({
+        inventory: of({ sku: 'v1', stock: 5 }),
+        add: jest.fn(() => throwError(() => apiError(409, 'OUT_OF_STOCK'))),
+        data: data$,
+      });
+      fixture.detectChanges();
+      addButton().click();
+      fixture.detectChanges();
+      expect(el().querySelector('ds-alert')).not.toBeNull();
+      data$.next({ resolvedProduct: { ...product, id: 'p2', name: 'Other', variants: ['w1'] } });
       fixture.detectChanges();
       expect(el().querySelector('ds-alert')).toBeNull();
     });
