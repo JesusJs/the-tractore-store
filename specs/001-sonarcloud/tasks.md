@@ -59,7 +59,7 @@ description: "Task list for F1 — Análisis de calidad con SonarCloud (C2)"
 - [ ] T010 [US1] **Omitida: `SONAR_TOKEN` no está exportado en el shell de la persona dueña (no se pide ni se escribe en el chat).** Validar cobertura local contra el scanner (opcional, quickstart paso 4): `docker run --rm -e SONAR_TOKEN -v "$PWD":/usr/src sonarsource/sonar-scanner-cli`.
 - [x] T011 [US1] Commit de T004 y T007–T008: `git diff --cached --stat`, comprobar que coincide con el mensaje, y `ci: add SonarCloud analysis step after tests` (sin push).
 
-**Checkpoint**: US1 verificada en el PR #3 (run 50330591748, gate en `PASSED`); los pasos 6–7 del quickstart quedan para Dependabot y para el primer run en `main` tras el merge (ver T022).
+**Checkpoint**: US1 verificada en el PR #3: gate en `PASSED` (run 50330591748, sin tests ni lcov porque solo cambiaba documentación y configuración) y cobertura ≠ 0 en el análisis del 2026-12-17 sobre `f9afde2` (run 50092702317, 282 de 596 líneas); los pasos 6–7 del quickstart quedan para Dependabot y para el primer run en `main` tras el merge (ver T023).
 
 ---
 
@@ -138,6 +138,6 @@ Task: "Fila C2/C3 y C05 en docs/cumplimiento-guia.md"
 
 ## Notes
 
-- Ninguna tarea hace `git push`, toca settings de GitHub (FR-010).
+- Ninguna tarea hace `git push` ni toca settings de GitHub (FR-010).
 - No se pide ni se imprime `SONAR_TOKEN`; si aparece en el chat, avisar y recomendar rotarlo.
 - Todo lo diferido lleva fila con fecha en `TESTING.md` o `docs/cumplimiento-guia.md`.

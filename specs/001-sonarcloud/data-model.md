@@ -13,4 +13,4 @@ No hay datos de aplicación. Se modelan los artefactos de configuración y sus r
 | Ruleset `29736182` | `required_status_checks[]` | Sin cambios (2026-12-17): solo el check `main` (id 15368); el gate bloquea desde ese job. |
 
 ## Transiciones
-`Sin análisis` → (primer push a `main` autorizado) → `Analizado` → (ruleset aplicado con tu confirmación) → `Gate obligatorio`.
+`Sin análisis` → (PR #3, 2026-12-17) → `Analizado en PR` (gate en `PASSED`; el caso en rojo, pendiente) → (merge a `main`) → `Analizado en main`.

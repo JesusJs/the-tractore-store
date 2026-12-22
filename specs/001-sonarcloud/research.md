@@ -10,14 +10,14 @@ Sin `NEEDS CLARIFICATION` técnicos abiertos; los dos de gobierno (R-007) quedar
 ## R-002 Acción del scanner
 - **Decisión**: `SonarSource/sonarqube-scan-action`, v9.0.0, fijada por SHA `df8fcbf68e4d0aa897a60b23717c13dec6bfe079` (resuelto con `gh api` el 2026-12-16; el tag apunta directo a un commit).
 - **Razón**: es la acción vigente de SonarSource; `sonarcloud-github-action` es la anterior.
-- **No verificado**: que la v9 apunte a SonarCloud sin `sonar.host.url` explícito. Si falla, se añade `SONAR_HOST_URL=https://sonarcloud.io` en `env` del paso. Se confirma en el primer análisis.
+- **Verificado (2026-12-17, PR #3)**: la v9 apunta a SonarCloud sin `sonar.host.url` explícito; no hace falta `SONAR_HOST_URL`.
 - **Alternativas**: scanner CLI vía `pnpm dlx` (sin pin por SHA, peor para la constitución VI).
 
 ## R-003 Configuración del scanner
 - **Decisión**: `sonar-project.properties` en la raíz **sin `sonar.sources`** (el scanner avisa de que ya no tiene efecto: el alcance es todo el proyecto y se acota con exclusiones; antes era `apps,packages`); `sonar.exclusions` con `node_modules`, `dist`, `coverage`, `.specify/**`, `.claude/**`, `.github/**`, `specs/**`, `docs/**`, `*.spec.ts`, `*.stories.ts`, `main.ts`, `bootstrap.ts` y `test-setup.ts`; `sonar.javascript.lcov.reportPaths=coverage/**/lcov.info`; `sonar.coverage.exclusions` con `*.spec.ts`, `*.stories.ts`, `main.ts`, `bootstrap.ts` y los ficheros de configuración (`jest.preset.js`, `*.config.*`, `webpack.config.*`, `module-federation.config.*`, `tailwind.config.*`, `test-setup.ts`). Ver `TESTING.md`.
 - **Razón**: FR-001/FR-002 literales. Los `SF:` del lcov son relativos a la raíz del workspace (comprobado con `shared-catalog`: `SF:packages/shared-catalog/src/index.ts`), así que casan con la raíz del proyecto sin `sonar.projectBaseDir` especial.
 - **Alternativas**: `sonar.tests` + `sonar.test.inclusions` para que los `.spec.ts` se analicen como tests (más informativo, pero se aparta del texto de FR-002; opción si prefieres).
-- **Nota**: `mfe_checkout` no genera lcov útil (0 tests); no rompe el análisis (edge case de la spec).
+- **Nota**: desde el PR #2, `mfe_checkout` tiene 6 tests (sus guards) y su lcov tiene datos. Que un proyecto con poca cobertura no rompa el análisis es un caso límite de la spec.
 
 ## R-004 Token y PR sin secreto
 - **Decisión**: paso 1 con `env: SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}`, más `PR_HEAD_REPO` y `PR_AUTHOR` desde el evento, que escribe `enabled=true|false` en `$GITHUB_OUTPUT`; sin token, `::notice::` y omisión solo en PR de fork o de Dependabot, y `::error::` en los demás casos; paso 2 con `if: steps.<id>.outputs.enabled == 'true'` y el secreto solo en su `env`.

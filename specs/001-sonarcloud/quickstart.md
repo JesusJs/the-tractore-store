@@ -2,7 +2,7 @@
 
 Prerrequisitos: Node 22, pnpm 10, `pnpm install --frozen-lockfile`. Ningún valor de token se escribe en ficheros ni en el chat.
 
-1. **Lcov local** — `pnpm nx run-many -t test --configuration=ci --parallel=3` → debe existir `coverage/**/lcov.info` (`find coverage -name lcov.info`; `SF:` relativos a la raíz). Esperado: 6 ficheros (`docs/cumplimiento-guia.md` ya lo verificó); el de `mfe_checkout` puede quedar sin líneas cubiertas.
+1. **Lcov local** — `pnpm nx run-many -t test --configuration=ci --parallel=3` → debe existir `coverage/**/lcov.info` (`find coverage -name lcov.info`; `SF:` relativos a la raíz). Esperado: 6 ficheros (`docs/cumplimiento-guia.md` ya lo verificó); el de `mfe_checkout` cubre 14 de 162 líneas tras el PR #2.
 2. **Sintaxis del workflow** — `actionlint .github/workflows/ci.yml` (si está instalado) o revisión del diff de `ci.yml`; comprobar que el SHA del scanner lleva `# v9.0.0`.
 3. **Sin secretos** — `git grep -nIE "sonar.*(token|login)\s*[:=]\s*[A-Za-z0-9]{20,}"` debe devolver 0 (SC-004).
 4. **Análisis local opcional** — con `SONAR_TOKEN` ya exportado en tu shell: `docker run --rm -e SONAR_TOKEN -v "$PWD":/usr/src sonarsource/sonar-scanner-cli`. Analiza la rama local sin pasar por CI.
