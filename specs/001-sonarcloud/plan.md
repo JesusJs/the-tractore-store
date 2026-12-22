@@ -2,7 +2,7 @@
 
 **Branch**: `001-sonarcloud` | **Date**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
 
-**Input**: `specs/001-sonarcloud/spec.md` (spec técnica, ciclo ligero)
+**Input**: `specs/001-sonarcloud/spec.md` (spec técnica, ciclo sin clarify)
 
 ## Summary
 

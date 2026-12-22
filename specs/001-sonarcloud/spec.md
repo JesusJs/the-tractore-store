@@ -6,9 +6,9 @@
 
 **Status**: Implementada (PR #3)
 
-**Input**: "F1 del front: SonarCloud (spec técnica, ciclo ligero sin clarify ni analyze)…"
+**Input**: "F1 del front: SonarCloud (spec técnica, ciclo sin clarify)…"
 
-> **Naturaleza de la spec**: es una spec técnica de infraestructura/CI pedida explícitamente así; por eso los requisitos nombran herramientas (SonarCloud, GitHub Actions, ruleset). El ciclo es ligero: sin `/speckit-clarify` ni `/speckit-analyze`.
+> **Naturaleza de la spec**: es una spec técnica de infraestructura/CI pedida explícitamente así; por eso los requisitos nombran herramientas (SonarCloud, GitHub Actions, ruleset). El ciclo real fue: specify → plan → tasks → analyze (correcciones en `425e460`, 2026-12-16) → implement, más `/review-spec` el 2026-12-18. No hubo `/speckit-clarify`: tras el checklist de calidad no quedaban `[NEEDS CLARIFICATION]` (FR-001 resuelto).
 
 > **Alcance ampliado (decisión del autor, 2026-12-18)**: este PR incluye también la enmienda 1.1.0 de la constitución con su ADR 0003, y el ajuste de cifras de lint, cobertura y fechas en `TESTING.md` y `docs/cumplimiento-guia.md`. No son requisitos de F1: se aceptan en este PR porque Oscar propuso incluirlas aquí tras fusionar el PR #2 (revisión 001, hallazgo 8).
 
