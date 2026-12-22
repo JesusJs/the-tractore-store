@@ -74,6 +74,7 @@ calculaba sin sus 162 líneas (58,4 %, cifra optimista); el valor real era 43,0 
 `sonar-project.properties` no define `sonar.sources`: el alcance es todo el proyecto y se acota con exclusiones. Además fija `sonar.qualitygate.wait=true` y `sonar.qualitygate.timeout=300` (ver «Quality Gate»).
 
 - **`sonar.exclusions`** (no se analizan): `node_modules`, `dist`, `coverage`, `.specify/**`, `.claude/**`, `.github/**`, `specs/**`, `docs/**` (herramientas, CI y documentación, no código de la aplicación), además de `*.spec.ts`, `*.stories.ts`, `main.ts`, `bootstrap.ts` y `test-setup.ts`.
+  - `.github/**` se mantiene excluida, así que Sonar no revisa los workflows. Se revisan con `actionlint` y `zizmor` (en local o en el PR que toque `.github/workflows/`); la incidencia pendiente de `pnpm install` sin `--ignore-scripts` está en la deuda con fecha.
 - **`sonar.coverage.exclusions`** (se analizan, pero no cuentan para la cobertura): ficheros de configuración de herramientas (`jest.preset.js`, `jest.config.ts`, `playwright.config.ts`, `webpack.config.*`, `webpack.prod.config.*`, `module-federation.config.*`, `tailwind.config.*`, `postcss.config.*`, `eslint.config.*`, `test-setup.ts`), además de specs, stories, `main.ts` y `bootstrap.ts`. Los `src/app/app.config.ts` sí cuentan, como en Jest, porque registran *providers* de la aplicación (en la shell, el router y el interceptor HTTP). Motivo: el primer análisis del PR #3 dejó el Quality Gate en error solo por `new_coverage` (50 %), porque la única línea nueva sin cubrir era `jest.preset.js`, que es configuración.
 
 ### Reproducirlo en local
@@ -87,7 +88,7 @@ docker run --rm -e SONAR_TOKEN -v "$PWD":/usr/src sonarsource/sonar-scanner-cli
 
 ### PR de Dependabot y forks
 
-No reciben el secreto: el paso emite un aviso y omite el análisis. El check `main` pasa sin gate de Sonar, así que esos PR se revisan a mano (rama propia con los mismos cambios, con análisis) hasta resolver la issue #15 del backend.
+No reciben el secreto: el paso emite un aviso y omite el análisis (solo en esos dos casos; en un PR del propio repo o en un push a `main`, sin token el paso falla). El check `main` pasa sin gate de Sonar, así que esos PR se revisan a mano (rama propia con los mismos cambios, con análisis) hasta resolver la issue #15 del backend.
 
 ### Quality Gate y ruleset
 
@@ -110,7 +111,9 @@ No reciben el secreto: el paso emite un aviso y omite el análisis. El check `ma
 | Alinear todos los `@nx/*` y `nx` a una misma versión (hoy 20.8.4 y 22.7.3 mezcladas; `nx migrate`; 6 peers sin cumplir) | — | 2026-12-30 |
 | Umbral de cobertura del 80 % en el Quality Gate / `coverageThreshold` (fuera de alcance de F1) | — | 2026-12-30 (propuesta, sujeta a confirmación) |
 | Plan de cobertura al 80 % (pasos en la sección anterior) | — | 2026-12-30 (propuesta mía, por confirmar) |
-| Gate de Sonar para PR de Dependabot y forks (hoy pasan sin gate; issue #15 del backend). Sin auto-merge de Dependabot | — | 2026-12-30 (propuesta, sujeta a confirmación) |
+| Gate de Sonar para PR de forks (hoy pasan sin gate). Sin auto-merge de Dependabot. Para Dependabot, ver la fila del token | — | 2026-12-30 (propuesta, sujeta a confirmación) |
+| `SONAR_TOKEN` de un usuario técnico con permisos mínimos, guardado en los secretos de Actions **y de Dependabot** (condición de la issue #15 del backend, extendida al front en la revisión del PR #3; ver ADR 0002): los PR de Dependabot pasan por el gate. Al hacerlo, quitar la excepción de `dependabot[bot]` del paso `Check Sonar token` y actualizar esta sección, la spec (FR-004, caso límite de `spec.md:69`) y `data-model.md`. Decidir si el usuario técnico es el del backend o uno por repo | — | 2026-12-26 |
+| `pnpm install --frozen-lockfile` sin `--ignore-scripts` (`ci.yml:37` y `deploy.yml:37`; incidencia de GitHub Actions que Sonar dio en `main` el 2026-11-23). Añadir la opción sin más puede romper la instalación: en el primer run se ejecutan los scripts de `esbuild`, `@swc/core`, `nx`, `lmdb`, `@parcel/watcher` y `msgpackr-extract`. Probar en una rama, o aceptar la incidencia en SonarCloud con su justificación | — | 2026-12-30 |
 | Proteger `.github/**` y `sonar-project.properties` con CODEOWNERS y `require_code_owner_review` (cambio de ruleset: solo con confirmación explícita) y token de SonarCloud de permisos mínimos | — | 2026-12-30 (propuesta, sujeta a confirmación) |
 | `ci.yml`: `success()` en el scan en vez de `!cancelled()` y `cancel-in-progress` solo en PR | — | 2026-12-30 (propuesta, sujeta a confirmación) |
 | Fijar tag o digest de `sonarsource/sonar-scanner-cli` en la reproducción local | — | 2026-12-30 (propuesta, sujeta a confirmación) |
