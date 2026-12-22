@@ -7,7 +7,7 @@ tras limitar la cobertura a código fuente (`collectCoverageFrom` en `jest.prese
 
 | Tipo | Herramienta | Dónde | Estado |
 |---|---|---|---|
-| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 186 tests en los 6 proyectos (medido 2026-12-19, tras la review 002) |
+| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 196 tests en los 6 proyectos (medido 2026-12-22, tras la review del PR #9) |
 | Visual / componentes aislados | Storybook 10 | `packages/ts-design-system` | 2 stories (`button`, `alert`); sin Chromatic |
 | E2E | Playwright | `packages/mfe-*-e2e` | Solo la plantilla de Nx; sin flujos reales |
 | Mock de API | MSW | — | No instalado (pendiente) |
@@ -29,17 +29,17 @@ Los informes quedan en `coverage/<proyecto>/lcov.info` (ignorado por git).
 
 ## Cobertura actual
 
-Medida el 2026-12-19 con `pnpm nx run-many -t test --configuration=ci` (tras la review 002; la columna «Antes» es la línea base del 2026-12-10/18).
+Medida el 2026-12-22 con `pnpm nx run-many -t test --configuration=ci --skip-nx-cache` (tras la review del PR #9; la columna «Antes» es la línea base del 2026-12-10/18).
 
 | Proyecto | Líneas (antes → ahora) | Ramas (antes → ahora) | Tests (antes → ahora) |
 |---|---|---|---|
-| shared-catalog | 77,6 % → **89,3 %** (192 de 215) | 58,0 % → **74,2 %** (98 de 132) | 16 → 99 |
+| shared-catalog | 77,6 % → **89,4 %** (193 de 216) | 58,0 % → **74,8 %** (101 de 135) | 16 → 104 |
 | shell | 75,6 % → **91,3 %** (42 de 46) | 100 % (0 ramas) | 8 → 9 |
 | ts-design-system | 69,7 % → **72,7 %** (56 de 77) | 16,7 % → **58,3 %** (7 de 12) | 6 → 19 |
-| mfe-explore | 62,9 % → **78,7 %** (85 de 108) | 50,0 % → 50,0 % (5 de 10) | 5 → 14 |
-| mfe-decide | 0 líneas medidas (sin tests tras borrar `produc-detail`) → **73,1 %** (68 de 93) | 0 → **72,4 %** (21 de 29) | 0 → 13 |
+| mfe-explore | 62,9 % → **79,5 %** (89 de 112) | 50,0 % → **71,4 %** (10 de 14) | 5 → 17 |
+| mfe-decide | 0 líneas medidas (sin tests tras borrar `produc-detail`) → **74,0 %** (71 de 96) | 0 → **78,4 %** (29 de 37) | 0 → 15 |
 | mfe-checkout | 8,6 % → **72,5 %** (129 de 178) | 11,4 % → **67,2 %** (39 de 58) | 6 → 32 |
-| **Agregado (lcov, 6 proyectos)** | 45,3 % (277 de 612) → **79,8 %** (572 de 717) | 36,2 % → **70,5 %** (170 de 241) | 42 → **186** |
+| **Agregado (lcov, 6 proyectos)** | 45,3 % (277 de 612) → **80,0 %** (580 de 725) | 36,2 % → **72,7 %** (186 de 256) | 42 → **196** |
 
 Ningún proyecto baja respecto a la línea base. Ninguno llega aún al 80 % de líneas salvo `shared-catalog` y `shell`.
 El agregado «antes» (45,3 %) incluye las 162 líneas de `mfe-checkout`; sin ellas habría sido 58,4 %, cifra optimista.
@@ -48,9 +48,9 @@ El agregado «antes» (45,3 %) incluye las 162 líneas de `mfe-checkout`; sin el
 ## Plan para llegar al 80 % (objetivo propuesto: 2026-12-30, por confirmar)
 
 1. **mfe-checkout** (72,5 %): `thanks` ya tiene test de error; falta el flujo feliz del envío del formulario (el checkout duplicado se resuelve en F3).
-2. **mfe-decide** (73,1 %): faltan recomendaciones con datos, cantidad y carga del producto desde el resolver.
-3. **mfe-explore** (78,7 %): faltan la entrada y el listado con productos (ramas al 50 %).
-4. **shared-catalog** (89,3 %): ya supera el 80 %; faltan ramas de `CatalogService` y `ProductService`.
+2. **mfe-decide** (74,0 %): faltan recomendaciones con datos, cantidad y carga del producto desde el resolver.
+3. **mfe-explore** (79,5 %): faltan la entrada y el listado con productos.
+4. **shared-catalog** (89,4 %): ya supera el 80 %; faltan ramas de `CatalogService` y `ProductService`.
 5. **ts-design-system** (72,7 %): ramas de `mini-cart`, `product-card` y `registerCustomElements`.
 6. Instalar **MSW** y escribir E2E reales con Playwright (listar → detalle → carrito → checkout, y el flujo 404/409).
 7. Cuando el agregado supere el ~70 %, fijar `coverageThreshold` en `jest.preset.js` (global 80 % líneas) y
