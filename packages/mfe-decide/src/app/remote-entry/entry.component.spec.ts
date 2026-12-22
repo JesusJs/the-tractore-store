@@ -251,5 +251,35 @@ describe('mfe-decide RemoteEntryComponent', () => {
       expect(cart.cartCount()).toBe(3);
       http.verify();
     });
+
+    it('leaving the page does not drop the units still to be added', async () => {
+      await TestBed.configureTestingModule({
+        imports: [RemoteEntryComponent],
+        providers: [
+          provideRouter([]),
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          provideTestApiBaseUrl(),
+          { provide: ActivatedRoute, useValue: { data: of({ resolvedProduct: product }) } },
+          { provide: ProductService, useValue: { getInventory: () => of({ sku: 'v1', stock: 5 }), getRecommendations: () => of([]) } },
+        ],
+      }).compileComponents();
+      const http = TestBed.inject(HttpTestingController);
+      fixture = TestBed.createComponent(RemoteEntryComponent);
+      fixture.detectChanges();
+      jest.useFakeTimers(); // the «added» label resets on a 3 s timer
+      fixture.componentInstance.quantity.set(3);
+      addButton().click();
+      fixture.destroy();
+
+      for (let i = 0; i < 3; i++) {
+        http
+          .expectOne((q) => q.method === 'POST' && q.url.endsWith('/cart/items'))
+          .flush({ items: [], totalItems: i + 1, subTotal: 0, tax: 0, total: 0 });
+      }
+      http.verify();
+      jest.runOnlyPendingTimers();
+      jest.useRealTimers();
+    });
   });
 });

@@ -42,6 +42,12 @@ Se elige A: la demo no justifica optimismo (YAGNI, principio VII).
 
 Con la cola, el test «B1: a newer GET wins over an older mutation» ya no tiene sentido y se sustituye: un `GET` pedido con un `POST` en vuelo espera a que termine. El vaciado tras `POST /orders` también pasa por la cola, pero con un límite propio de 5 s (el pedido ya existe y el recibo no debe esperar a un `DELETE` sin respuesta; la página de gracias recarga el carrito y avisa si quedan líneas), y `placeOrder` carga antes el carrito si no estaba cargado (si la carga falla, no se envía nada). Por eso no se aplican por separado los parches del recibo ni del pedido vacío: la cola ya los incluye. Esta decisión sustituye a la alternativa que antes se descartó («cola global `concatMap`… sin beneficio medible aquí»): el dato que faltaba es el caso reproducido arriba.
 
+**Unidades que se pierden al salir de la página (review del PR #10, 2026-12-22)**: en `decide`, `addToCart ×N` va con `concatMap`. Con `takeUntil(this.destroy$)`, salir de la página cortaba los `POST` que faltaban y el servidor se quedaba con menos unidades de las pedidas, sin aviso (reproducido: 5 pedidas, 4 en el servidor, en 1 de 5 combinaciones de latencia y pausa). **Decisión del autor:** quitar ese `takeUntil`, de modo que las unidades pedidas se terminan de añadir aunque la persona salga (con el parche, 5 de 5). Límites aceptados:
+- Si un `POST` falla cuando la persona ya salió, no verá el error (el componente ya no existe; el carrito del servidor refleja lo aceptado).
+- Si la persona quita esa línea en la cesta mientras faltan unidades, el producto vuelve a aparecer cuando llegan los `POST` pendientes.
+
+Alternativas no elegidas: avisar al salir mientras se añade, o pasar el alta de varias unidades a `CartService` (el servicio sobreviviría al componente y podría informar del resultado).
+
 **Limitación documentada**: dos pestañas del mismo navegador convergen al recargar (el servidor serializa; no hay sondeo ni `storage` event; fuera de alcance).
 
 ## 3. Contador del encabezado: `GET /cart` vs `GET /cart/mini`

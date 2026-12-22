@@ -121,8 +121,8 @@ export class RemoteEntryComponent implements OnInit, OnDestroy {
 
     from(Array.from({ length: qty }, () => sku)).pipe(
       concatMap(s => this.cartService.addToCart(s)),
-      toArray(),
-      takeUntil(this.destroy$)
+      toArray()
+      // No takeUntil: leaving the page must not drop the units still to be added.
     ).subscribe({
       next: () => {
         this.isAddingToCart.set(false);
