@@ -20,7 +20,7 @@ Sin `NEEDS CLARIFICATION` técnicos abiertos; los dos de gobierno (R-007) quedar
 - **Nota**: `mfe_checkout` no genera lcov útil (0 tests); no rompe el análisis (edge case de la spec).
 
 ## R-004 Token y PR sin secreto
-- **Decisión**: paso 1 con `env: SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}` que solo escribe `enabled=true|false` en `$GITHUB_OUTPUT` (y un `::notice::` si falta); paso 2 con `if: steps.<id>.outputs.enabled == 'true'` y el secreto solo en su `env`.
+- **Decisión**: paso 1 con `env: SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}`, más `PR_HEAD_REPO` y `PR_AUTHOR` desde el evento, que escribe `enabled=true|false` en `$GITHUB_OUTPUT`; sin token, `::notice::` y omisión solo en PR de fork o de Dependabot, y `::error::` en los demás casos; paso 2 con `if: steps.<id>.outputs.enabled == 'true'` y el secreto solo en su `env`.
 - **Razón**: `secrets` no se puede usar en `if:`; ponerlo en `env` del job lo expondría a `pnpm install` y a todos los pasos. Dependabot y forks no reciben el secreto, así que se omiten de forma explícita (spec US1-4).
 - **Alternativas**: `env` a nivel de job (más simple, expone el token a scripts de instalación: rechazada); `if: github.actor != 'dependabot[bot]'` (no cubre forks).
 

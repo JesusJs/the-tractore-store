@@ -59,19 +59,26 @@ jobs:
         if: github.event_name != 'pull_request'
         run: pnpm nx run-many -t test --configuration=ci --parallel=3
 
-      # SonarCloud: se omite (con aviso) si no hay secreto (forks, Dependabot). El token solo
-      # se expone a estos dos pasos y nunca se imprime.
+      # SonarCloud: solo se omite (con aviso) en PR de forks y de Dependabot, que no reciben el
+      # secreto. En cualquier otro caso, sin token el job falla para que el gate no se omita.
+      # Si el secreto se guarda también en Dependabot, hay que quitar la excepción de dependabot[bot].
+      # El token solo se expone a estos dos pasos y nunca se imprime.
       - name: Check Sonar token
         id: sonar_gate
         if: ${{ !cancelled() }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           if [ -n "$SONAR_TOKEN" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REPO" != "$GITHUB_REPOSITORY" ] || [ "$PR_AUTHOR" = "dependabot[bot]" ]; }; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "::notice::SONAR_TOKEN no disponible (fork o Dependabot): se omite el análisis de SonarCloud."
+          else
+            echo "::error::Falta SONAR_TOKEN en un PR del propio repo o en main: el Quality Gate no puede omitirse."
+            exit 1
           fi
 
       - name: SonarCloud scan
