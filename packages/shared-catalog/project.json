@@ -11,6 +11,12 @@
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        "{workspaceRoot}/{apps,packages}/*/src/environments/*.ts"
+      ],
       "options": {
         "jestConfig": "packages/shared-catalog/jest.config.ts"
       }
