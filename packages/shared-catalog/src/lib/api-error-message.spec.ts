@@ -59,10 +59,28 @@ describe('apiErrorMessage', () => {
 
     it.each([
       [2, 9, 'Added 2 of 9 units. 7 could not be added because there is not enough stock.'],
-      [0, 1, 'Added 0 of 1 unit. 1 could not be added because there is not enough stock.'],
+      [1, 2, 'Added 1 of 2 units. 1 could not be added because there is not enough stock.'],
       [6, 7, 'Added 6 of 7 units. 1 could not be added because there is not enough stock.'],
     ])('added %i of %i', (added, requested, text) => {
       expect(apiErrorMessage(oos, { operation: 'cart-add', added, requested })).toBe(text);
+    });
+
+    it('nothing added and nothing left: "This item is out of stock."', () => {
+      expect(apiErrorMessage(oos, { operation: 'cart-add', added: 0, requested: 3, available: 0 })).toBe('This item is out of stock.');
+    });
+
+    it('nothing added and no count of what is left: "This item is out of stock."', () => {
+      expect(apiErrorMessage(oos, { operation: 'cart-add', added: 0, requested: 1 })).toBe('This item is out of stock.');
+    });
+
+    it('nothing added but some stock left: "Only N available"', () => {
+      expect(apiErrorMessage(oos, { operation: 'cart-add', added: 0, requested: 5, available: 3 })).toBe('Only 3 available');
+    });
+
+    it('something added ignores what is left and keeps the counts', () => {
+      expect(apiErrorMessage(oos, { operation: 'cart-add', added: 2, requested: 5, available: 0 })).toBe(
+        'Added 2 of 5 units. 3 could not be added because there is not enough stock.'
+      );
     });
 
     it('without counts keeps the usual 409 text', () => {

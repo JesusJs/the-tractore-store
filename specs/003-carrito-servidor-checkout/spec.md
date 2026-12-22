@@ -132,7 +132,8 @@ Dos fallos encontrados probando a mano la versión implementada. Cada uno se cor
 
 1. El selector de cantidad no supera las unidades disponibles de la variante elegida (stock menos las que ya están en el carrito para ese SKU); el botón `+` se desactiva y se muestra «Only N available».
 2. Si la cantidad supera lo disponible, no se envía ninguna petición.
-3. Si aun así llega un 409 `OUT_OF_STOCK` (stock desactualizado), se muestra un aviso con tono de advertencia (no «Error») que dice cuántas unidades se añadieron y cuántas no, con la referencia en pequeño; después se recarga el carrito y el stock.
+3. Si aun así llega un 409 `OUT_OF_STOCK` (stock desactualizado), se muestra un aviso con tono de advertencia (no «Error»), con la referencia en pequeño; después se recarga el carrito y el stock. Si se añadió al menos una unidad, dice cuántas se añadieron y cuántas no («Added X of N units…»). Si no se añadió ninguna, dice «This item is out of stock.» o, si queda stock pero menos que lo pedido, «Only N available».
+5. Si todas las unidades disponibles ya están en el carrito, en lugar de «Only 0 available» se muestra «All available units are already in your basket».
 4. Los textos están en inglés, salen de la tabla de `apiErrorMessage`, nunca del texto del backend. `ds-alert` ya tiene la variante `warning` (con test y story), no hace falta tocar `ts-design-system`.
 
 ### H-M2 — `mfe-checkout`: aparece un campo «Store ID» editable tras elegir tienda
@@ -164,8 +165,8 @@ Dos fallos encontrados probando a mano la versión implementada. Cada uno se cor
 - **FR-017**: Todo lo diferido MUST quedar con fila fechada en `TESTING.md` o `docs/cumplimiento-guia.md`, y se retiran las filas cerradas por esta spec (issue #1, errores de FR-009, checkout duplicado, #13, `console.log` del encabezado). La fila del deshabilitado «Out of stock» en la tarjeta de explore **se retira**: FR-009 de la 002 queda cerrado como «no aplica según la guía» (2026-12-20).
 - **FR-018**: Cada comportamiento nuevo o modificado MUST llevar su test escrito antes del código (principio III), con `HttpTestingController` por endpoint (método, URL, `withCredentials`), y la cobertura de los proyectos tocados MUST NOT bajar.
 - **FR-021** (H-M2): El checkout MUST NOT mostrar un campo editable para el identificador de la tienda; el valor MUST vivir solo en el `FormControl` `storeId` (obligatorio), fijarse únicamente desde el modal de tiendas, mostrarse con el nombre de la tienda y, si falta, mostrar «Choose a store».
-- **FR-019** (H-M1): En la página de producto de decide, la cantidad MUST NOT superar el stock de la variante menos las unidades que ya están en el carrito para ese SKU; el botón `+` MUST desactivarse mostrando «Only N available», y una cantidad mayor que lo disponible MUST NOT enviar ninguna petición.
-- **FR-020** (H-M1): Ante un 409 `OUT_OF_STOCK` al añadir varias unidades, el sistema MUST mostrar un `ds-alert` con severidad `warning` (no «Error») que diga cuántas unidades se añadieron y cuántas no, con la referencia (`traceId`) en pequeño, y MUST recargar el carrito y el stock. El texto sale de `apiErrorMessage`, nunca del backend.
+- **FR-019** (H-M1): En la página de producto de decide, la cantidad MUST NOT superar el stock de la variante menos las unidades que ya están en el carrito para ese SKU; el botón `+` MUST desactivarse mostrando «Only N available», y una cantidad mayor que lo disponible MUST NOT enviar ninguna petición. Si ya están en el carrito todas las unidades disponibles, MUST mostrar «All available units are already in your basket» en lugar de «Only 0 available».
+- **FR-020** (H-M1): Ante un 409 `OUT_OF_STOCK` al añadir varias unidades, el sistema MUST mostrar un `ds-alert` con severidad `warning` (no «Error») que, si se añadió al menos una unidad, diga cuántas se añadieron y cuántas no; si no se añadió ninguna, que diga «This item is out of stock.» o «Only N available» (si queda stock pero menos que lo pedido). Lleva la referencia (`traceId`) en pequeño, y MUST recargar el carrito y el stock. El texto sale de `apiErrorMessage`, nunca del backend.
 
 ### Key Entities *(include if feature involves data)*
 

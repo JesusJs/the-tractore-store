@@ -225,7 +225,8 @@ describe('mfe-decide RemoteEntryComponent', () => {
       fixture.detectChanges();
       expect(addButton().disabled).toBe(true);
       expect(plus().disabled).toBe(true);
-      expect(el().textContent).toContain('Only 0 available');
+      expect(el().textContent).toContain('All available units are already in your basket');
+      expect(el().textContent).not.toContain('Only 0 available');
       fixture.componentInstance.addToCart();
       expect(addToCart).not.toHaveBeenCalled();
     });
@@ -281,13 +282,45 @@ describe('mfe-decide RemoteEntryComponent', () => {
       expect(el().textContent).not.toContain('Added to cart');
     });
 
-    it('a 409 on the first unit says that none were added', async () => {
-      await setup({ inventory: of({ sku: 'v1', stock: 5 }), add: jest.fn(() => throwError(() => apiError(409, 'OUT_OF_STOCK'))) });
+    it('a 409 on the first unit with no stock left says "This item is out of stock." (no counts)', async () => {
+      await setup({ inventory: of({ sku: 'v1', stock: 5 }), add: jest.fn(() => throwError(() => apiError(409, 'OUT_OF_STOCK', 'trace-0'))) });
+      fixture.detectChanges();
+      inventory$ = of({ sku: 'v1', stock: 0 }); // what the reload after the 409 finds
+      addButton().click();
+      fixture.detectChanges();
+      const text = alerts()[0].textContent ?? '';
+      expect(text).toContain('This item is out of stock.');
+      expect(text).not.toContain('Added');
+      expect(text).toContain('Warning');
+      expect(text).toContain('Reference: trace-0');
+    });
+
+    it('a 409 on the first unit with some stock left says "Only N available"', async () => {
+      await setup({
+        inventory: of({ sku: 'v1', stock: 5 }),
+        add: jest.fn(() => throwError(() => apiError(409, 'OUT_OF_STOCK'))),
+        inCart: [{ variantId: 'v1', quantity: 2 }],
+      });
       fixture.detectChanges();
       addButton().click();
       fixture.detectChanges();
-      expect(alerts()[0].textContent).toContain('Added 0 of 1 unit. 1 could not be added because there is not enough stock.');
-      expect(alerts()[0].textContent).toContain('Warning');
+      const text = alerts()[0].textContent ?? '';
+      expect(text).toContain('Only 3 available');
+      expect(text).not.toContain('Added');
+      expect(text).not.toContain('out of stock');
+    });
+
+    it('the notice does not flash "out of stock" while the stock is read again', async () => {
+      await setup({
+        inventory: of({ sku: 'v1', stock: 5 }),
+        add: jest.fn(() => throwError(() => apiError(409, 'OUT_OF_STOCK'))),
+        inCart: [{ variantId: 'v1', quantity: 2 }],
+      });
+      fixture.detectChanges();
+      inventory$ = NEVER; // reload still in flight
+      addButton().click();
+      fixture.detectChanges();
+      expect(alerts()[0].textContent).toContain('Only 3 available');
     });
 
     it('a failing reload after the 409 does not hide the warning or throw', async () => {

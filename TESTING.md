@@ -7,7 +7,7 @@ tras limitar la cobertura a código fuente (`collectCoverageFrom` en `jest.prese
 
 | Tipo | Herramienta | Dónde | Estado |
 |---|---|---|---|
-| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 301 tests en los 6 proyectos (medido 2026-12-22, tras los hallazgos de prueba manual de la spec 003) |
+| Unitario / componente | Jest 29 + jest-preset-angular | `*.spec.ts` junto al código | 307 tests en los 6 proyectos (medido 2026-12-22, tras los hallazgos de prueba manual de la spec 003) |
 | Visual / componentes aislados | Storybook 10 | `packages/ts-design-system` | 2 stories (`button`, `alert`); sin Chromatic |
 | E2E | Playwright | `packages/mfe-*-e2e` | Solo la plantilla de Nx; sin flujos reales |
 | Mock de API | MSW | — | No instalado (pendiente) |
@@ -33,13 +33,13 @@ Medida el 2026-12-22 con `pnpm nx run-many -t test --configuration=ci --skip-nx-
 
 | Proyecto | Líneas (antes → ahora) | Ramas (antes → ahora) | Tests (antes → ahora) |
 |---|---|---|---|
-| shared-catalog | 89,3 % → **91,3 %** (190 de 208) | 74,2 % → **93,8 %** (105 de 112) | 99 → 155 |
+| shared-catalog | 89,3 % → **91,4 %** (191 de 209) | 74,2 % → **93,0 %** (107 de 115) | 99 → 159 |
 | shell | 91,3 % → **93,5 %** (43 de 46) | 100 % (0 ramas) | 9 → 15 |
 | ts-design-system | 72,7 % → **90,5 %** (57 de 63) | 58,3 % → **100 %** (11 de 11) | 19 → 17 |
 | mfe-explore | 78,7 % → **87,9 %** (94 de 107) | 50,0 % → **71,4 %** (10 de 14) | 14 → 20 |
-| mfe-decide | 73,1 % → **86,1 %** (99 de 115) | 72,4 % → **86,2 %** (50 de 58) | 13 → 30 |
+| mfe-decide | 73,1 % → **86,2 %** (100 de 116) | 72,4 % → **86,9 %** (53 de 61) | 13 → 32 |
 | mfe-checkout | 72,5 % → **95,3 %** (142 de 149) | 67,2 % → **80,3 %** (57 de 71) | 32 → 64 |
-| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **90,8 %** (625 de 688) | 70,5 % (170 de 241) → **87,6 %** (233 de 266) | 186 → **301** |
+| **Agregado (lcov, 6 proyectos)** | 79,8 % (572 de 717) → **90,9 %** (627 de 690) | 70,5 % (170 de 241) → **87,5 %** (238 de 272) | 186 → **307** |
 
 Ningún proyecto baja respecto a la línea base y todos superan el 80 % de líneas. `ts-design-system` sube porque se retiró el output de añadir de `ds-product-card` (con sus tests, ver spec 003 T052) y se añadieron tests de la tarjeta y de `registerCustomElements`; sus tests bajan de 22 a 17 porque la review 003 #9 eliminó `ds-checkout-store` (sin consumidores) con sus 5 tests.
 **Cómo leer el salto:** una parte es mejora real (tests nuevos de `CartService`, guard, `thanks`, checkout, explore y decide) y otra es efecto de medida: se borró el checkout duplicado (poco cubierto) y los `main.spec.ts` ejecutan `bootstrap.ts`, `app.config.ts` y las rutas de cada app, que ahora cuentan como cubiertas. `shared-catalog` bajó a 88,9 % al reescribir `CartService` (se borró código que estaba cubierto) y se recuperó con tests de `CatalogService.getHome` y de la cabecera `X-Trace-Id`.
@@ -81,10 +81,10 @@ Notas:
 
 ## Siguientes pasos de cobertura (propuesta, por confirmar)
 
-El agregado (90,8 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
+El agregado (90,9 %) y los 6 proyectos superan el 80 % de líneas. Lo que queda:
 
 1. **mfe-explore** (ramas al 71,4 %): la entrada y el listado con productos.
-2. **mfe-decide** (ramas 86,2 %): recomendaciones con datos y carga del producto desde el resolver.
+2. **mfe-decide** (ramas 86,9 %): recomendaciones con datos y carga del producto desde el resolver.
 3. Instalar **MSW** y escribir E2E reales con Playwright (listar → detalle → carrito → checkout, y el flujo 404/409).
 4. ~~Fijar `coverageThreshold`~~ **Hecho (2026-12-20):** `jest.preset.js` fija `coverageThreshold: { global: { lines: 80 } }`; como cada proyecto ejecuta Jest por separado, es un suelo del 80 % de líneas **por proyecto** (se aplica al recoger cobertura, p. ej. `--configuration=ci`; verificado: con `--coverageThreshold` en 99 el test de `mfe_decide` falla). Queda enlazar SonarCloud con `lcov.info` (ver C2 en `docs/cumplimiento-guia.md`).
 
