@@ -42,6 +42,15 @@ describe('provideApiBaseUrl', () => {
     expect(() => provideApiBaseUrl('http://localhost:5271')).not.toThrow();
   });
 
+  it.each(['https://api.example.test?x=1', 'https://api.example.test/#top'])('throws for a query or a fragment: %s', (url) => {
+    expect(() => provideApiBaseUrl(url, true)).toThrow(/query or a fragment/);
+  });
+
+  it.each(['https:api.example.test', 'https://api.example.test/?', 'https://@api.example.test'])('uses the URL as the browser reads it: %s', (url) => {
+    TestBed.configureTestingModule({ providers: [provideApiBaseUrl(url, true)] });
+    expect(TestBed.inject(API_BASE_URL)).toBe('https://api.example.test');
+  });
+
   it('throws when the URL carries credentials', () => {
     expect(() => provideApiBaseUrl('http://user:pass@host')).toThrow(/apiBaseUrl/);
     expect(() => provideApiBaseUrl('http://user@host')).toThrow(/apiBaseUrl/);

@@ -13,9 +13,9 @@ export const environment = { production: true, apiBaseUrl: '' /* C6: URL del bac
 
 ## API de `shared-catalog`
 - `API_BASE_URL`: `InjectionToken<string>` **sin** valor por defecto; inyectarlo sin haberlo provisto lanza error.
-- `provideApiBaseUrl(url: string): Provider[]`: valida y normaliza la URL. Reglas: absoluta `http`/`https`, sin credenciales (`user:pass@`), sin `/` final (se quita). Si no cumple, lanza `Error` con mensaje claro **al evaluar `app.config.ts`**, es decir, al arrancar.
+- `provideApiBaseUrl(url: string, production = false): Provider[]`: valida y normaliza la URL. Reglas: absoluta `http`/`https` (en producción, solo `https`), sin credenciales (`user:pass@`), sin query ni fragmento, sin `/` final (se quita). Si no cumple, lanza `Error` con mensaje claro **al evaluar `app.config.ts`**, es decir, al arrancar.
 - `CATALOG_API_URL`, `INVENTORY_API_URL`, `CART_API_URL`, `ORDER_API_URL` derivan de `API_BASE_URL`: `<base>/api/v1/catalog|inventory|cart|orders`. Cualquier otro literal de URL de backend está prohibido (FR-011, SC-004).
-- Cada `app.config.ts` añade `provideApiBaseUrl(environment.apiBaseUrl)`. En el shell, los remotes usan ese injector; los `app.config.ts` de los MFEs solo cuentan al servirlos sueltos.
+- Cada `app.config.ts` añade `provideApiBaseUrl(environment.apiBaseUrl, environment.production)`. En el shell, los remotes usan ese injector; los `app.config.ts` de los MFEs solo cuentan al servirlos sueltos.
 - `showBootError(err, doc = document)` (exportada desde `shared-catalog`) muestra un mensaje de texto visible (`textContent`, nunca HTML) en `document.body` si el arranque falla; los 4 `main.ts` la llaman con import dinámico, para cumplir el escenario 3 de la US2.
 - `provideTestApiBaseUrl(url = 'http://api.test')`: helper solo para tests; los specs que inyecten servicios reales lo añaden a sus `providers`.
 

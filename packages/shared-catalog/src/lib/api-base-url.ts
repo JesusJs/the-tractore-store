@@ -32,7 +32,9 @@ export function provideApiBaseUrl(url: string, production = false): Provider[] {
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') fail('the scheme must be http or https');
   if (production && parsed.protocol !== 'https:') fail('production requires an https URL');
   if (parsed.username || parsed.password) fail('it must not contain credentials');
+  if (parsed.search || parsed.hash) fail('it must not contain a query or a fragment');
 
-  const value = raw.replace(/\/+$/, '');
+  // Built from the parsed URL, so what is used is exactly what was validated.
+  const value = `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
   return [{ provide: API_BASE_URL, useValue: value }];
 }
